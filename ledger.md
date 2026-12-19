@@ -3379,3 +3379,41 @@ but does not prove, that `G-BDMK-1` was run one stage early. Neither leaf
 count above predicts a post-P5 partition.
 
 - note: pymuffintin-mt-bdmk = D0, D1a, D2a, D3x landed; D3 binding at libmuffintin 03e4fc1; G-BDMK-1 diagnostics (evd-0030): surface slope jumps on the P3 density, 2112 of 2176 direct marks on sphere surfaces; no rerun or retune
+
+## 2026-12-20 · evt-0101 · user decision on the I1, S1, and G-BDMK-1 gates; fp-nmto plan.v2 · actor: user, claude-fable-5-2, claude-opus-5-5
+
+The lead put three questions to the user. The user's answers
+(2026-12-20), verbatim:
+
+> 问题一 合并 我觉得这是旧代码球面势没处理好的问题
+>
+> 问题2 看另外两条
+>
+> 问题3 先不管 解决问题一二再说。。。
+
+1. `G-FPNMTO-I1` Q2 criterion 3 (raw vs masked at `G_ref` ≤ 1.0 meV;
+   118.150 meV in evd-0028): withdrawn as a criterion, and `P4` lands. The
+   user attributes the disagreement to the old masked treatment of the
+   sphere-surface potential. evd-0028 stays the FAIL record of
+   `G-FPNMTO-I1`. The replacement gate `G-FPNMTO-I1v2` scores Q1 and Q2
+   criteria 1 and 2 with their registered bounds and keeps criterion 3 as
+   an unscored record.
+2. `G-FPNMTO-S1` Q3 (reference fit with 53 columns and rank 22, evt-0100):
+   S1 is judged by Q1 and Q2 with their registered bounds. The replacement
+   gate `G-FPNMTO-S1v2` keeps Q3 as an unscored record of the `P5` vs
+   native-knot `P4` single-step energy difference.
+3. `G-BDMK-1` (evd-0029, evd-0030): disposition deferred until fp-nmto
+   `P4` and `P5` are settled; the gate is unchanged and mt-bdmk stays on
+   hold by the user's choice.
+
+Because bounds are not revised after a result is seen, the revision takes
+the prescribed form: `plans/pymuffintin-fp-nmto/plan.v2.md` supersedes
+plan.v1 for the `P4`/`P5` gates only, and `gates.md` registers
+`G-FPNMTO-I1v2` and `G-FPNMTO-S1v2` and marks the old rows superseded.
+Later evidence cites the new gate IDs with plan.v2 and this event.
+No evidence entry is changed. Next: land `P4` with one `G-FPNMTO-I1v2`
+run on the landing commit, then run `G-FPNMTO-S1v2` once on `P5`.
+
+- state: pymuffintin-fp-nmto = in progress: P4 landing with one G-FPNMTO-I1v2 run on the landing commit (Codex fp-nmto); then one G-FPNMTO-S1v2 run on P5 (0412034, unpushed)
+- note: pymuffintin-fp-nmto = plan.v2 (evt-0101): I1v2 drops raw-vs-masked scoring, S1v2 drops the rank-22 Q3 reference; I1 FAIL record evd-0028 unchanged; R1 closed evd-0027
+- state: pymuffintin-mt-bdmk = on hold by user choice (evt-0101): G-BDMK-1 FAIL (evd-0029, diagnostics evd-0030) deferred until fp-nmto P4 and P5 are settled; D1b unpushed at 09fcac6
