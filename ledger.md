@@ -3579,3 +3579,26 @@ stays held at the unpushed `fp-nmto` tip `91ed112`; the decision on `P5`
 is with the user.
 
 - state: pymuffintin-fp-nmto = in progress: P4 landed (308638e, I1v2 PASS evd-0031); P5 held at fp-nmto 91ed112 (unpushed): S1v2 FAIL on Q2 d2n/dr2 at a_R (evd-0032), step-size diagnostic evd-0033; user decision on P5 pending
+
+## 2026-12-20 · evt-0105 · user decision: fp-nmto P5 lands with the S1v2 FAIL on record · actor: user, claude-fable-5-2, claude-opus-5-5
+
+The lead put the `P5` question to the user with this context:
+`G-FPNMTO-S1v2` failed on one inequality, the second-derivative jump at
+the hard radius (2.06e-8 against 1e-8, evd-0032); the step scan
+(evd-0033) shows that excess falling by about 8 per halving of the stencil
+step, i.e. truncation of the registered stencil; the lead recommended
+landing `P5` with the FAIL left on record. The user's answer
+(2026-12-20), verbatim:
+
+> 第 5 阶段（壳层势改五次样条）合入
+
+Decision: `P5` lands by user decision. The `G-FPNMTO-S1v2` verdict stays
+FAIL (evd-0032, with the diagnostic evd-0033 as the explanation on
+record); no bound is revised, no new gate is created, and plan.v2 is
+unchanged. The landing is the `fp-nmto` stack ending at `91ed112` plus
+one README commit documenting this decision, with no numerical change;
+its SHAs and the workstream's closing event follow when it lands.
+mt-bdmk stays on hold until the lead asks the user about it again.
+
+- state: pymuffintin-fp-nmto = in progress: P5 landing by user decision (evt-0105) with S1v2 FAIL on record (evd-0032, evd-0033); closing event follows the landed SHAs
+- note: pymuffintin-fp-nmto = plan.v2 (evt-0101); R1 closed evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted by the user for landing (evt-0105)
