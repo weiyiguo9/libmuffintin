@@ -697,6 +697,28 @@ exports all four regional components, and retains the Madelung, Coulomb, XC,
 and density–XC-potential contractions. It contains no `ScfSession`, LAPW, or
 compiled-basis type.
 
+`RegionalPotential.export_interstitial()` adds two keys to the regional
+dictionary of §4.4:
+
+| Key | Python representation | Meaning |
+|---|---|---|
+| `raw_components` | `complex128[4,n_g]` | Unmasked interstitial coefficients on the same `g_vectors`, in the same Pauli order as `components`. |
+| `raw_components_version` | `int` | `1`, the semantics described below. |
+
+The masked `components` are the coefficients of $\Theta_I V$, the convolution
+with the truncated interstitial step that the LAPW operator boundary consumes.
+Version 1 `raw_components` are the coefficients of the smooth periodic
+continuation instead: the scalar row sums the raw Weinert electrostatic
+potential $V_H + V_{\mathrm{nuc}}$ before the step convolution and the XC
+kernel potential sampled at every midpoint grid point, including the
+plane-wave continuation of the density inside the spheres, before its step
+multiplication; the magnetic rows are the unmasked XC fields. Only their
+interstitial values are physical. Both the complete build and the blocked
+`prepare_scf_potential_blocks` / `assemble_scf_potential_blocks` path produce
+them: the blocked interstitial worker `evaluate_interstitial_xc_block` writes
+the unmasked kernel potential, and the assembly applies the step to form the
+masked row.
+
 `CoreStation` is the corresponding independent four-component core station.
 It accepts site-labelled `CoreState` values identified by $(n,\kappa)$,
 occupation, and either a closed-shell average or explicit collinear spin

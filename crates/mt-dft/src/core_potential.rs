@@ -1017,6 +1017,7 @@ mod tests {
                 xc.potential.magnetic().clone(),
             )
             .unwrap(),
+            raw_interstitial: xc.raw_interstitial.clone(),
             exchange_correlation_energy: xc.exchange_correlation_energy,
             density_potential_integral: xc.density_potential_integral,
         };

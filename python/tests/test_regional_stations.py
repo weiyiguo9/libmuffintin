@@ -6,6 +6,55 @@ import pytest
 import libmuffintin as mt
 
 
+def _assemble_blocked_potential(prepared: mt.PreparedScfPotential) -> mt.RegionalPotential:
+    """Run every XC block in this process with uneven block sizes."""
+    inputs = prepared.export_xc_inputs()
+    radial_offsets = inputs["mt_radial_offsets"]
+    sample_offsets = inputs["mt_site_sample_offsets"]
+    mt_potential = np.zeros(
+        (len(inputs["mt_mesh_radii"]), 4, inputs["output_lm_count"]), dtype=np.complex128
+    )
+    mt_integrands = np.zeros((len(inputs["mt_mesh_radii"]), 2))
+    for site in range(len(radial_offsets) - 1):
+        first, last = int(radial_offsets[site]), int(radial_offsets[site + 1])
+        radii = inputs["mt_mesh_radii"][first:last]
+        input_l_max = int(inputs["mt_input_l_max"][site])
+        channels = inputs["mt_components"][
+            0, int(sample_offsets[site]) : int(sample_offsets[site + 1])
+        ].reshape((input_l_max + 1) ** 2, len(radii))
+        for start in range(0, len(radii), 17):
+            stop = min(start + 17, len(radii))
+            mt.evaluate_muffin_tin_xc_block(
+                inputs["functional"],
+                inputs["angular_basis"],
+                radii,
+                channels,
+                input_l_max,
+                inputs["output_l_max"],
+                inputs["angular_order"],
+                start,
+                mt_potential[first + start : first + stop],
+                mt_integrands[first + start : first + stop],
+            )
+    theta = inputs["is_theta"]
+    is_potential = np.zeros((len(theta), 4))
+    is_integrands = np.zeros((len(theta), 2))
+    for start in range(0, len(theta), 97):
+        stop = min(start + 97, len(theta))
+        mt.evaluate_interstitial_xc_block(
+            inputs["functional"],
+            inputs["is_density_derivatives"],
+            theta,
+            inputs["is_point_weight"],
+            start,
+            is_potential[start:stop],
+            is_integrands[start:stop],
+        )
+    return mt.assemble_scf_potential_blocks(
+        prepared, mt_potential, mt_integrands, is_potential, is_integrands
+    )
+
+
 def test_regional_density_roundtrip_and_potential_station() -> None:
     first = 1.0e-4
     radius = 1.5
@@ -75,6 +124,18 @@ def test_regional_density_roundtrip_and_potential_station() -> None:
     rebuilt_potential = potential.export_interstitial()
     np.testing.assert_allclose(rebuilt_potential["components"], frozen["components"])
     np.testing.assert_allclose(rebuilt_potential["mt_components"], frozen["mt_components"])
+
+    blocked_potential = _assemble_blocked_potential(prepared).export_interstitial()
+    assert rebuilt_potential["raw_components_version"] == 1
+    assert rebuilt_potential["raw_components"].shape == rebuilt_potential["components"].shape
+    np.testing.assert_array_equal(blocked_potential["g_vectors"], rebuilt_potential["g_vectors"])
+    for key in ("raw_components", "components"):
+        parity = np.max(np.abs(blocked_potential[key] - rebuilt_potential[key]))
+        assert parity <= 1.0e-11, (key, parity)
+    zero = int(np.flatnonzero(np.all(rebuilt_potential["g_vectors"] == 0, axis=1))[0])
+    assert abs(
+        rebuilt_potential["raw_components"][0, zero] - rebuilt_potential["components"][0, zero]
+    ) > 1.0e-6
     assert all(
         math.isfinite(value)
         for value in (

@@ -21,6 +21,11 @@ fn py_error(error: impl std::fmt::Display) -> PyErr {
     PyValueError::new_err(error.to_string())
 }
 
+/// Semantics of `RegionalPotential.export_interstitial()["raw_components"]`:
+/// raw Weinert electrostatic plus pre-step XC kernel coefficients on the
+/// exported `g_vectors`, physical in the interstitial region only.
+const RAW_COMPONENTS_VERSION: i64 = 1;
+
 /// Reusable method-neutral regional Pauli density.
 #[pyclass(name = "RegionalDensity", module = "libmuffintin._native", frozen)]
 #[derive(Clone, Debug)]
@@ -255,8 +260,28 @@ impl RegionalDensity {
 
 #[pymethods]
 impl RegionalPotential {
+    /// Regional dictionary with masked `components` plus the unmasked
+    /// `raw_components` (version [`RAW_COMPONENTS_VERSION`]) on the same
+    /// `g_vectors`.
     fn export_interstitial(&self, py: Python<'_>) -> PyResult<Py<PyDict>> {
-        export_regional(py, muffintin::potential_fourier(&self.inner.potential))
+        let raw = self.inner.raw_interstitial().map_err(py_error)?;
+        let dict = export_regional(py, muffintin::potential_fourier(&self.inner.potential))?;
+        let g_count = raw[0].layout().len();
+        let values = raw
+            .iter()
+            .flat_map(|field| field.field().coefficients().iter().copied())
+            .collect::<Vec<_>>();
+        let exported = dict.bind(py);
+        exported.set_item(
+            "raw_components",
+            PyArray2::from_owned_array(
+                py,
+                Array2::from_shape_vec((4, g_count), values)
+                    .expect("four raw components share the exported Fourier layout"),
+            ),
+        )?;
+        exported.set_item("raw_components_version", RAW_COMPONENTS_VERSION)?;
+        Ok(dict)
     }
 
     #[pyo3(signature = (site_index, radial_equation, l, energies, speed_of_light=None))]

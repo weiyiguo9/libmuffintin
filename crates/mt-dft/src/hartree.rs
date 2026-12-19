@@ -715,6 +715,33 @@ impl ScfPotentialBuild {
     pub const fn source_density(&self) -> &crate::RegionalDensity {
         &self.source_density
     }
+
+    /// Unmasked interstitial Fourier coefficients of the periodic potential in
+    /// `[scalar, bx, by, bz]` order, on the layout of [`Self::potential`].
+    ///
+    /// The scalar component sums the raw electrostatic potential
+    /// (`V_H + V_nuclear` before the step convolution) and the XC kernel
+    /// potential transformed before its step multiplication; the magnetic
+    /// components are the unmasked XC fields. Both are smooth continuations
+    /// through the spheres, so only their interstitial values are physical.
+    /// LAPW operators must keep using the masked coefficients of
+    /// [`Self::potential`].
+    pub fn raw_interstitial(&self) -> Result<[InterstitialField; 4], RegionalError> {
+        let electrostatic = self.electrostatic.raw_electrostatic.interstitial();
+        let electrostatic = InterstitialField::from_fourier_field(HermitianFourierField::new(
+            electrostatic.layout().clone(),
+            electrostatic
+                .coefficients()
+                .map(|value| value.as_complex())
+                .collect(),
+        )?);
+        let mut fields = self.exchange_correlation.raw_interstitial.clone();
+        fields[0].add_scaled(1.0, &electrostatic)?;
+        if fields[0].layout() != self.potential.scalar().interstitial().layout() {
+            return Err(RegionalError::Fourier(FourierFieldError::LayoutMismatch));
+        }
+        Ok(fields)
+    }
 }
 
 /// Failure assembling the iteration potential from a density.
@@ -1243,5 +1270,193 @@ mod tests {
         let z = evaluate_regional_electrostatics(along_z.charge(), &spec).unwrap();
         assert_eq!(x.potential, z.potential);
         assert_eq!(x.coulomb, z.coulomb);
+    }
+
+    /// Root-side blocked build with the same function sequence as the Python
+    /// `prepare_scf_potential_blocks` / `assemble_scf_potential_blocks` pair,
+    /// split into uneven radial and interstitial blocks.
+    fn blocked_scf_potential(
+        density: &RegionalDensity,
+        nuclear_charges: &[f64],
+        functional: crate::XcFunctional,
+    ) -> ScfPotentialBuild {
+        let electrostatic = evaluate_regional_electrostatics(
+            density.charge(),
+            &ElectrostaticSpec::new(
+                WeinertHartreeSpec::electronic(4).unwrap(),
+                nuclear_charges.to_vec(),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        let output_l_max = density
+            .charge()
+            .muffin_tins()
+            .iter()
+            .flat_map(|field| field.field().channels().map(|(channel, _)| channel.l))
+            .max()
+            .unwrap_or(0);
+        let spec = crate::xc_spec_for_density(
+            density,
+            output_l_max,
+            crate::NoncollinearXcRoute::LocalSpinFrame,
+        );
+        let mut prepared = crate::prepare_scalar_regional_xc(functional, density, spec).unwrap();
+        let output_lm = lm_count(spec.output_l_max);
+        let radial_total = (0..prepared.muffin_tin_site_count())
+            .map(|site| prepared.muffin_tin_radii(site).len())
+            .sum::<usize>();
+        let mut mt_potential = vec![Complex64::default(); radial_total * 4 * output_lm];
+        let mut mt_integrands = vec![0.0; radial_total * 2];
+        let mut site_offset = 0;
+        for site in 0..prepared.muffin_tin_site_count() {
+            let radial_count = prepared.muffin_tin_radii(site).len();
+            for start in (0..radial_count).step_by(17) {
+                let stop = (start + 17).min(radial_count);
+                let global = site_offset + start..site_offset + stop;
+                crate::evaluate_scalar_muffin_tin_xc_shell_block(
+                    functional,
+                    prepared.muffin_tin_convention(site),
+                    prepared.muffin_tin_radii(site),
+                    prepared.muffin_tin_charge_channels(site),
+                    prepared.muffin_tin_input_l_max(site),
+                    spec.output_l_max,
+                    spec.angular_order,
+                    start,
+                    &mut mt_potential[global.start * 4 * output_lm..global.end * 4 * output_lm],
+                    &mut mt_integrands[global.start * 2..global.end * 2],
+                )
+                .unwrap();
+            }
+            site_offset += radial_count;
+        }
+        let point_count = prepared.interstitial_point_count();
+        let mut is_potential = vec![0.0; point_count * 4];
+        let mut is_integrands = vec![0.0; point_count * 2];
+        for start in (0..point_count).step_by(97) {
+            let stop = (start + 97).min(point_count);
+            crate::evaluate_scalar_interstitial_xc_point_block(
+                functional,
+                prepared.interstitial_density_derivatives(),
+                point_count,
+                prepared.interstitial_step(),
+                prepared.interstitial_point_weight(),
+                start,
+                &mut is_potential[start * 4..stop * 4],
+                &mut is_integrands[start * 2..stop * 2],
+            )
+            .unwrap();
+        }
+        let exchange_correlation = crate::assemble_scalar_regional_xc(
+            &mut prepared,
+            &mt_potential,
+            &mt_integrands,
+            &is_potential,
+            &is_integrands,
+        )
+        .unwrap();
+        assemble_scf_potential_from_parts(
+            density,
+            electrostatic,
+            exchange_correlation,
+            functional,
+            spec,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn raw_interstitial_matches_between_complete_and_blocked_builds() {
+        // The complete build adds XC to the complex-harmonic electrostatic
+        // potential, so the muffin-tin density must use that convention.
+        let real = regional_charge();
+        let muffin_tins = real
+            .muffin_tins()
+            .iter()
+            .map(|field| {
+                MuffinTinField::new(
+                    field.mesh().clone(),
+                    SphereField::new(
+                        HarmonicConvention::Complex,
+                        field
+                            .field()
+                            .channels()
+                            .map(|(lm, samples)| ((lm.l, lm.m), samples.to_vec())),
+                    )
+                    .unwrap(),
+                )
+                .unwrap()
+            })
+            .collect();
+        let charge = RegionalScalarField::new(
+            real.geometry().clone(),
+            muffin_tins,
+            real.interstitial().clone(),
+        )
+        .unwrap();
+        let density =
+            RegionalDensity::new(charge.clone(), std::array::from_fn(|_| charge.zero_like()))
+                .unwrap();
+        let source = solve_weinert_hartree(
+            &weinert_density(&charge).unwrap(),
+            WeinertHartreeSpec::electronic(4).unwrap(),
+        )
+        .unwrap()
+        .source_charge();
+        let nuclear_charges = [source];
+        for functional in [crate::XcFunctional::LdaPw92, crate::XcFunctional::Pbe] {
+            let complete = build_scf_potential(
+                &density,
+                &nuclear_charges,
+                crate::ScfExchangeCorrelation {
+                    functional,
+                    noncollinear_route: crate::NoncollinearXcRoute::LocalSpinFrame,
+                    interstitial_grid: None,
+                    angular_order: None,
+                },
+            )
+            .unwrap();
+            let blocked = blocked_scf_potential(&density, &nuclear_charges, functional);
+            let complete_raw = complete.raw_interstitial().unwrap();
+            let blocked_raw = blocked.raw_interstitial().unwrap();
+            let layout = complete.potential.scalar().interstitial().layout();
+            let mut raw_parity = 0.0_f64;
+            for (left, right) in complete_raw.iter().zip(&blocked_raw) {
+                assert_eq!(left.layout(), layout);
+                assert_eq!(right.layout(), layout);
+                for ((_, a), (_, b)) in left.coefficients().zip(right.coefficients()) {
+                    raw_parity = raw_parity.max((a - b).norm());
+                }
+            }
+            let mut masked_parity = 0.0_f64;
+            for ((_, a), (_, b)) in complete
+                .potential
+                .scalar()
+                .interstitial()
+                .coefficients()
+                .zip(blocked.potential.scalar().interstitial().coefficients())
+            {
+                masked_parity = masked_parity.max((a - b).norm());
+            }
+            // Masking happens only in the exported LAPW field: the raw and
+            // masked constant modes differ by the interstitial fraction.
+            let raw_zero = complete_raw[0].coefficient([0; 3]).unwrap().re;
+            let masked_zero = complete
+                .potential
+                .scalar()
+                .interstitial()
+                .coefficient([0; 3])
+                .unwrap()
+                .re;
+            assert!((raw_zero - masked_zero).abs() > 1.0e-6);
+            eprintln!(
+                "DIGIT G-FPNMTO-I1 Q1 {functional:?}: max|raw_complete - raw_blocked| = {raw_parity:e} Ha, masked parity = {masked_parity:e} Ha"
+            );
+            assert!(raw_parity <= 1.0e-11, "{functional:?}: {raw_parity:e}");
+            assert!(
+                masked_parity <= 1.0e-11,
+                "{functional:?}: {masked_parity:e}"
+            );
+        }
     }
 }

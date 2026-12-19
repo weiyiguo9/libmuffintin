@@ -113,7 +113,18 @@ fn validate_angular_order(order: u32, l_max: u32) -> Result<(), RegionalXcError>
 /// Regional XC potential and the two energy-functional contractions needed by SCF.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RegionalXcResult {
+    /// Muffin-tin harmonics and step-masked interstitial coefficients, ready
+    /// for the LAPW operator boundary.
     pub potential: RegionalPotential,
+    /// Unmasked interstitial Fourier coefficients in `[scalar, bx, by, bz]`
+    /// order on the density layout.
+    ///
+    /// The kernel is sampled at every midpoint grid point, including the
+    /// plane-wave continuation of the density inside the spheres, and
+    /// transformed before the interstitial step multiplication that produces
+    /// the masked coefficients of [`Self::potential`]. Only the values in the
+    /// interstitial region are physical.
+    pub raw_interstitial: [InterstitialField; 4],
     /// Exchange-correlation energy integrated over both physical regions.
     pub exchange_correlation_energy: Hartree,
     /// Integral of `n Vxc + m . Bxc` in the Pauli convention below.
@@ -433,6 +444,11 @@ pub fn evaluate_scalar_muffin_tin_xc_shell_block(
 /// for LDA and ten fields for PBE in the order documented on
 /// [`PreparedScalarRegionalXc`]. Outputs have C-order shapes
 /// `(block_count, 4)` and `(block_count, 2)`.
+///
+/// `potential_out` receives the unmasked kernel potential;
+/// [`assemble_scalar_regional_xc`] applies the interstitial step to form the
+/// masked LAPW coefficients and transforms the unmasked samples as well. The
+/// energy integrands already carry the step weight `theta`.
 pub fn evaluate_scalar_interstitial_xc_point_block(
     functional: XcFunctional,
     density_derivatives: &[f64],
@@ -490,7 +506,7 @@ pub fn evaluate_scalar_interstitial_xc_point_block(
             [FieldJet::value(0.0); 3],
         )?;
         let step = theta[point];
-        potential_out[4 * local_point] = step * xc.potential[0];
+        potential_out[4 * local_point] = xc.potential[0];
         integrand_out[2 * local_point] = point_weight * step * xc.energy_density;
         integrand_out[2 * local_point + 1] = point_weight * step * xc.density_potential;
     }
@@ -561,42 +577,38 @@ pub fn assemble_scalar_regional_xc(
         radial_offset += radial_count;
     }
 
-    let normalization = 1.0 / point_count as f64;
-    let coefficients: [Vec<Complex64>; 4] = (0..4)
-        .map(|component| {
-            let samples = (0..point_count)
-                .map(|point| Complex64::new(interstitial_potential[point * 4 + component], 0.0))
-                .collect::<Vec<_>>();
-            let transform_start = Instant::now();
-            let transformed = prepared.fft.forward(&samples)?;
-            prepared.fft_transform_seconds += transform_start.elapsed().as_secs_f64();
-            let mut coefficients = prepared
-                .layout
-                .vectors()
-                .iter()
-                .map(|vector| {
-                    transformed[prepared.fft_grid.index(vector.index)]
-                        * midpoint_phase(vector.index, prepared.spec.interstitial_divisions, -1.0)
-                        * normalization
-                })
-                .collect::<Vec<_>>();
-            enforce_fourier_reality(&prepared.layout, &mut coefficients)?;
-            Ok(coefficients)
-        })
-        .collect::<Result<Vec<_>, RegionalXcError>>()?
-        .try_into()
-        .expect("four scalar-route components remain four components");
+    let mut masked_coefficients = Vec::with_capacity(4);
+    let mut raw_coefficients = Vec::with_capacity(4);
+    for component in 0..4 {
+        let raw_samples = (0..point_count)
+            .map(|point| Complex64::new(interstitial_potential[point * 4 + component], 0.0))
+            .collect::<Vec<_>>();
+        let masked_samples = raw_samples
+            .iter()
+            .zip(&prepared.step)
+            .map(|(sample, &theta)| Complex64::new(theta * sample.re, 0.0))
+            .collect::<Vec<_>>();
+        for (samples, target) in [
+            (masked_samples, &mut masked_coefficients),
+            (raw_samples, &mut raw_coefficients),
+        ] {
+            target.push(midpoint_samples_to_layout(
+                &mut prepared.fft,
+                prepared.fft_grid,
+                prepared.spec.interstitial_divisions,
+                &prepared.layout,
+                &samples,
+                &mut prepared.fft_transform_seconds,
+            )?);
+        }
+    }
     let [
         scalar_interstitial,
         bx_interstitial,
         by_interstitial,
         bz_interstitial,
-    ] = coefficients
-        .map(|values| interstitial_from_ordered(prepared.layout.clone(), values))
-        .into_iter()
-        .collect::<Result<Vec<_>, _>>()?
-        .try_into()
-        .expect("four coefficient sets produce four interstitial fields");
+    ] = interstitial_fields(&prepared.layout, masked_coefficients)?;
+    let raw_interstitial = interstitial_fields(&prepared.layout, raw_coefficients)?;
 
     let [
         scalar_muffin_tins,
@@ -624,6 +636,7 @@ pub fn assemble_scalar_regional_xc(
     }
     Ok(RegionalXcResult {
         potential,
+        raw_interstitial,
         exchange_correlation_energy: Hartree(
             muffin_tin_exchange_correlation_energy + interstitial_exchange_correlation_energy,
         ),
@@ -695,6 +708,7 @@ pub fn evaluate_regional_xc(
     let potential = RegionalPotential::new(scalar, magnetic)?;
     Ok(RegionalXcResult {
         potential,
+        raw_interstitial: interstitial.raw_fields,
         exchange_correlation_energy: Hartree(
             muffin_tin.exchange_correlation_energy + interstitial.exchange_correlation_energy,
         ),
@@ -712,6 +726,7 @@ struct RegionTransform {
 
 struct InterstitialTransform {
     fields: [InterstitialField; 4],
+    raw_fields: [InterstitialField; 4],
     exchange_correlation_energy: f64,
     density_potential_integral: f64,
 }
@@ -768,6 +783,8 @@ fn transform_interstitial(
     let point_weight = density.geometry().cell_volume().get() / fft_grid.len() as f64;
     let mut potential_samples: [Vec<Complex64>; 4] =
         std::array::from_fn(|_| vec![Complex64::default(); fft_grid.len()]);
+    let mut raw_samples: [Vec<Complex64>; 4] =
+        std::array::from_fn(|_| vec![Complex64::default(); fft_grid.len()]);
     let mut exchange_correlation_energy = 0.0;
     let mut density_potential_integral = 0.0;
     for (sample_index, &theta) in step.iter().enumerate() {
@@ -782,41 +799,39 @@ fn transform_interstitial(
         let weight = point_weight * theta;
         exchange_correlation_energy += weight * xc.energy_density;
         density_potential_integral += weight * xc.density_potential;
-        for (target, value) in potential_samples.iter_mut().zip(xc.potential) {
-            target[sample_index] = Complex64::new(theta * value, 0.0);
+        for ((masked, raw), value) in potential_samples
+            .iter_mut()
+            .zip(raw_samples.iter_mut())
+            .zip(xc.potential)
+        {
+            masked[sample_index] = Complex64::new(theta * value, 0.0);
+            raw[sample_index] = Complex64::new(value, 0.0);
         }
     }
     drop(density_samples);
 
-    let normalization = 1.0 / fft_grid.len() as f64;
-    let coefficients: [Vec<Complex64>; 4] = potential_samples
-        .into_iter()
-        .map(|samples| {
-            let transformed = fft.forward(&samples)?;
-            let mut coefficients = layout
-                .vectors()
-                .iter()
-                .map(|vector| {
-                    transformed[fft_grid.index(vector.index)]
-                        * midpoint_phase(vector.index, divisions, -1.0)
-                        * normalization
-                })
-                .collect::<Vec<_>>();
-            enforce_fourier_reality(layout, &mut coefficients)?;
-            Ok(coefficients)
-        })
-        .collect::<Result<Vec<_>, RegionalXcError>>()?
-        .try_into()
-        .expect("four potential fields produce four coefficient sets");
-    let [scalar, bx, by, bz] = coefficients;
-    let fields = [
-        interstitial_from_ordered(layout.clone(), scalar)?,
-        interstitial_from_ordered(layout.clone(), bx)?,
-        interstitial_from_ordered(layout.clone(), by)?,
-        interstitial_from_ordered(layout.clone(), bz)?,
-    ];
+    let mut ignored_seconds = 0.0;
+    let mut transform = |sets: [Vec<Complex64>; 4]| {
+        let coefficients = sets
+            .into_iter()
+            .map(|samples| {
+                midpoint_samples_to_layout(
+                    &mut fft,
+                    fft_grid,
+                    divisions,
+                    layout,
+                    &samples,
+                    &mut ignored_seconds,
+                )
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        interstitial_fields(layout, coefficients)
+    };
+    let fields = transform(potential_samples)?;
+    let raw_fields = transform(raw_samples)?;
     Ok(InterstitialTransform {
         fields,
+        raw_fields,
         exchange_correlation_energy,
         density_potential_integral,
     })
@@ -1757,6 +1772,46 @@ fn interstitial_from_ordered(
     Ok(InterstitialField::new(layout, map)?)
 }
 
+fn interstitial_fields(
+    layout: &FourierLayout,
+    coefficients: Vec<Vec<Complex64>>,
+) -> Result<[InterstitialField; 4], RegionalXcError> {
+    let fields = coefficients
+        .into_iter()
+        .map(|values| interstitial_from_ordered(layout.clone(), values))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(fields
+        .try_into()
+        .expect("four regional components produce four interstitial fields"))
+}
+
+/// Forward-transform real samples on the half-shifted midpoint grid to
+/// Hermitian coefficients on `layout`.
+fn midpoint_samples_to_layout(
+    fft: &mut FftPlan,
+    grid: FftGrid,
+    divisions: [usize; 3],
+    layout: &FourierLayout,
+    samples: &[Complex64],
+    fft_transform_seconds: &mut f64,
+) -> Result<Vec<Complex64>, RegionalXcError> {
+    let transform_start = Instant::now();
+    let transformed = fft.forward(samples)?;
+    *fft_transform_seconds += transform_start.elapsed().as_secs_f64();
+    let normalization = 1.0 / grid.len() as f64;
+    let mut coefficients = layout
+        .vectors()
+        .iter()
+        .map(|vector| {
+            transformed[grid.index(vector.index)]
+                * midpoint_phase(vector.index, divisions, -1.0)
+                * normalization
+        })
+        .collect::<Vec<_>>();
+    enforce_fourier_reality(layout, &mut coefficients)?;
+    Ok(coefficients)
+}
+
 fn enforce_fourier_reality(
     layout: &FourierLayout,
     coefficients: &mut [Complex64],
@@ -2243,6 +2298,37 @@ mod tests {
             assert!((actual_scalar - scalar * theta).norm() < 1.0e-13);
             assert!((actual_bz - bz * theta).norm() < 1.0e-13);
         }
+
+        // The unmasked transform of the same uniform continuation is the
+        // pointwise kernel at G = 0 and vanishes elsewhere, and the masked
+        // G = 0 coefficient divided by the interstitial fraction recovers it.
+        let theta_zero = geometry.coefficient([InverseBohr(0.0); 3]).unwrap().re;
+        for (component, expected) in [(0, scalar), (1, 0.0), (2, 0.0), (3, bz)] {
+            for vector in layout.vectors() {
+                let raw = result.raw_interstitial[component]
+                    .coefficient(vector.index)
+                    .unwrap();
+                let exact = if vector.index == [0; 3] {
+                    expected
+                } else {
+                    0.0
+                };
+                assert!(
+                    (raw - exact).norm() < 1.0e-14,
+                    "component {component} G={:?}: {raw}",
+                    vector.index
+                );
+            }
+        }
+        let masked_mean = result
+            .potential
+            .scalar()
+            .interstitial()
+            .coefficient([0; 3])
+            .unwrap()
+            .re
+            / theta_zero;
+        assert!((masked_mean - scalar).abs() < 1.0e-14 * scalar.abs().max(1.0));
     }
 
     #[test]
