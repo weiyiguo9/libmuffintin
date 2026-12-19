@@ -132,7 +132,7 @@ error: linking with `cc` failed: exit status: 1
   = note: some arguments are omitted. use `--verbose` to show all linker arguments
   = note: ld: library 'fftw3' not found
           clang: error: linker command failed with exit code 1 (use -v to see invocation)
-
+          
 
 error: could not compile `libmuffintin-dft` (lib test) due to 1 previous error
    Compiling libmuffintin-dft v0.2.0 (/Users/zerozaki07/tmp/libmuffintin/crates/mt-dft)
@@ -739,7 +739,7 @@ error: linking with `cc` failed: exit status: 1
                 __RNvNtCsb6szinPzEwG_8pyo3_ffi10boolobject7Py_TrueCs2bg39RgwkUa_4pyo3 in libpyo3-6142ae6df0a059c3.rlib[10](pyo3-6142ae6df0a059c3.pyo3.19690f07f0af9a0c-cgu.06.rcgu.o)
           ld: symbol(s) not found for architecture arm64
           clang: error: linker command failed with exit code 1 (use -v to see invocation)
-
+          
 
 error: could not compile `libmuffintin-python` (lib) due to 1 previous error
    Compiling libmuffintin-python v0.2.0 (/Users/zerozaki07/tmp/libmuffintin/crates/mt-python)
