@@ -1,0 +1,48 @@
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
+export PYTHONPATH="$PWD/tests:$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export TBLIS_DIR="$(brew --prefix tblis)"
+export PYTHONDONTWRITEBYTECODE=1
+/opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/D1b/flagged.py
+sampling 64 by level [0, 0, 64]
+projection elapsed 50.33 s
+sampling 512 by level [0, 0, 0, 512]
+projection elapsed 531.69 s
+sampling 3200 by level [0, 0, 0, 128, 3072]
+projection elapsed 2414.70 s
+tail 2176 by level [0, 0, 0, 0, 2176]
+class,count,peak/tol,leaf,level,ijk
+a nucleus,64,6615.786161,2848,4,(12, 12, 4)
+b hard,1600,78.60476923,2599,4,(9, 13, 5)
+c outer,1792,78.60476923,2599,4,(9, 13, 5)
+d interior,0,-,-,-,-
+e exterior,0,-,-,-,-
+b & c,1280,78.60476923,2599,4,(9, 13, 5)
+b | c,2112,78.60476923,2599,4,(9, 13, 5)
+other,0,-,-,-,-
+a+d+e = 64 3200 + 7*(a+d+e) = 3648
+balance_only 128 by level [0, 0, 0, 128]
+class,count,peak/tol,leaf,level,ijk
+a nucleus,0,-,-,-,-
+b hard,0,-,-,-,-
+c outer,96,0.7616349177,1012,3,(3, 4, 2)
+d interior,0,-,-,-,-
+e exterior,32,0.005551397534,512,3,(0, 0, 4)
+b & c,0,-,-,-,-
+b | c,96,0.7616349177,1012,3,(3, 4, 2)
+other,0,-,-,-,-
+a+d+e = 32 3200 + 7*(a+d+e) = 3424
+split 2304 by level [0, 0, 0, 128, 2176]
+class,count,peak/tol,leaf,level,ijk
+a nucleus,64,6615.786161,2848,4,(12, 12, 4)
+b hard,1600,78.60476923,2599,4,(9, 13, 5)
+c outer,1888,78.60476923,2599,4,(9, 13, 5)
+d interior,0,-,-,-,-
+e exterior,32,0.005551397534,512,3,(0, 0, 4)
+b & c,1280,78.60476923,2599,4,(9, 13, 5)
+b | c,2208,78.60476923,2599,4,(9, 13, 5)
+other,0,-,-,-,-
+a+d+e = 96 3200 + 7*(a+d+e) = 3872

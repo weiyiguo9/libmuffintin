@@ -3325,3 +3325,57 @@ procedures, and pre-run risks:
 
 - state: pymuffintin-fp-nmto = blocked: P4 (937185f) and P5 (0412034) implemented and reviewed, unpushed; G-FPNMTO-I1 failed (evd-0028); G-FPNMTO-S1 not run (Q3 reference rank 22 of 53 on P0 fixture); user decision pending
 - note: pymuffintin-fp-nmto = P0–P3 landed, R1 closed (evd-0027); I1 raw vs masked at G_ref 118.15 meV vs 1.0 meV; no rerun or retune
+
+## 2026-12-20 · evd-0030 · pymuffintin-mt-bdmk G-BDMK-1 diagnostics: surface jets and split classes · pymuffintin mt-bdmk 09fcac6 (unpushed) / libmuffintin 03e4fc1
+
+```text
+DIAGNOSTIC (not a gate run; no verdict)
+revisions: as evd-0029 (pymuffintin mt-bdmk 09fcac6, fixture tests/data/bdmk/diamond.npz from 506cc2a,
+           libmuffintin 03e4fc1, venv /Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv); unscaled
+           fixture matrices, same 192 operations; no production, fixture, gate, or gate-log edits
+D1 one-sided radial jets of PeriodicNmtoBasisEvaluator.density about site 0 along bond (1,1,1),
+   antibond (-1,-1,-1), generic (1,2,3); quartic fit at R +/- jh, j = 1..5, h = 2e-4 and 1e-4 bohr;
+   jump = outer minus inner
+   n:        |jump| <= 4.58e-15 e/bohr^3 at both radii
+   dn/dr:    R = 1.4:  -3.263e-3 (bond), -2.181e-3 (antibond), -2.857e-3 (generic) e/bohr^4
+             R = 1.75: -5.774e-4 (bond), -2.301e-4 (antibond), -4.149e-4 (generic) e/bohr^4
+   d2n/dr2:  R = 1.4:  +0.5760 (bond), +0.3899 (antibond), +0.5067 (generic) e/bohr^5
+             R = 1.75: -0.0825 (bond), -0.0321 (antibond), -0.0588 (generic) e/bohr^5
+   halving h changes no derivative jump in its first five digits
+D2 replay of the unmodified sampling (p = 12, tolerance 1e-7, max_level 6) stopped at the
+   3200-leaf tree (128 level-3, 3072 level-4); production tail RMS and the 2:1 closure
+   reproduced on that tree; no larger partition built or sampled
+   splits 2304 = 2176 direct tail marks (all level 4) + 128 balance-only (level 3)
+   direct marks (max tail RMS / tolerance): touch a nucleus 64 (6615.79);
+     intersect r = 1.4 surface 1600 (78.60); intersect r = 1.75 surface 1792 (78.60);
+     both 1280; either 2112 (78.60); strict hard interior 0; beyond all potential spheres 0
+   balance-only: intersect r = 1.75 surface 96 (0.762); beyond all potential spheres 32 (0.00555)
+   leaf-count arithmetic, not a prediction of a post-P5 partition:
+     3200 + 7 x (64 + 0 + 32) = 3872; pre-balance 3200 + 7 x 64 = 3648
+   projection elapsed 2414.70 s for the 3200-leaf stage
+commands (cwd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk; PYTHONPATH=$PWD/tests:$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages):
+  /opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/D1b/surfaces.py
+  /opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/D1b/flagged.py
+logs: evidence/2026-12-20-mt-bdmk-g-bdmk-1/{diagnostics.md, surfaces.py, surfaces.log, flagged.py, flagged.log}
+scope: observations on the P3 density; they do not isolate the well, radial interpolant, and
+       other evaluator contributions and do not show that a spline change alone removes the marks
+```
+
+These separate the two causes in the evt-0099 recorder's note: the
+probe-error peak at r = 0.389 bohr lies in the 64 nucleus-touching marks,
+while 2112 of the 2176 direct marks intersect a sphere surface, and on
+the P3 evaluator the density's slope and curvature jump at both
+$a_R$ = 1.4 and $s_R$ = 1.75 bohr while its value is continuous.
+
+Lead's reading, recorded for the user's decision and not a finding of
+these diagnostics: a slope jump $J$ across a leaf of width $h$ limits a
+degree-12 fit to roughly $J\,(h/2)\,0.28/(2 \times 12)$, which is 8e-6 for
+$J$ = 3.3e-3 and $h$ = 0.42 bohr, the size of the measured surface tails
+(78.6 × 1e-7). Theory (a three-node NMTO has no kink; its first
+discontinuous radial derivative is the fifth) says the jumps are
+representation error of the pre-P5 radial pieces, which is what fp-nmto
+`P5` replaces and what `G-FPNMTO-S1` Q2 is meant to verify. This supports,
+but does not prove, that `G-BDMK-1` was run one stage early. Neither leaf
+count above predicts a post-P5 partition.
+
+- note: pymuffintin-mt-bdmk = D0, D1a, D2a, D3x landed; D3 binding at libmuffintin 03e4fc1; G-BDMK-1 diagnostics (evd-0030): surface slope jumps on the P3 density, 2112 of 2176 direct marks on sphere surfaces; no rerun or retune
