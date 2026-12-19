@@ -1,0 +1,4 @@
+G-FPNMTO-S1 (class A) — preregistered before any P5 numerical run
+Q1: constrained degree-5 B-spline fit, 17 exponential knots on [a,s]=[1,1.5] bohr; x=(r-a)/(s-a), v_test=(1-x)^3 (1+3x+6x^2) exp(-r). Reference: exact v_test and its analytic j=0,1,2 values at a,s. Max absolute interior error <= 1e-8 Ha; absolute endpoint residuals <= 1e-13, 1e-12, 1e-10 respectively.
+Q2: frozen continuity_probe("schroedinger"), 3-node periodic active-shell OMT, a_R=1.0 and s_R=1.5 bohr. One-sided five-point stencils with h=1e-3 bohr on both sides of both boundaries. Reference zero jumps. |Delta n| <= 1e-13 bohr^-3, |Delta(dn/dr)| <= 1e-10 bohr^-4, |Delta(d^2n/dr^2)| <= 1e-8 bohr^-5.
+Q3: single-step regional-fft OMT total energy on the P0 intersecting-shell diamond input. Reference: P4 piecewise-linear OMT with 4x shell knots. P5 degree-5 vs reference |Delta E_tot| <= 1e-4 Ha/atom.

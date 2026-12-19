@@ -1,0 +1,33 @@
+
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
+export PYTHONPATH="$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export TBLIS_DIR="$(brew --prefix tblis)"
+export PYTHONDONTWRITEBYTECODE=1
+/opt/homebrew/bin/python3 -S -u tests/bdmk_fixture.py
+radial.reference 4.251357750035822
+radial.solve 0.00520516699180007
+nmto.periodic_samples 0.014487833948805928
+nmto.matrices 0.004198250011540949
+nmto.full_potential 52.92538587492891
+nmto.bands.corrected 0.0021689580753445625
+nmto.density 48.3583900409285
+nmto.density.normalization 0.013837791979312897
+N_occ 32.0 regional N_rep 32.185426197136316
+k weights [1.] operations 192
+/Users/zerozaki07/tmp/pymuffintin-mt-bdmk/tests/data/bdmk/diamond.npz 583240 bytes
+
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
+export PYTHONPATH="$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export TBLIS_DIR="$(brew --prefix tblis)"
+export PYTHONDONTWRITEBYTECODE=1
+/opt/homebrew/bin/python3 -S -m pytest -q -s tests/test_mt_bdmk_projection.py
+..
+2 passed in 1.69s

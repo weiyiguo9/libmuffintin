@@ -3225,3 +3225,103 @@ fixture.
 
 - state: pymuffintin-fp-nmto = blocked: P4 implemented and reviewed (fp-nmto 937185f, unpushed); G-FPNMTO-I1 failed Q2 criterion 3 (evd-0028); landing held, user decision on the gate pending
 - note: pymuffintin-fp-nmto = P0–P3 landed, R1 closed (evd-0027); I1 Q1 and Q2 criteria 1–2 passed, raw vs masked at G_ref 118.15 meV vs 1.0 meV bound; no rerun or retune
+
+## 2026-12-20 · evd-0029 · pymuffintin-mt-bdmk G-BDMK-1 · pymuffintin mt-bdmk 09fcac6 (unpushed) / libmuffintin 03e4fc1
+
+```text
+DIGIT / FAIL (leaf budget)
+Q: adaptive first-kind Chebyshev tree reconstruction (p = 12, absolute tail RMS tolerance 1e-7,
+   max_level 6) of the frozen conventional 8-C cubic diamond "schroedinger" active-shell OMT
+   valence density (a = 1.4, s = 1.75 bohr; energy nodes -0.35, 0.25, 0.85 Ha; first corrected
+   density matrices before scaling); raw_density sampling with exact node-cube symmetry
+   average, no rescaling; class: A
+ref: direct PeriodicNmtoBasisEvaluator.density on a fixed independent quadrature of the
+     origin-site Voronoi wedge x >= y >= |z| (192 images, 29280 nodes); charge from the whole
+     cell including r < 0.2a; norm probes restricted to r >= 0.2a
+bound: relative L2 <= 1e-7; relative max <= 5e-7; |leaf charge - independent| <= 1e-7 e/cell;
+       leaves <= 4096; a balanced partition over 4096 leaves proves FAIL before it is sampled
+Delta: balanced refinement 64 -> 512 -> 3200 -> 19328 leaves (levels [0,0,0,128,3072] ->
+       [0,0,0,0,1920,17408]); leaf budget exceeded at 19328 > 4096 -> FAIL;
+       accuracy bounds never evaluated on a terminal tree
+diagnostics only (last fully sampled tree, 3200 leaves; not terminal accuracy claims):
+  leaf charge 32.011282190026, independent 32.011287537078 e/cell, |dQ| 5.34705149e-06 e/cell
+  relative L2 3.81309309e-05, relative max 0.00246123125
+  zone r [0,0.28) bohr:    2400 points, L2 contribution 0.000297572, max |error| 0.127018 at r = 0.00258151121
+  zone r [0.28,1.4) bohr: 11520 points, L2 contribution 3.29466e-05, max |error| 0.000972419 at r = 0.388708872
+  zone r [1.4,1.75) bohr:  9190 points, L2 contribution 1.91446e-05, max |error| 3.69091e-05 at r = 1.41929331
+  zone r [1.75,inf) bohr:  6170 points, L2 contribution 1.40454e-06, max |error| 6.82949e-06 at r = 1.7542776
+  top leaves: 529 and 0 (level 4, ijk [0,0,15] / [0,0,0]) at r = 0.3887 bohr, delta 9.72e-4;
+              36 and 565 at r = 1.4193 / 1.4195 bohr, delta 3.69e-5 / 3.66e-5;
+              35 at r = 1.4137 bohr, delta 2.97e-5
+max d: leaf count 19328 vs 4096
+timing: direct density 1520.41 s; projections 26.39, 263.53, 1599.03 s
+pymuffintin: mt-bdmk branch HEAD 09fcac6807fb503d5749dff72c8d34e04bc7d61d (on main 506cc2a, the P3 evaluator; not pushed)
+fixture: tests/data/bdmk/diamond.npz sha256 9b2d86d05fd65cad50d15dbcd3c8e683e7291acafb62a2d8bec705e138788b48, produced on 506cc2a
+libmuffintin: 03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e (release, fft-fftw); venv /Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
+wheel sha256: 6daa5ef629a961b00568d0ae0a738dd1b50819d9bb13f7733f003a360356753f
+env: OMP/OPENBLAS/VECLIB/TBLIS/RAYON_NUM_THREADS=1; PYTHONPATH=$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages
+command (cwd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk):
+  /opt/homebrew/bin/python3 -S -u tests/check_bdmk_1.py
+log: evidence/2026-12-20-mt-bdmk-g-bdmk-1/gate.log (tests.log, check_bdmk_1.py, bdmk_fixture.py alongside)
+scope: one formal run; no rerun, no retuning; gate definition unchanged
+```
+
+## 2026-12-20 · evt-0099 · mt-bdmk D1b held on the G-BDMK-1 failure · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+`D1b` is implemented on branch `mt-bdmk` as
+`09fcac6807fb503d5749dff72c8d34e04bc7d61d`
+(`feat(mto): project frozen periodic nmto density on the octree`) on top
+of `main` `506cc2a` (the `P3` evaluator); the fixture generation and 2
+focused projection tests passed (`tests.log`). `G-BDMK-1` failed on the
+leaf budget (evd-0029), so landing is held: nothing is pushed, there is
+no rerun or retuning, and `G-BDMK-2` Q2 and `D3` proper, which consume the
+frozen `D1b` system, are held with it. The disposition is the user's
+decision; the plan and `gates.md` are unchanged.
+
+Lead's reading, recorded for that decision and not a finding of the
+gate: plan §1.3 states that only the `"schroedinger"` active-shell OMT
+density is $C^4$ across $a_R$ and $s_R$, a property delivered by fp-nmto
+`P5`, while the approval line schedules `G-BDMK-1` on the `P3` evaluator.
+The error peaks just outside $a_R$ = 1.4 bohr (r = 1.414 to 1.419) and
+just outside $s_R$ = 1.75 bohr, and 2304 of 3200 leaves were flagged,
+which is what refinement along non-smooth sphere surfaces looks like. Two
+diagnostics are being run to test this reading; their results will
+follow as a separate evidence entry.
+
+Recorder's note on what `gate.log` shows for that reading: the
+near-surface peaks are the maxima of the two outer zones (3.69e-5 at
+r = 1.419, 6.83e-6 at r = 1.754 bohr). The largest probe errors are inside
+the sphere: 9.72e-4 at r = 0.389 bohr in the level-4 leaves 0 and 529,
+which also carry the largest per-leaf L2 contributions, and 0.127 at
+r = 0.0026 bohr in the charge-only zone r < 0.2 $a_R$. `gate.log` does not
+print a flagged-leaf count; the level counts give 2176 refined level-4
+leaves plus 128 level-3 leaves, 2304 in all, between the 3200- and
+19328-leaf trees, without separating tail-flagged from balance-forced
+refinement.
+
+- state: pymuffintin-mt-bdmk = blocked: D1b implemented (mt-bdmk 09fcac6, unpushed); G-BDMK-1 failed on leaf budget (evd-0029); G-BDMK-2 Q2 and D3 proper held; user decision pending
+- note: pymuffintin-mt-bdmk = D0, D1a, D2a, D3x landed; D3 binding at libmuffintin 03e4fc1; two diagnostics on the C^4/surface reading running; no rerun or retune
+
+## 2026-12-20 · evt-0100 · fp-nmto P5 implemented; G-FPNMTO-S1 not run · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+`P5` is implemented and lead-reviewed locally on `fp-nmto`, stacked on
+the unpushed `P4`, as `182704a00563ac288b1dfc32d191a936ce69db87`
+(`feat(mto)!: match quintic omt tails and radial waves at the boundary`),
+`4fcd1b21c93c4cd19ec60e037e003c6679c841bc`
+(`test(mto): compare spline joins and a frozen omt energy step`),
+`342ba46e805acac56ee90d2738b0a6748bac1837`
+(`feat(regional): sample clamped quintic radial channels`), and
+`041203442bb4646694f81c22b485fe06664c2d37`
+(`test(mto): retire the masked nmto replay and trajectories`). No gate was
+run. `G-FPNMTO-S1` has not been run because its Q3 reference is
+ill-posed on the `P0` fixture: the P4 piecewise-linear least-squares fit
+with four times the shell knots (28 per site) has 53 columns and rank 22
+on the fixed P0 quadrature, with 13 (C-1) and 10 (C-2) free functions
+without supporting rows; at the native 7 knots the P4 and P5 fits have
+11 columns and rank 11. The S1 header was preregistered before any P5
+numerical run. Decision pending with the user. Support counts, S1
+procedures, and pre-run risks:
+`evidence/2026-12-20-fp-nmto-p5-s1-hold/`.
+
+- state: pymuffintin-fp-nmto = blocked: P4 (937185f) and P5 (0412034) implemented and reviewed, unpushed; G-FPNMTO-I1 failed (evd-0028); G-FPNMTO-S1 not run (Q3 reference rank 22 of 53 on P0 fixture); user decision pending
+- note: pymuffintin-fp-nmto = P0–P3 landed, R1 closed (evd-0027); I1 raw vs masked at G_ref 118.15 meV vs 1.0 meV; no rerun or retune
