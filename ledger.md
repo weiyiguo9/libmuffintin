@@ -2923,3 +2923,33 @@ untouched until fp-nmto reaches `P4`.
 - note: pymuffintin-fp-nmto = authorized evt-0087; per-stage commit, lead review, ff push; G-FPNMTO-R1 pinned to .venv native at libmuffintin f79d2cee
 - state: pymuffintin-mt-bdmk = in progress: D0 Chebyshev Box-DMK coulomb/ upgrade (Codex mt-bdmk), parallel with fp-nmto P0–P3
 - note: pymuffintin-mt-bdmk = authorized evt-0087; D1–D2 need fp-nmto P3 evaluator; D3 needs P4–P5; evaluate_xc_points binding by Claude Opus
+
+## 2026-12-20 · evt-0088 · fp-nmto P4 libmuffintin half landed: unmasked raw_components export · actor: claude-opus-5-5, claude-fable-5-2
+
+libmuffintin `main` fast-forwarded `f79d2cee` → `03a62cf5228ba438ad48625a818090339e6f2154`
+(`feat(dft): export unmasked interstitial potential coefficients`) after
+lead review. `RegionalPotential.export_interstitial()` keeps the masked
+`components` and adds `raw_components` (`complex128[4,n_g]` on the same
+`g_vectors`: raw Weinert $V_H + V_{\mathrm{nuc}}$ plus the pre-step XC
+kernel transform) with `raw_components_version = 1`; doc 21 states the
+semantics. The blocked interstitial XC worker now returns the unmasked
+kernel value and the root assembly forms $\theta V_{xc}$, with unchanged
+signatures and unchanged masked products. Focused checks: complete versus
+in-process blocked build parity is exactly 0 for LDA-PW92 and PBE (the
+`G-FPNMTO-I1` Q1 bound is 1e-11 Ha; the full gate, including a 2-rank
+MPI run and the pymuffintin half, is not yet run). A diagnostic on the
+diamond-C atomic start (not a gate; `G_cut` 4/8/12 bohr⁻¹) found the
+plane-wave-continued density positive inside the spheres (min ≈ 0.19,
+no clamping) and a raw XC interstitial max error of 5.3e-4 / 3.9e-6 /
+5.7e-8 Ha against the pointwise kernel, versus 0.56 / 0.42 / 0.37 Ha for
+the masked series. Pre-existing on `main` and untouched: the
+`test_mto_exports.py` key-set failure (`small_radial_samples`),
+`cargo fmt --check` drift in four `mt-runtime` files, and
+`clippy -D warnings` failures in mt-symmetry/mt-sphere under rustc 1.97.
+This supersedes the `evt-0087` note on the `G-FPNMTO-R1` pin: the
+FP-NMTO writer runs against an isolated detached libmuffintin worktree at
+`f79d2cee` with venv `pymuffintin-fp-nmto-venv`; that venv is rebuilt
+from libmuffintin `main` only at pymuffintin `P4`.
+
+- state: pymuffintin-fp-nmto = in progress: P0 baseline (Codex fp-nmto); libmuffintin P4 raw_components landed at 03a62cf, pymuffintin P4 waits for the P3 gate
+- note: pymuffintin-fp-nmto = G-FPNMTO-R1 pinned to isolated f79d2cee worktree + pymuffintin-fp-nmto-venv; venv rebuilt from libmuffintin main only at P4
