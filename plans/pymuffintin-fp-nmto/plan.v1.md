@@ -64,9 +64,10 @@ intersecting potential spheres ($\max_{i,j}[(s_i + s_j)/d_{ij} - 1] > 0$
 including periodic images).
 
 Through `P3`, freeze the legacy `regional-fft` interstitial convention:
-`libmuffintin` exports sphere-masked Fourier coefficients $\tilde{V}_{\mathrm{masked}}(\mathbf{G})$
-of $\Theta_I(\mathbf{r})\,V(\mathbf{r})$, `spherical-mt` uses
-$V_0 = \tilde{V}_{\mathrm{masked}}(\mathbf{0}) = \Omega^{-1}\int_I V(\mathbf{r})\,\mathrm{d}^3r$,
+`libmuffintin` exports sphere-masked Fourier coefficients
+$`\tilde{V}_{\mathrm{masked}}(\mathbf{G})`$ of
+$`\Theta_I(\mathbf{r})\,V(\mathbf{r})`$, `spherical-mt` uses
+$`V_0 = \tilde{V}_{\mathrm{masked}}(\mathbf{0}) = \Omega^{-1}\int_I V(\mathbf{r})\,\mathrm{d}^3r`$,
 and `sample_potential_fields` inverse-FFTs the masked spectrum.
 
 In `P4` (a dedicated behavior-changing step after `P3` and before `mt-bdmk`
@@ -81,7 +82,7 @@ interstitial mean without disturbing LAPW's masked operator path:
    complete and MPI-blocked `potential_blocks` paths). Export their sum as a
    versioned `raw_components` entry in `RegionalPotential.export_interstitial()`.
 2. **`pymuffintin` true interstitial mean and unringed sampling:**
-   - For `spherical-mt`, replace $\tilde{V}_{\mathrm{masked}}(\mathbf{0})$ with
+   - For `spherical-mt`, replace $`\tilde{V}_{\mathrm{masked}}(\mathbf{0})`$ with
      the true interstitial volume average
 
      ```math
@@ -111,7 +112,7 @@ free continuations, and $V - V_0 - v_R$ on radial solutions of well $R$
 (including shell tails penetrating neighboring hard spheres). Shell additions
 to the physical orbital carry $(u - u_0)/u_0(a_R)$, whereas reference
 subtraction for well $R$ acts on $u / u_0(a_R)$. Record the pre-symmetrization
-anti-Hermitian residual $\lVert \Delta H_{\mathbf{k}} - \Delta H_{\mathbf{k}}^{\dagger} \rVert_F$
+anti-Hermitian residual $`\lVert \Delta H_{\mathbf{k}} - \Delta H_{\mathbf{k}}^{\dagger} \rVert_F`$
 before the final Hermitian projection.
 
 ### 2.2 Pre-normalization charge and overlap diagnostics
@@ -122,8 +123,8 @@ projection charge discrepancy $\Delta N_{\mathrm{proj}} = N_{\mathrm{rep}} - N_{
 Because `regional-fft`'s `valence.electron_count()` includes interstitial
 Fourier-fit aliasing in addition to basis overlap mismatch, do not equate
 $\Delta N_{\mathrm{proj}}$ directly to
-$\Delta N_{\mathrm{quad}} = \sum_{\mathbf{k}} w_{\mathbf{k}}\,\mathrm{Tr}\!\left[P_{\mathbf{k}}(S_{\mathbf{k}}^{\mathrm{quad}} - S_{\mathbf{k}}^{\mathrm{kink}})\right]$;
-expose an optional helper to evaluate $S_{\mathbf{k}}^{\mathrm{quad}}$ on the
+$`\Delta N_{\mathrm{quad}} = \sum_{\mathbf{k}} w_{\mathbf{k}}\,\mathrm{Tr}\!\left[P_{\mathbf{k}}(S_{\mathbf{k}}^{\mathrm{quad}} - S_{\mathbf{k}}^{\mathrm{kink}})\right]`$;
+expose an optional helper to evaluate $`S_{\mathbf{k}}^{\mathrm{quad}}`$ on the
 $\Delta H_{\mathbf{k}}$ quadrature when diagnosing OMT overlap separately from
 density projection.
 
@@ -135,7 +136,7 @@ density projection.
    $C^2$ across $a_R$ and $s_R$. On `spherical-mt` or shell-less sites
    ($s_R = a_R$), $V_{\mathrm{sph},R}(a_R) \neq V_0$ produces an
    energy-independent jump
-   $\Delta(r u)''(a_R) = 2\bigl(V_0 - V_{\mathrm{sph},R}(a_R)\bigr)(r u)(a_R)$
+   $`\Delta(r u)''(a_R) = 2\bigl(V_0 - V_{\mathrm{sph},R}(a_R)\bigr)(r u)(a_R)`$
    that $\sum_n L_n = I$ does not cancel, leaving orbitals and densities only
    $C^1$ at $a_R$.
 2. **Constrained degree-5 shell fit (`omt.py`):** Represent each active shell
@@ -147,7 +148,7 @@ density projection.
    v_R^{(j)}(a_R) = \left(V_{\mathrm{sph},R} - V_0\right)^{(j)}(a_R), \qquad v_R^{(j)}(s_R) = 0, \qquad j = 0, 1, 2.
    ```
 
-   Extract $V'_{\mathrm{sph},R}(a_R)$ and $V''_{\mathrm{sph},R}(a_R)$ from a
+   Extract $`V'_{\mathrm{sph},R}(a_R)`$ and $`V''_{\mathrm{sph},R}(a_R)`$ from a
    fixed one-sided five-point exponential-mesh stencil on the pinned interior
    `potential_values` up to $a_R$, pass them into `fit_omt_shells`, and feed
    the exact resulting spline values on the extended mesh $[a_R, s_R]$ into
@@ -172,11 +173,11 @@ density projection.
      $[r_0, R_{\mathrm{MT}}]$ boundaries.
 4. **Koelling–Harmon regularity breaks:** Under
    `radial_equation = "scalar-koelling-harmon"`, native code uses
-   $m^{-1}(r) = \bigl[2 + (E - V_{\mathrm{eff}}(r))/c^2\bigr]^{-1}$. At the
+   $`m^{-1}(r) = \bigl[2 + (E - V_{\mathrm{eff}}(r))/c^2\bigr]^{-1}`$. At the
    outer match radius ($s_R$ for active shells, $a_R$ when $s_R = a_R$), two
    $O(c^{-2})$ breaks remain: the four-component small-component density
    vanishes outside the match sphere ($C^{-1}$ step), and flux matching
-   $\frac{1}{2} u'_0 = m^{-1} u'$ introduces a $C^0$ slope corner whenever
+   $`\frac{1}{2} u'_0 = m^{-1} u'`$ introduces a $C^0$ slope corner whenever
    $E \neq V_0$. Both vanish under `"schroedinger"`; their atom-centered split
    belongs to `pymuffintin-mt-bdmk` `D3b`.
 
@@ -225,8 +226,8 @@ src/pymuffintin/
 | P1 | Add `full_potential` and optional `bdmk` validation to `NmtoScfSettings` / Input-V3 TOML; hoist `NmtoParallel` and timing context in `scf.py`; update `recipe_annotations` | Focused `tests/test_nmto_scf_input.py` checks pass; invalid combinations fail before allocation |
 | P2 | Split regional field sampling from pure-array reference/radial solve in `potential.py`; collapse triplicate radial/jet loops; unify spherical harmonics, Bessels, and Gaunt tables; vectorize `omt.py` image loops; add `BoundaryJets.kink_radii` | `G-FPNMTO-R1` holds on $V_0$, `BoundaryJets`, radial samples, and `OmtShellReference` |
 | P3 | Make `PeriodicNmtoBasisEvaluator` occupation-free; delete dead `NmtoBasisEvaluator`; remove redundant initial eigensolve; cache `PeriodicUswGeometry` and symmetry tables across iterations; optimize `reference_values`, `(site, l)` grouping, packed MPI arrays, and per-rank `full_potential.py` reduction; batch `PeriodicUswSample.evaluate` across energies; record $\Delta N_{\mathrm{proj}}$ and anti-Hermitian norm | `G-FPNMTO-R1` passes end-to-end on single-step and SCF fixtures (1-rank vs 1-rank, 2-rank vs 2-rank) |
-| P4 | Export unmasked `raw_components` (`raw_electrostatic + raw_xc`) from `libmuffintin`; switch `spherical-mt` $V_0$ to $\tilde{V}_{\mathrm{masked}}(\mathbf{0})/\Theta_0$ and `sample_potential_fields` to `raw_components`; record `nmto.recipe.interstitial_projection = "raw"` | `G-FPNMTO-I1` passes exact interstitial-mean check, complete-vs-blocked parity, and frozen-potential reciprocal-cutoff band-convergence comparison |
-| P5 | Add `mto/_radial_spline.py`; upgrade `fit_omt_shells` (with interior-stencil $V_{\mathrm{sph}}^{(1,2)}(a_R)$), single ODE-clamped $u(r)$ spline + analytic $u_0(r)$ in `density.py`/`shell.py`, and clamped spline in `regional.py`; delete legacy `fit_omt` | `G-FPNMTO-S1` passes on named analytic shell fit, `"schroedinger"` active-shell $C^4$ continuity across $a_R$ and $s_R$, and single-step `regional-fft` OMT convergence |
+| P4 | Export unmasked `raw_components` (`raw_electrostatic + raw_xc`) from `libmuffintin`; switch `spherical-mt` $V_0$ to $`\tilde{V}_{\mathrm{masked}}(\mathbf{0})/\Theta_0`$ and `sample_potential_fields` to `raw_components`; record `nmto.recipe.interstitial_projection = "raw"` | `G-FPNMTO-I1` passes exact interstitial-mean check, complete-vs-blocked parity, and frozen-potential reciprocal-cutoff band-convergence comparison |
+| P5 | Add `mto/_radial_spline.py`; upgrade `fit_omt_shells` (with interior-stencil $`V_{\mathrm{sph}}^{(1,2)}(a_R)`$), single ODE-clamped $u(r)$ spline + analytic $u_0(r)$ in `density.py`/`shell.py`, and clamped spline in `regional.py`; delete legacy `fit_omt` | `G-FPNMTO-S1` passes on named analytic shell fit, `"schroedinger"` active-shell $C^4$ continuity across $a_R$ and $s_R$, and single-step `regional-fft` OMT convergence |
 
 ## 5. Acceptance gates and diagnostics
 

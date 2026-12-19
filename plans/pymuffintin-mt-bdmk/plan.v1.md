@@ -33,10 +33,10 @@ cubic-cell periodic FP-NMTO SCF against `regional-fft`.
 Every cubic leaf box $B$ of width $h_B$ uses first-kind Chebyshev interior
 nodes $\xi_j = -\cos\bigl((2j + 1)\pi / (2p)\bigr) \in (-1, 1)$ along each axis
 and stores tensor-product Chebyshev coefficients $c_{abc}$ multiplying
-$T_a(\xi_x)\,T_b(\xi_y)\,T_c(\xi_z)$ obtained directly via separable DCT-II:
+$`T_a(\xi_x)\,T_b(\xi_y)\,T_c(\xi_z)`$ obtained directly via separable DCT-II:
 
 1. **Exact charge and pre-removal neutrality check:** With
-   $w_a = \int_{-1}^{1} T_a(\xi)\,\mathrm{d}\xi = 2 / (1 - a^2)$ for even $a$
+   $`w_a = \int_{-1}^{1} T_a(\xi)\,\mathrm{d}\xi = 2 / (1 - a^2)`$ for even $a$
    and $0$ for odd $a$, the leaf charge is
 
    ```math
@@ -70,11 +70,11 @@ $T_a(\xi_x)\,T_b(\xi_y)\,T_c(\xi_z)$ obtained directly via separable DCT-II:
    \end{cases}
    ```
 
-   and exact dyadic parent-to-child refinement matrices $R_\pm$ onto the union
+   and exact dyadic parent-to-child refinement matrices $`R_{\pm}`$ onto the union
    of 2:1-balanced trees (which remains 2:1-balanced), `density_rms` and Pulay
-   mixing of the composite state $(\rho_{\mathrm{tree}}, n_{\mathrm{loc}})$
+   mixing of the composite state $`(\rho_{\mathrm{tree}}, n_{\mathrm{loc}})`$
    close algebraically. After each mix step, coarsen any eight sibling leaves
-   whose tail Chebyshev norm falls below $0.1\,\tau_{\mathrm{tree}}$ while
+   whose tail Chebyshev norm falls below $`0.1\,\tau_{\mathrm{tree}}`$ while
    preserving 2:1 balance, and enforce an explicit `max_level` ceiling around
    nuclear positions so uncompensated higher-order cusps cannot refine
    unboundedly.
@@ -100,8 +100,8 @@ independently of $a_R$ and $s_R$:
 
 1. **Exact `ZeroCellMean` potential gauge:** `FastPeriodicDmk` returns
    $V_{\mathrm{tree}}$ with zero cell average, whereas each radially integrated
-   free-space local potential $V_R^{\mathrm{loc}} = G * \rho_R^{\mathrm{loc}}$
-   carries cell integral $-\frac{2\pi}{3}\int \rho_R^{\mathrm{loc}}(\mathbf{r})\,|\mathbf{r}-\mathbf{R}|^2\,\mathrm{d}^3r$.
+   free-space local potential $`V_R^{\mathrm{loc}} = G * \rho_R^{\mathrm{loc}}`$
+   carries cell integral $`-\frac{2\pi}{3}\int \rho_R^{\mathrm{loc}}(\mathbf{r})\,\lvert\mathbf{r}-\mathbf{R}\rvert^2\,\mathrm{d}^3r`$.
    To match `libmuffintin`'s `HartreeGauge::ZeroCellMean` (`hartree.rs:552`)
    and keep fixed NMTO energy nodes $E_n$ and $V_{\mathrm{es}}$ independent of
    $\alpha_R$, add the exact $G = 0$ gauge shift:
@@ -118,11 +118,11 @@ independently of $a_R$ and $s_R$:
    E_{\mathrm{es}} = \frac{1}{2}\int_{\Omega} \rho_{\mathrm{tree}}\,V_{\mathrm{tree}}\,\mathrm{d}^3r + \sum_R \int_{\Omega} \rho_R^{\mathrm{loc}}\,V_{\mathrm{tree}}\,\mathrm{d}^3r + \frac{1}{2}\sum_{R,R'} E_{RR'}^{\mathrm{loc-loc}} - \sum_R E_R^{\mathrm{self}}
    ```
 
-   (including overlapping periodic-image $\rho_R^{\mathrm{loc}}$–$\rho_{R'}^{\mathrm{loc}}$
+   (including overlapping periodic-image $`\rho_R^{\mathrm{loc}}`$–$`\rho_{R'}^{\mathrm{loc}}`$
    integrals and the local potential shift couplings) together with the
    electron-potential contraction
-   $\text{coulomb} = \int_{\Omega} (n_v + n_c)\,V_{\mathrm{es}}\,\mathrm{d}^3r$
-   (evaluating $n_{c,R}\cdot(-Z_R/r)$ radially on each site's exponential mesh)
+   $`\text{coulomb} = \int_{\Omega} (n_v + n_c)\,V_{\mathrm{es}}\,\mathrm{d}^3r`$
+   (evaluating $`n_{c,R}\cdot(-Z_R/r)`$ radially on each site's exponential mesh)
    and $\text{madelung} = 2 E_{\mathrm{es}} - \text{coulomb}$, so
    $\frac{1}{2}(\text{madelung} - \text{coulomb}) = E_{\mathrm{es}} - \int n_e V_{\mathrm{es}}$.
 
@@ -139,8 +139,8 @@ independently of $a_R$ and $s_R$:
 2. **Nonlinear XC overlay (`lda-pw92` first):** Because $E_{\mathrm{xc}}[n_v + n_c]$
    and $V_{\mathrm{xc}}[n_v + n_c]$ are nonlinear and $n_c$ is localized on the
    exponential radial mesh, evaluate XC via a smooth radial partition-of-unity
-   window $w_R(r)$ supported inside $a_R$: integrate $(1 - \sum_R w_R)\,\varepsilon_{\mathrm{xc}}(n_v)$
-   on Chebyshev leaves and $\sum_R w_R\,\varepsilon_{\mathrm{xc}}(n_v + n_{c,R})$
+   window $w_R(r)$ supported inside $a_R$: integrate $`(1 - \sum_R w_R)\,\varepsilon_{\mathrm{xc}}(n_v)`$
+   on Chebyshev leaves and $`\sum_R w_R\,\varepsilon_{\mathrm{xc}}(n_v + n_{c,R})`$
    on atom-centered exponential–Lebedev grids, using a ~25-line batch
    `evaluate_xc_points` PyO3 binding over `muffintin_dft::evaluate_xc_point`.
    Scope `D3` acceptance (`G-BDMK-3`) to `lda-pw92`; `pbe` requires verified
@@ -192,7 +192,7 @@ src/pymuffintin/
 | D0 | Upgrade `coulomb/` (and `tests/`, `benchmarks/`, `experiment/` callers) to struct-of-arrays Morton tree, 1st-kind Chebyshev `LeafField`, level-batched translations, separable Chebyshev near-field tables, and `tolerance`-matched proxy order | Adapted `tests/test_*dmk*.py` pass at solver `tolerance = 1e-8` (and `1e-10` with matched proxy/PW order) against analytic/Ewald references |
 | D1 | Add `project_adaptive_density` with level-batched `PeriodicNmtoBasisEvaluator` sampling, IBZ symmetrization, `max_level` cap, union-tree $L^2$ algebra, and sibling coarsening; bound `tensor.py` cache | `G-BDMK-1` passes on frozen `"schroedinger"` active-shell OMT valence density |
 | D2 | Implement overlappable $(f_R, g_R)$ decomposition ($p_R = 0$), `ZeroCellMean` potential gauge shift, and `coulomb`/`madelung` electrostatic energy closure in `mto/mt_bdmk.py` | `G-BDMK-2` passes both mandatory Ewald reference check and $\alpha_R \to 2\alpha_R$ invariance |
-| D3 | Expose batch `evaluate_xc_points` (`lda-pw92`) in `mt-python`; wire radial-window XC overlay, extended-mesh core solve, natural physical $V_0$ (interstitial volume mean $|I|^{-1}\int_I V$ for `spherical-mt` or least-squares fit to physical $V$ for `omt`, matching `pymuffintin-fp-nmto` `P4`), $\Delta H_{\mathbf{k}}$, and union-tree Pulay SCF (`D3a`: `"schroedinger"` active-shell OMT; `D3b`: KH and `spherical-mt` local radial split) | `G-BDMK-3` passes frozen-potential band replay and cubic-cell SCF total-energy comparison against post-`P5` `regional-fft` (`interstitial_projection = "raw"`) |
+| D3 | Expose batch `evaluate_xc_points` (`lda-pw92`) in `mt-python`; wire radial-window XC overlay, extended-mesh core solve, natural physical $V_0$ (interstitial volume mean $`\lvert I \rvert^{-1}\int_I V`$ for `spherical-mt` or least-squares fit to physical $V$ for `omt`, matching `pymuffintin-fp-nmto` `P4`), $\Delta H_{\mathbf{k}}$, and union-tree Pulay SCF (`D3a`: `"schroedinger"` active-shell OMT; `D3b`: KH and `spherical-mt` local radial split) | `G-BDMK-3` passes frozen-potential band replay and cubic-cell SCF total-energy comparison against post-`P5` `regional-fft` (`interstitial_projection = "raw"`) |
 | D4 | Short plane-wave translations / `PeriodicDMK` FFI (`v0.4-emto-nmto`) for high-accuracy and triclinic cells; adaptive-grid ISDF-THC pair-density prototype via `providers.Orbitals` | Wall-time scaling and pair-density ISDF rank/error study recorded |
 
 ## 4. Acceptance gates and diagnostics
