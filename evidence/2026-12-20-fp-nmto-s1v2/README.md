@@ -16,3 +16,8 @@ pre-run risk analysis is `../2026-12-20-fp-nmto-p5-s1-hold/S1.md`.
 one-sided five-point quartics at h = 4e-3, 2e-3, 1e-3, and 5e-4 bohr;
 `q2-steps.md` is its full output (written with `tee`), including the
 command.
+
+## P5 landing (evt-0106)
+
+`landing-tests.log` records the focused tests on the landed `main` commit
+`8335e95` (53 serial; 11 per rank on two ranks). No gate was rerun.

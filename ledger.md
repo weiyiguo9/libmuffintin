@@ -3602,3 +3602,33 @@ mt-bdmk stays on hold until the lead asks the user about it again.
 
 - state: pymuffintin-fp-nmto = in progress: P5 landing by user decision (evt-0105) with S1v2 FAIL on record (evd-0032, evd-0033); closing event follows the landed SHAs
 - note: pymuffintin-fp-nmto = plan.v2 (evt-0101); R1 closed evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted by the user for landing (evt-0105)
+
+## 2026-12-20 · evt-0106 · pymuffintin-fp-nmto closed: P0–P5 on main · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+`P5` landed by user decision (evt-0105): pymuffintin `main` fast-forwarded
+`308638e` → `8335e95839f99f4b1f099ce1ca5bc6069ac344c3` with `cc34813`,
+`db71d71`, `ba713dd`, `57363f6`, `f429343` and `91ed112` (the v2 gate
+labels), and `8335e95` (`docs(mto): record p5 acceptance with the s1v2
+failure`). Focused tests on `8335e95`: 53 serial, 11 per rank on two
+ranks (`evidence/2026-12-20-fp-nmto-s1v2/landing-tests.log`). No gate was
+rerun.
+
+The workstream is complete: `P0–P5` are implemented and on `main`
+(`P0` `b1f4082`, `P1` `9c6eff2`–`0aead65`, `P2` `e1e39ea`–`bfe79f1`,
+`P3` `5c91fa6`–`5087a28`, `P4` `26bdfe3`–`308638e`, `P5` `cc34813`–`8335e95`),
+with the paired libmuffintin `P4` export `03a62cf` and the `03e4fc1`
+binding on libmuffintin `main`. Gate outcomes as recorded:
+
+| Gate | Outcome |
+|---|---|
+| `G-FPNMTO-R1` | PASS, evd-0027 |
+| `G-FPNMTO-I1` | FAIL, evd-0028; superseded by `G-FPNMTO-I1v2` (plan.v2, evt-0101) |
+| `G-FPNMTO-I1v2` | PASS, evd-0031 |
+| `G-FPNMTO-S1` | not run; superseded by `G-FPNMTO-S1v2` (plan.v2, evt-0101) |
+| `G-FPNMTO-S1v2` | FAIL, evd-0032 (diagnostic evd-0033); accepted by the user for landing, evt-0105 |
+
+The S1v2 FAIL stays the record; it is not a PASS and no bound was
+revised. mt-bdmk stays on hold by the user's choice (evt-0101).
+
+- state: pymuffintin-fp-nmto = closed 2026-12-20 (P0–P5 on main at 8335e95; G-FPNMTO-S1v2 FAIL accepted by user, evt-0105)
+- note: pymuffintin-fp-nmto = R1 PASS evd-0027; I1 FAIL evd-0028 → I1v2 PASS evd-0031; S1 not run → S1v2 FAIL evd-0032 (diagnostic evd-0033) accepted evt-0105; plan.v2
