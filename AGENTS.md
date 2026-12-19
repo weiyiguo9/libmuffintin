@@ -26,7 +26,13 @@
 - Keep records small: no new directories, templates, streams, or copies of
   files that exist on `main`. Point to logs, do not duplicate them.
 - Commits: Conventional Commits 1.0.0, scope `harness`, no attribution
-  trailers, repo-local Git identity.
+  trailers, repo-local Git identity. Scale the body to how much the commit
+  records, not to a fixed word count: one or two sentences for a single
+  ledger entry or status refresh; one bullet per item when a commit
+  records several events, evidence entries, or plan changes, naming the
+  ledger IDs, workstreams, and revisions involved. Never pad a small
+  record or compress a large one into a summary that hides a state
+  change. Hard-wrap the body at 72 columns.
 - On MSI (`D:/projects/libmuffintin-harness`): commit only on `harness-msi`,
   use ledger IDs `evt-1001`+ and `evd-1001`+, merge `github/harness` before
   writing, regenerate `STATUS.md` through WSL Python, push `harness-msi` to
