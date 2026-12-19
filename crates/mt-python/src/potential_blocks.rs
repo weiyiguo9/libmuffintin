@@ -6,14 +6,15 @@ use muffintin_dft::{
     ElectrostaticSpec, NoncollinearXcRoute, PreparedScalarRegionalXc, RegionalElectrostaticResult,
     XcFunctional, assemble_scalar_regional_xc, assemble_scf_potential_from_parts,
     evaluate_regional_electrostatics, evaluate_scalar_interstitial_xc_point_block,
-    evaluate_scalar_muffin_tin_xc_shell_block, prepare_scalar_regional_xc, xc_spec_for_density,
+    evaluate_scalar_muffin_tin_xc_shell_block, evaluate_scalar_xc_points,
+    prepare_scalar_regional_xc, xc_spec_for_density,
 };
 use muffintin_sphere::HarmonicConvention;
 use num_complex::Complex64;
 use numpy::ndarray::Array2;
 use numpy::{
-    PyArray1, PyArray2, PyReadonlyArray1, PyReadonlyArray2, PyReadonlyArray3, PyReadwriteArray2,
-    PyReadwriteArray3, PyUntypedArrayMethods,
+    PyArray1, PyArray2, PyReadonlyArray1, PyReadonlyArray2, PyReadonlyArray3, PyReadonlyArrayDyn,
+    PyReadwriteArray2, PyReadwriteArray3, PyUntypedArrayMethods,
 };
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -364,6 +365,55 @@ fn evaluate_interstitial_xc_block(
     .map_err(py_error)
 }
 
+/// `(energy_density, potential)` returned by [`evaluate_xc_points`].
+type XcPointArrays<'py> = (Bound<'py, PyArray1<f64>>, Bound<'py, PyArray1<f64>>);
+
+/// Nonmagnetic XC kernel on a batch of charge-density samples.
+///
+/// `density` is `float64[n]` (LDA only) or field-major `float64[fields, n]`
+/// with one field for `lda-pw92` and ten for `pbe`, in the order of
+/// `PreparedScfPotential.export_xc_inputs()["is_density_derivatives"]`.
+/// Returns `(energy_density, potential)`, both `float64[n]`: `n eps_xc` in
+/// Hartree bohr^-3 and the scalar `V_xc` in Hartree.
+#[pyfunction]
+fn evaluate_xc_points<'py>(
+    py: Python<'py>,
+    functional: &str,
+    density: PyReadonlyArrayDyn<'py, f64>,
+) -> PyResult<XcPointArrays<'py>> {
+    let functional = parse_functional(functional)?;
+    let field_count = match functional {
+        XcFunctional::LdaPw92 => 1,
+        XcFunctional::Pbe => 10,
+    };
+    let point_count = match (density.shape(), functional) {
+        (&[points], XcFunctional::LdaPw92) => points,
+        (&[fields, points], _) if fields == field_count => points,
+        (shape, _) => {
+            return Err(PyValueError::new_err(format!(
+                "evaluate_xc_points expects density shape (n,) or (1, n) for 'lda-pw92' and (10, n) for 'pbe', got {shape:?}"
+            )));
+        }
+    };
+    let values = density.as_array();
+    let values = values.as_standard_layout();
+    let mut energy_density = vec![0.0; point_count];
+    let mut potential = vec![0.0; point_count];
+    evaluate_scalar_xc_points(
+        functional,
+        values
+            .as_slice()
+            .expect("standard-layout arrays are contiguous"),
+        &mut energy_density,
+        &mut potential,
+    )
+    .map_err(py_error)?;
+    Ok((
+        PyArray1::from_vec(py, energy_density),
+        PyArray1::from_vec(py, potential),
+    ))
+}
+
 #[pyfunction]
 fn assemble_scf_potential_blocks(
     mut prepared: PyRefMut<'_, PreparedScfPotential>,
@@ -421,6 +471,7 @@ pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(prepare_scf_potential_blocks, module)?)?;
     module.add_function(wrap_pyfunction!(evaluate_muffin_tin_xc_block, module)?)?;
     module.add_function(wrap_pyfunction!(evaluate_interstitial_xc_block, module)?)?;
+    module.add_function(wrap_pyfunction!(evaluate_xc_points, module)?)?;
     module.add_function(wrap_pyfunction!(assemble_scf_potential_blocks, module)?)?;
     Ok(())
 }

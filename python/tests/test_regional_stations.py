@@ -55,6 +55,31 @@ def _assemble_blocked_potential(prepared: mt.PreparedScfPotential) -> mt.Regiona
     )
 
 
+def _assert_xc_points_match_block_kernel(functional: str, inputs: dict) -> None:
+    """The batch point binding is the regional interstitial kernel with theta = 1."""
+    derivatives = inputs["is_density_derivatives"]
+    point_count = derivatives.shape[1]
+    energy_density, potential = mt.evaluate_xc_points(functional, derivatives)
+    assert energy_density.shape == potential.shape == (point_count,)
+    block_potential = np.zeros((point_count, 4))
+    block_integrands = np.zeros((point_count, 2))
+    mt.evaluate_interstitial_xc_block(
+        functional, derivatives, np.ones(point_count), 1.0, 0, block_potential, block_integrands
+    )
+    np.testing.assert_array_equal(energy_density, block_integrands[:, 0])
+    np.testing.assert_array_equal(potential, block_potential[:, 0])
+    if functional == "lda-pw92":
+        flat_energy, flat_potential = mt.evaluate_xc_points(functional, derivatives[0][::-1])
+        np.testing.assert_array_equal(flat_energy[::-1], energy_density)
+        np.testing.assert_array_equal(flat_potential[::-1], potential)
+    with pytest.raises(ValueError, match="evaluate_xc_points expects density shape"):
+        mt.evaluate_xc_points(functional, np.zeros((3, point_count)))
+    poisoned = derivatives.copy()
+    poisoned[-1, 0] = np.nan
+    with pytest.raises(ValueError, match="non-finite"):
+        mt.evaluate_xc_points(functional, poisoned)
+
+
 def test_regional_density_roundtrip_and_potential_station() -> None:
     first = 1.0e-4
     radius = 1.5
@@ -120,6 +145,11 @@ def test_regional_density_roundtrip_and_potential_station() -> None:
     assert "angular_point_count" not in xc_inputs
     with pytest.raises(ValueError):
         mt.prepare_scf_potential_blocks(roundtrip, "lda-pw92", angular_order=13)
+    _assert_xc_points_match_block_kernel("lda-pw92", xc_inputs)
+    _assert_xc_points_match_block_kernel(
+        "pbe",
+        mt.prepare_scf_potential_blocks(roundtrip, "pbe", angular_order=29).export_xc_inputs(),
+    )
     frozen = physics.export_frozen_potential()
     rebuilt_potential = potential.export_interstitial()
     np.testing.assert_allclose(rebuilt_potential["components"], frozen["components"])

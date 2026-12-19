@@ -719,6 +719,25 @@ them: the blocked interstitial worker `evaluate_interstitial_xc_block` writes
 the unmasked kernel potential, and the assembly applies the step to form the
 masked row.
 
+`evaluate_xc_points(functional, density)` evaluates the same nonmagnetic XC
+point kernel on an arbitrary batch of density samples, so a caller with its
+own quadrature (adaptive-tree leaf nodes, atom-centered radial meshes) uses
+exactly the functional implementation of the regional transforms:
+
+| Argument or result | Python representation | Meaning |
+|---|---|---|
+| `functional` | `str` | `lda-pw92` or `pbe`. |
+| `density` | `float64[n]` (`lda-pw92` only) or `float64[fields,n]` | Field-major samples: one field $n$ for `lda-pw92`; ten fields $[n, \partial_x n, \partial_y n, \partial_z n, \partial_{xx} n, \partial_{yy} n, \partial_{zz} n, \partial_{xy} n, \partial_{xz} n, \partial_{yz} n]$ for `pbe`, as in `export_xc_inputs()["is_density_derivatives"]`. |
+| first result | `float64[n]` | Energy density $n\,\varepsilon_{\mathrm{xc}}(n)$ in Hartree bohr⁻³; integrating it with volume weights gives $E_{\mathrm{xc}}$. |
+| second result | `float64[n]` | Scalar potential $V_{\mathrm{xc}} = (v_\uparrow + v_\downarrow)/2$ in Hartree. |
+
+Densities are total electron densities in bohr⁻³, with derivatives in
+bohr⁻⁴ and bohr⁻⁵. Each sample is split into equal spin densities
+$n_\uparrow = n_\downarrow = n/2$ and negative spin densities are clamped to
+vacuum, exactly as in the regional interstitial and muffin-tin transforms; a
+clamped sample returns zero energy density and potential. Non-finite input
+raises `ValueError`. Magnetic densities are outside this entry point.
+
 `CoreStation` is the corresponding independent four-component core station.
 It accepts site-labelled `CoreState` values identified by $(n,\kappa)$,
 occupation, and either a closed-shell average or explicit collinear spin

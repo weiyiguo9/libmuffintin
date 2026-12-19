@@ -459,13 +459,8 @@ pub fn evaluate_scalar_interstitial_xc_point_block(
     potential_out: &mut [f64],
     integrand_out: &mut [f64],
 ) -> Result<(), RegionalXcError> {
-    let field_count = if functional == XcFunctional::Pbe {
-        10
-    } else {
-        1
-    };
     if theta.len() != total_points
-        || density_derivatives.len() != field_count * total_points
+        || density_derivatives.len() != scalar_field_count(functional) * total_points
         || potential_out.len() % 4 != 0
     {
         return Err(RegionalXcError::InvalidScalarInterstitialBlock);
@@ -482,35 +477,88 @@ pub fn evaluate_scalar_interstitial_xc_point_block(
     potential_out.fill(0.0);
     for local_point in 0..block_count {
         let point = point_start + local_point;
-        let component = |field: usize| density_derivatives[field * total_points + point];
-        let charge = if functional == XcFunctional::Pbe {
-            FieldJet {
-                value: component(0),
-                gradient: [component(1), component(2), component(3)],
-                hessian: [
-                    component(4),
-                    component(5),
-                    component(6),
-                    component(7),
-                    component(8),
-                    component(9),
-                ],
-            }
-        } else {
-            FieldJet::value(component(0))
-        };
-        let xc = evaluate_noncollinear_xc_point(
-            functional,
-            NoncollinearXcRoute::LocalSpinFrame,
-            charge,
-            [FieldJet::value(0.0); 3],
-        )?;
+        let xc = scalar_xc_point(functional, density_derivatives, total_points, point)?;
         let step = theta[point];
         potential_out[4 * local_point] = xc.potential[0];
         integrand_out[2 * local_point] = point_weight * step * xc.energy_density;
         integrand_out[2 * local_point + 1] = point_weight * step * xc.density_potential;
     }
     Ok(())
+}
+
+/// Evaluate the nonmagnetic XC kernel on a batch of charge-density samples.
+///
+/// `density_derivatives` is field-major over the points, in the layout of
+/// [`PreparedScalarRegionalXc`]: one field `n` for LDA, ten fields
+/// `[n, dx, dy, dz, dxx, dyy, dzz, dxy, dxz, dyz]` for PBE, in bohr^-3,
+/// bohr^-4, and bohr^-5. Each point goes through the same scalar route as
+/// the regional transforms: `n` splits into equal spin densities, negative
+/// spin densities are clamped to vacuum, and the result is
+/// `energy_density_out = n eps_xc(n)` in Hartree bohr^-3 and
+/// `potential_out = (v_up + v_down) / 2` in Hartree. Non-finite input is an
+/// error.
+pub fn evaluate_scalar_xc_points(
+    functional: XcFunctional,
+    density_derivatives: &[f64],
+    energy_density_out: &mut [f64],
+    potential_out: &mut [f64],
+) -> Result<(), RegionalXcError> {
+    let point_count = potential_out.len();
+    if energy_density_out.len() != point_count
+        || density_derivatives.len() != scalar_field_count(functional) * point_count
+    {
+        return Err(RegionalXcError::InvalidScalarXcPoints);
+    }
+    // The vacuum clamp maps NaN to zero density, so reject it at this
+    // caller-facing boundary instead of returning a silent vacuum value.
+    if density_derivatives.iter().any(|value| !value.is_finite()) {
+        return Err(XcError::NonFiniteInput { field: "rho" }.into());
+    }
+    for point in 0..point_count {
+        let xc = scalar_xc_point(functional, density_derivatives, point_count, point)?;
+        energy_density_out[point] = xc.energy_density;
+        potential_out[point] = xc.potential[0];
+    }
+    Ok(())
+}
+
+const fn scalar_field_count(functional: XcFunctional) -> usize {
+    match functional {
+        XcFunctional::LdaPw92 => 1,
+        XcFunctional::Pbe => 10,
+    }
+}
+
+/// One point of the nonmagnetic route from field-major density derivatives.
+fn scalar_xc_point(
+    functional: XcFunctional,
+    density_derivatives: &[f64],
+    total_points: usize,
+    point: usize,
+) -> Result<NoncollinearXcPoint, RegionalXcError> {
+    let component = |field: usize| density_derivatives[field * total_points + point];
+    let charge = if functional == XcFunctional::Pbe {
+        FieldJet {
+            value: component(0),
+            gradient: [component(1), component(2), component(3)],
+            hessian: [
+                component(4),
+                component(5),
+                component(6),
+                component(7),
+                component(8),
+                component(9),
+            ],
+        }
+    } else {
+        FieldJet::value(component(0))
+    };
+    evaluate_noncollinear_xc_point(
+        functional,
+        NoncollinearXcRoute::LocalSpinFrame,
+        charge,
+        [FieldJet::value(0.0); 3],
+    )
 }
 
 /// Assemble root-owned scalar block outputs into the ordinary regional XC result.
@@ -1917,6 +1965,8 @@ pub enum RegionalXcError {
     InvalidScalarMuffinTinBlock,
     #[error("invalid scalar interstitial XC block shapes or point range")]
     InvalidScalarInterstitialBlock,
+    #[error("invalid scalar XC point batch shapes")]
+    InvalidScalarXcPoints,
     #[error("invalid scalar regional XC assembly array shapes")]
     InvalidScalarRegionalAssembly,
     #[error("interstitial grid divisions must be nonzero, got {0:?}")]
@@ -3194,6 +3244,77 @@ mod tests {
                 divisions: 2,
                 required: 3,
             })
+        ));
+    }
+
+    #[test]
+    fn scalar_xc_points_match_the_regional_point_kernel() {
+        // Values cover vacuum, the clamped negative continuation, and the
+        // valence-to-core range; PBE adds nonzero gradients and Hessians.
+        let values: [f64; 8] = [0.0, -1.0e-3, 1.0e-8, 3.0e-3, 0.07, 0.4, 2.5, 150.0];
+        let point_count = values.len();
+        for functional in [XcFunctional::LdaPw92, XcFunctional::Pbe] {
+            let field_count = scalar_field_count(functional);
+            let mut derivatives = vec![0.0; field_count * point_count];
+            for (point, &value) in values.iter().enumerate() {
+                derivatives[point] = value;
+                for field in 1..field_count {
+                    derivatives[field * point_count + point] =
+                        0.01 * value.abs().sqrt() * ((field * 7 + point * 3) as f64).sin();
+                }
+            }
+            let mut energy = vec![f64::NAN; point_count];
+            let mut potential = vec![f64::NAN; point_count];
+            evaluate_scalar_xc_points(functional, &derivatives, &mut energy, &mut potential)
+                .unwrap();
+            let mut block_potential = vec![0.0; 4 * point_count];
+            let mut block_integrands = vec![0.0; 2 * point_count];
+            evaluate_scalar_interstitial_xc_point_block(
+                functional,
+                &derivatives,
+                point_count,
+                &vec![1.0; point_count],
+                1.0,
+                0,
+                &mut block_potential,
+                &mut block_integrands,
+            )
+            .unwrap();
+            for point in 0..point_count {
+                assert_eq!(energy[point], block_integrands[2 * point]);
+                assert_eq!(potential[point], block_potential[4 * point]);
+            }
+            assert_eq!((energy[1], potential[1]), (0.0, 0.0));
+            if functional == XcFunctional::LdaPw92 {
+                for (point, &value) in values.iter().enumerate() {
+                    let half = value.max(0.0) / 2.0;
+                    let direct = evaluate_xc_point(
+                        functional,
+                        DensityJet2 {
+                            rho: [half, half],
+                            gradient: [[0.0; 3]; 2],
+                            hessian: [[0.0; 6]; 2],
+                        },
+                    )
+                    .unwrap();
+                    assert_eq!(energy[point], direct.energy_density);
+                    assert_eq!(potential[point], direct.potential[0].get());
+                }
+            }
+        }
+        assert!(matches!(
+            evaluate_scalar_xc_points(
+                XcFunctional::LdaPw92,
+                &[0.1, f64::NAN],
+                &mut [0.0; 2],
+                &mut [0.0; 2]
+            ),
+            Err(RegionalXcError::Xc(XcError::NonFiniteInput { .. }))
+        ));
+        let mut short = vec![0.0; 2];
+        assert!(matches!(
+            evaluate_scalar_xc_points(XcFunctional::Pbe, &[0.1; 2], &mut [0.0; 2], &mut short),
+            Err(RegionalXcError::InvalidScalarXcPoints)
         ));
     }
 }

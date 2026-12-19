@@ -156,5 +156,6 @@ pub use xc::{DensityJet2, XcError, XcFunctional, XcPoint, evaluate_xc_point};
 pub use xc_field::{
     NoncollinearXcRoute, PreparedScalarRegionalXc, RegionalXcError, RegionalXcResult, XcFieldSpec,
     assemble_scalar_regional_xc, evaluate_regional_xc, evaluate_scalar_interstitial_xc_point_block,
-    evaluate_scalar_muffin_tin_xc_shell_block, prepare_scalar_regional_xc, xc_spec_for_density,
+    evaluate_scalar_muffin_tin_xc_shell_block, evaluate_scalar_xc_points,
+    prepare_scalar_regional_xc, xc_spec_for_density,
 };
