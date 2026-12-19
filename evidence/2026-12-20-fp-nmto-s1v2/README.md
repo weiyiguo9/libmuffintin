@@ -9,3 +9,10 @@ run wrote and compared against; the `P4` source was a `git archive` of
 fixture-README change folded into `db71d71`; `S1-report.md` and
 `revised-tests.log` record the result and the focused tests. The
 pre-run risk analysis is `../2026-12-20-fp-nmto-p5-s1-hold/S1.md`.
+
+## Q2 step-size diagnostic (evd-0033; not a gate run, no verdict)
+
+`q2_steps.py` reruns the S1 Q2 continuity probe with the registered
+one-sided five-point quartics at h = 4e-3, 2e-3, 1e-3, and 5e-4 bohr;
+`q2-steps.md` is its full output (written with `tee`), including the
+command.

@@ -3525,3 +3525,49 @@ user before the run (`evidence/2026-12-20-fp-nmto-p5-s1-hold/S1.md`,
 
 - state: pymuffintin-fp-nmto = in progress: P4 landed (308638e, I1v2 PASS evd-0031); P5 held at fp-nmto 57363f6 (unpushed): S1v2 FAIL on Q2 d2n/dr2 jump at a_R (evd-0032); step-size diagnostic running
 - note: pymuffintin-fp-nmto = plan.v2 (evt-0101); R1 closed evd-0027; I1 FAIL evd-0028 superseded by I1v2 PASS evd-0031; S1v2 Q3 record 0.0125 Ha/atom; runner labels cite evd-0028 for the decision (fix with P5)
+
+## 2026-12-20 · evd-0033 · pymuffintin-fp-nmto G-FPNMTO-S1v2 Q2 step-size diagnostic · pymuffintin fp-nmto 57363f6 (unpushed) / libmuffintin 03e4fc1
+
+```text
+DIAGNOSTIC (not a gate run; no verdict)
+tied to: evd-0032 (G-FPNMTO-S1v2 FAIL on the Q2 d2n/dr2 jump at a_R)
+revisions: as evd-0032 (P5 57363f6, libmuffintin 03e4fc1, venv pymuffintin-fp-nmto-venv-03e4fc1);
+           the local P5 stack now ends at 91ed1123febcdaf39f31b963b9484b3ace600b99 after two
+           label-only commits (f429343 names the I1 runner banner G-FPNMTO-I1v2 and cites
+           evt-0101; 91ed112 names S1v2); no numerical code changed
+method: scratch copy of continuity_probe taking h as an argument; same Schroedinger well,
+        three energy nodes, geometry, k point, direction, evaluator, and one-sided five-point
+        quartics; jumps outer minus inner; R = jump(h) / jump(h/2), leading truncation
+        predicts 32, 16, 8 for n, n', n''; S0 = Delta n / h^5, S2 = (4/15) Delta n'' / h^3
+a_R = 1.0 bohr, h = 4e-3, 2e-3, 1e-3, 5e-4 bohr:
+  Delta n''  -1.23589260440e-06, -1.58055417324e-07, -2.05677311710e-08, -8.22891467467e-09 bohr^-5
+  R2         7.81936, 7.68463, 2.49945
+  R0 (n)     31.1321, 30.6434, 9.7963
+  R1 (n')    15.3815, 17.4383, 3.99324
+  S0         -5.1295739, -5.2725836, -5.5060123, -17.985613 bohr^-8
+  S2         -5.1495525, -5.2685139, -5.4847283, -17.555018 bohr^-8
+s_R = 1.5 bohr, same steps:
+  Delta n''  -2.95141491698e-08, -3.34452425824e-09, -4.91243039302e-10, -2.49198468111e-09 bohr^-5
+  R2         8.82462, 6.80829, 0.197129
+  R0 (n)     38.847, 19.7474, 0.579268
+  R1 (n')    15.4105, 26.3559, -0.211614
+report's reading: at a_R the apparent curvature jump follows the cubic stencil error through
+  h = 1e-3; at s_R roundoff is already visible near h = 1e-3; at h = 5e-4 both boundaries are
+  roundoff-sensitive; the four observations cannot isolate the floating-point crossover or
+  exclude a smaller physical jump
+command (cwd /Users/zerozaki07/tmp/pymuffintin-fp-nmto):
+  /opt/homebrew/bin/python3 -S /tmp/nmto-lead/P5/q2_steps.py | tee /tmp/nmto-lead/P5/q2-steps.md
+log: evidence/2026-12-20-fp-nmto-s1v2/{q2-steps.md, q2_steps.py}
+scope: observation only; evd-0032 stays the S1v2 FAIL record and the gate is unchanged
+```
+
+Lead's reading, recorded for the user's decision and not a finding of
+this diagnostic: the S1v2 excess at $a_R$ (2.06e-8 against 1e-8) is
+truncation of the registered stencil; fitting a constant plus
+$(15/4)\,h^3 S$ to the three clean steps leaves a constant of at most
+about 4e-9, with higher-order terms uncontrolled. (Arithmetic checked:
+exact two-step fits give constants −4.08e-9 for h = 4e-3, 2e-3 and
+−9.3e-10 for h = 2e-3, 1e-3; the three-step least-squares fit gives
+−2.5e-9.) The decision on `P5` is with the user.
+
+- note: pymuffintin-fp-nmto = plan.v2 (evt-0101); R1 closed evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032, step-size diagnostic evd-0033; P5 stack at 91ed112 (labels fixed); user decision on P5 pending
