@@ -39,9 +39,18 @@ Rules:
 - type: feat | fix | refactor | perf | docs | test | build | ci | chore
 - description: imperative mood, lowercase, no trailing period, ≤72 chars total
 - Body is required for feat, fix, refactor, perf; optional for docs/chore.
-- For non-trivial changes, use 2–4 prose paragraphs, typically
-  120–250 words. Simple changes may be shorter; never pad the body
-  merely to meet a word count.
+- Scale the body to how much the commit does, not to a fixed word count:
+  - Small (a typo, a rename, a one-line fix, a single option): one or
+    two sentences.
+  - Focused (one mechanism changed in one place): one or two short
+    paragraphs.
+  - Large (several coordinated parts, such as a new option, a changed
+    default, a fallback path, and their tests): one bullet per part,
+    each as long as that part needs. Name the identifiers, defaults,
+    thresholds, and fallback conditions, and close with a `Tests:`
+    bullet listing what the tests cover and any measured numbers.
+  - Never pad a small change, and never compress a large one into a
+    summary that hides a new default, fallback, or threshold.
 - Make the body understandable without opening the diff:
   - Explain the previous behavior and why it was wrong or insufficient.
   - Describe the key change and how it addresses the problem.
@@ -53,8 +62,9 @@ Rules:
   when they clarify the mechanism. Do not narrate every changed file.
 - Report only validation actually performed. Do not invent results,
   root causes, or claims that a test failed before the fix.
-- Separate paragraphs with a blank line. Hard-wrap body prose at
-  72 columns using actual newline characters, not UI soft wrapping.
+- Separate paragraphs with a blank line. Hard-wrap body prose and
+  bullets at 72 columns using actual newline characters, not UI soft
+  wrapping; indent bullet continuation lines by two spaces.
   Keep URLs, long identifiers, and trailers intact.
 - These body-detail requirements apply to commit messages, not to
   the final chat response.
