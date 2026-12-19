@@ -35,49 +35,50 @@ nodes $\xi_j = -\cos\bigl((2j + 1)\pi / (2p)\bigr) \in (-1, 1)$ along each axis
 and stores tensor-product Chebyshev coefficients $c_{abc}$ multiplying
 $`T_a(\xi_x)\,T_b(\xi_y)\,T_c(\xi_z)`$ obtained directly via separable DCT-II:
 
-1. **Exact charge and pre-removal neutrality check:** With
-   $`w_a = \int_{-1}^{1} T_a(\xi)\,\mathrm{d}\xi = 2 / (1 - a^2)`$ for even $a$
-   and $0$ for odd $a$, the leaf charge is
+**1. Exact charge and pre-removal neutrality check:** With
+$`w_a = \int_{-1}^{1} T_a(\xi)\,\mathrm{d}\xi = 2 / (1 - a^2)`$ for even $a$ and
+$0$ for odd $a$, the leaf charge is
 
-   ```math
-   Q_B = \left(\frac{h_B}{2}\right)^3 \sum_{a,b,c} w_a\,w_b\,w_c\,c_{abc}.
-   ```
+```math
+Q_B = \left(\frac{h_B}{2}\right)^3 \sum_{a,b,c} w_a\,w_b\,w_c\,c_{abc}.
+```
 
-   Record and bound the pre-projection net cell charge residual
-   $\lvert \sum_B Q_B \rvert$ against the tree quadrature tolerance before
-   enforcing exact periodic neutrality via $c_{000} \leftarrow c_{000} - \bar{\rho}$
-   (replacing `FastPeriodicDmk`'s $64\varepsilon$ hard error, which rejects
-   quadrature-projected densities).
-2. **Same-tree input/output (`LeafField`) and separable local tables in `D0`:**
-   One periodic Box–DMK solve evaluates $V_{\mathrm{tree}}$ at all leaf
-   Chebyshev nodes and stores its Chebyshev coefficients on the same octree so
-   XC, $\Delta H_{\mathbf{k}}$, and OMT reference sampling evaluate
-   $V_{\mathrm{tree}}$ locally without re-running DMK or FINUFFT. Because
-   evaluating $N_{\mathrm{leaf}} p^3$ targets makes per-target 24-chart 3D Duffy
-   quadrature prohibitive, `D0` replaces the Duffy near-field loop with
-   precomputed scale-invariant one-dimensional/tensor Chebyshev neighbor tables
-   (or fine-scale separable local Gaussians plus asymptotic node correction),
-   and selects proxy `interpolation_order` (or short plane-wave translations)
-   consistently with the requested solver `tolerance`.
-3. **Coefficient-space $L^2$ algebra, Pulay mixing, and coarsening:** Using the
-   constant $p \times p$ Gram matrix
+Record and bound the pre-projection net cell charge residual
+$\lvert \sum_B Q_B \rvert$ against the tree quadrature tolerance before
+enforcing exact periodic neutrality via $c_{000} \leftarrow c_{000} - \bar{\rho}$
+(replacing `FastPeriodicDmk`'s $64\varepsilon$ hard error, which rejects
+quadrature-projected densities).
 
-   ```math
-   M_{aa'} = \int_{-1}^{1} T_a(\xi)\,T_{a'}(\xi)\,\mathrm{d}\xi =
-   \begin{cases}
-   \dfrac{1}{1 - (a + a')^2} + \dfrac{1}{1 - (a - a')^2}, & a + a'\ \text{even},\\[6pt]
-   0, & a + a'\ \text{odd},
-   \end{cases}
-   ```
+**2. Same-tree input/output (`LeafField`) and separable local tables in `D0`:**
+One periodic Box–DMK solve evaluates $V_{\mathrm{tree}}$ at all leaf Chebyshev
+nodes and stores its Chebyshev coefficients on the same octree so XC,
+$\Delta H_{\mathbf{k}}$, and OMT reference sampling evaluate $V_{\mathrm{tree}}$
+locally without re-running DMK or FINUFFT. Because evaluating
+$N_{\mathrm{leaf}} p^3$ targets makes per-target 24-chart 3D Duffy quadrature
+prohibitive, `D0` replaces the Duffy near-field loop with precomputed
+scale-invariant one-dimensional/tensor Chebyshev neighbor tables (or fine-scale
+separable local Gaussians plus asymptotic node correction), and selects proxy
+`interpolation_order` (or short plane-wave translations) consistently with the
+requested solver `tolerance`.
 
-   and exact dyadic parent-to-child refinement matrices $`R_{\pm}`$ onto the union
-   of 2:1-balanced trees (which remains 2:1-balanced), `density_rms` and Pulay
-   mixing of the composite state $`(\rho_{\mathrm{tree}}, n_{\mathrm{loc}})`$
-   close algebraically. After each mix step, coarsen any eight sibling leaves
-   whose tail Chebyshev norm falls below $`0.1\,\tau_{\mathrm{tree}}`$ while
-   preserving 2:1 balance, and enforce an explicit `max_level` ceiling around
-   nuclear positions so uncompensated higher-order cusps cannot refine
-   unboundedly.
+**3. Coefficient-space $L^2$ algebra, Pulay mixing, and coarsening:** Using the
+constant $p \times p$ Gram matrix
+
+```math
+M_{aa'} = \int_{-1}^{1} T_a(\xi)\,T_{a'}(\xi)\,\mathrm{d}\xi =
+\begin{cases}
+\dfrac{1}{1 - (a + a')^2} + \dfrac{1}{1 - (a - a')^2}, & a + a'\ \text{even},\\[6pt]
+0, & a + a'\ \text{odd},
+\end{cases}
+```
+
+and exact dyadic parent-to-child refinement matrices $`R_{\pm}`$ onto the union
+of 2:1-balanced trees (which remains 2:1-balanced), `density_rms` and Pulay
+mixing of the composite state $`(\rho_{\mathrm{tree}}, n_{\mathrm{loc}})`$ close
+algebraically. After each mix step, coarsen any eight sibling leaves whose tail
+Chebyshev norm falls below $`0.1\,\tau_{\mathrm{tree}}`$ while preserving 2:1
+balance, and enforce an explicit `max_level` ceiling around nuclear positions so
+uncompensated higher-order cusps cannot refine unboundedly.
 
 ### 1.2 Overlappable Poisson split, `ZeroCellMean` gauge, and energy terms
 
@@ -98,33 +99,34 @@ independently of $a_R$ and $s_R$:
 \rho_{\mathrm{tree}}(\mathbf{r}) = n_v(\mathbf{r}) - \sum_R p_R(\mathbf{r}) + \sum_R g_R(\mathbf{r}), \qquad \rho_R^{\mathrm{loc}}(\mathbf{r}) = f_R(\mathbf{r}) - g_R(\mathbf{r}).
 ```
 
-1. **Exact `ZeroCellMean` potential gauge:** `FastPeriodicDmk` returns
-   $V_{\mathrm{tree}}$ with zero cell average, whereas each radially integrated
-   free-space local potential $`V_R^{\mathrm{loc}} = G * \rho_R^{\mathrm{loc}}`$
-   carries cell integral $`-\frac{2\pi}{3}\int \rho_R^{\mathrm{loc}}(\mathbf{r})\,\lvert\mathbf{r}-\mathbf{R}\rvert^2\,\mathrm{d}^3r`$.
-   To match `libmuffintin`'s `HartreeGauge::ZeroCellMean` (`hartree.rs:552`)
-   and keep fixed NMTO energy nodes $E_n$ and $V_{\mathrm{es}}$ independent of
-   $\alpha_R$, add the exact $G = 0$ gauge shift:
+**1. Exact `ZeroCellMean` potential gauge:** `FastPeriodicDmk` returns
+$V_{\mathrm{tree}}$ with zero cell average, whereas each radially integrated
+free-space local potential $`V_R^{\mathrm{loc}} = G * \rho_R^{\mathrm{loc}}`$
+carries cell integral
+$`-\frac{2\pi}{3}\int \rho_R^{\mathrm{loc}}(\mathbf{r})\,\lvert\mathbf{r}-\mathbf{R}\rvert^2\,\mathrm{d}^3r`$.
+To match `libmuffintin`'s `HartreeGauge::ZeroCellMean` (`hartree.rs:552`) and
+keep fixed NMTO energy nodes $E_n$ and $V_{\mathrm{es}}$ independent of
+$\alpha_R$, add the exact $G = 0$ gauge shift:
 
-   ```math
-   V_{\mathrm{es}}(\mathbf{r}) = V_{\mathrm{tree}}(\mathbf{r}) + \sum_R \left[ V_R^{\mathrm{loc}}(\mathbf{r}) + \frac{2\pi}{3\Omega} \int \rho_R^{\mathrm{loc}}(\mathbf{r}')\,|\mathbf{r}' - \mathbf{R}|^2\,\mathrm{d}^3r' \right].
-   ```
+```math
+V_{\mathrm{es}}(\mathbf{r}) = V_{\mathrm{tree}}(\mathbf{r}) + \sum_R \left[ V_R^{\mathrm{loc}}(\mathbf{r}) + \frac{2\pi}{3\Omega} \int \rho_R^{\mathrm{loc}}(\mathbf{r}')\,\lvert\mathbf{r}' - \mathbf{R}\rvert^2\,\mathrm{d}^3r' \right].
+```
 
-2. **Consistent `coulomb` and `madelung` inputs to `assemble_scf_energy`:**
-   Evaluated on the **input** density of each SCF step (matching
-   `evaluate_total_energy`), compute total electrostatic energy
+**2. Consistent `coulomb` and `madelung` inputs to `assemble_scf_energy`:**
+Evaluated on the **input** density of each SCF step (matching
+`evaluate_total_energy`), compute total electrostatic energy
 
-   ```math
-   E_{\mathrm{es}} = \frac{1}{2}\int_{\Omega} \rho_{\mathrm{tree}}\,V_{\mathrm{tree}}\,\mathrm{d}^3r + \sum_R \int_{\Omega} \rho_R^{\mathrm{loc}}\,V_{\mathrm{tree}}\,\mathrm{d}^3r + \frac{1}{2}\sum_{R,R'} E_{RR'}^{\mathrm{loc-loc}} - \sum_R E_R^{\mathrm{self}}
-   ```
+```math
+E_{\mathrm{es}} = \frac{1}{2}\int_{\Omega} \rho_{\mathrm{tree}}\,V_{\mathrm{tree}}\,\mathrm{d}^3r + \sum_R \int_{\Omega} \rho_R^{\mathrm{loc}}\,V_{\mathrm{tree}}\,\mathrm{d}^3r + \frac{1}{2}\sum_{R,R'} E_{RR'}^{\mathrm{loc-loc}} - \sum_R E_R^{\mathrm{self}}
+```
 
-   (including overlapping periodic-image $`\rho_R^{\mathrm{loc}}`$–$`\rho_{R'}^{\mathrm{loc}}`$
-   integrals and the local potential shift couplings) together with the
-   electron-potential contraction
-   $`\text{coulomb} = \int_{\Omega} (n_v + n_c)\,V_{\mathrm{es}}\,\mathrm{d}^3r`$
-   (evaluating $`n_{c,R}\cdot(-Z_R/r)`$ radially on each site's exponential mesh)
-   and $\text{madelung} = 2 E_{\mathrm{es}} - \text{coulomb}$, so
-   $\frac{1}{2}(\text{madelung} - \text{coulomb}) = E_{\mathrm{es}} - \int n_e V_{\mathrm{es}}$.
+(including overlapping periodic-image $`\rho_R^{\mathrm{loc}}`$–$`\rho_{R'}^{\mathrm{loc}}`$
+integrals and the local potential shift couplings) together with the
+electron-potential contraction
+$`\text{coulomb} = \int_{\Omega} (n_v + n_c)\,V_{\mathrm{es}}\,\mathrm{d}^3r`$
+(evaluating $`n_{c,R}\cdot(-Z_R/r)`$ radially on each site's exponential mesh)
+and $\text{madelung} = 2 E_{\mathrm{es}} - \text{coulomb}$, so
+$\frac{1}{2}(\text{madelung} - \text{coulomb}) = E_{\mathrm{es}} - \int n_e V_{\mathrm{es}}$.
 
 ### 1.3 Sphere-surface regularity split, XC overlay, core extension, and symmetry
 

@@ -74,29 +74,30 @@ In `P4` (a dedicated behavior-changing step after `P3` and before `mt-bdmk`
 `D3`), eliminate step-function $\Theta_I$ Gibbs ringing and restore the physical
 interstitial mean without disturbing LAPW's masked operator path:
 
-1. **`libmuffintin` unmasked export (`raw_components`):** Keep existing masked
-   `components` intact for LAPW. Expose `ScfPotentialBuild.electrostatic.raw_electrostatic`
-   (`crates/mt-dft/src/hartree.rs:77-81, 707`) and add an unmasked Fourier
-   transform of the full-grid XC potential evaluated right before multiplying by
-   `step = theta[point]` in `crates/mt-dft/src/xc_field.rs:493` (across both
-   complete and MPI-blocked `potential_blocks` paths). Export their sum as a
-   versioned `raw_components` entry in `RegionalPotential.export_interstitial()`.
-2. **`pymuffintin` true interstitial mean and unringed sampling:**
-   - For `spherical-mt`, replace $`\tilde{V}_{\mathrm{masked}}(\mathbf{0})`$ with
-     the true interstitial volume average
+**1. `libmuffintin` unmasked export (`raw_components`):** Keep existing masked
+`components` intact for LAPW. Expose `ScfPotentialBuild.electrostatic.raw_electrostatic`
+(`crates/mt-dft/src/hartree.rs:77-81, 707`) and add an unmasked Fourier
+transform of the full-grid XC potential evaluated right before multiplying by
+`step = theta[point]` in `crates/mt-dft/src/xc_field.rs:493` (across both
+complete and MPI-blocked `potential_blocks` paths). Export their sum as a
+versioned `raw_components` entry in `RegionalPotential.export_interstitial()`.
 
-     ```math
-     V_0 = \frac{\tilde{V}_{\mathrm{masked}}(\mathbf{0})}{\Theta_0} = \frac{1}{|I|}\int_I V(\mathbf{r})\,\mathrm{d}^3r, \qquad \Theta_0 = 1 - \frac{1}{\Omega}\sum_R \frac{4\pi}{3} a_R^3,
-     ```
+**2. `pymuffintin` true interstitial mean and unringed sampling:** For
+`spherical-mt`, replace $`\tilde{V}_{\mathrm{masked}}(\mathbf{0})`$ with the
+true interstitial volume average
 
-     computed directly from the masked $\mathbf{G} = \mathbf{0}$ coefficient so
-     smooth pseudopotential values inside $B_R$ do not leak into $V_0$.
-   - Switch `sample_potential_fields` (`mto/full_potential.py`) to inverse-FFT
-     `raw_components`, removing sphere-boundary Gibbs ringing from both
-     $\Delta H_{\mathbf{k}}$ and `fit_omt_shells` interstitial samples.
-   - Record `"nmto.recipe.interstitial_projection": "raw"` (versus `"masked"`
-     prior to `P4`) and `"nmto.recipe.reference_constant": "interstitial-mean"`
-     for `spherical-mt` so old and new checkpoints are never conflated.
+```math
+V_0 = \frac{\tilde{V}_{\mathrm{masked}}(\mathbf{0})}{\Theta_0} = \frac{1}{\lvert I \rvert}\int_I V(\mathbf{r})\,\mathrm{d}^3r, \qquad \Theta_0 = 1 - \frac{1}{\Omega}\sum_R \frac{4\pi}{3} a_R^3,
+```
+
+computed directly from the masked $\mathbf{G} = \mathbf{0}$ coefficient so
+smooth pseudopotential values inside $B_R$ do not leak into $V_0$. Switch
+`sample_potential_fields` (`mto/full_potential.py`) to inverse-FFT
+`raw_components`, removing sphere-boundary Gibbs ringing from both
+$\Delta H_{\mathbf{k}}$ and `fit_omt_shells` interstitial samples, and record
+`"nmto.recipe.interstitial_projection": "raw"` (versus `"masked"` prior to
+`P4`) together with `"nmto.recipe.reference_constant": "interstitial-mean"` for
+`spherical-mt` so old and new checkpoints are never conflated.
 
 Both full-potential routes consume identical reference problems at physical
 energy nodes $E_n$ (interstitial kinetic energy $E_n - V_0$) and return only
@@ -130,56 +131,58 @@ density projection.
 
 ### 2.3 Degree-5 radial B-splines and sphere-boundary regularity (`P5`)
 
-1. **Route-dependent regularity at $a_R$:** An order $N = 2$ NMTO cancels kink
-   and higher free-Helmholtz jumps up to $C^4$ across $a_R$ **only on `omt`
-   sites with an active shell ($s_R > a_R$)** where $V_{\mathrm{eff},R}$ is
-   $C^2$ across $a_R$ and $s_R$. On `spherical-mt` or shell-less sites
-   ($s_R = a_R$), $V_{\mathrm{sph},R}(a_R) \neq V_0$ produces an
-   energy-independent jump
-   $`\Delta(r u)''(a_R) = 2\bigl(V_0 - V_{\mathrm{sph},R}(a_R)\bigr)(r u)(a_R)`$
-   that $\sum_n L_n = I$ does not cancel, leaving orbitals and densities only
-   $C^1$ at $a_R$.
-2. **Constrained degree-5 shell fit (`omt.py`):** Represent each active shell
-   tail $v_R(r)$ on $[a_R, s_R]$ in a degree $5$ B-spline basis with
-   multiplicity $6$ open boundary knots and $m \ge 0$ simple interior knots
-   (dimension $m + 6$), subject to six linear endpoint constraints:
+**1. Route-dependent regularity at $a_R$:** An order $N = 2$ NMTO cancels kink
+and higher free-Helmholtz jumps up to $C^4$ across $a_R$ **only on `omt` sites
+with an active shell ($s_R > a_R$)** where $V_{\mathrm{eff},R}$ is $C^2$ across
+$a_R$ and $s_R$. On `spherical-mt` or shell-less sites ($s_R = a_R$),
+$V_{\mathrm{sph},R}(a_R) \neq V_0$ produces an energy-independent jump
+$`\Delta(r u)''(a_R) = 2\bigl(V_0 - V_{\mathrm{sph},R}(a_R)\bigr)(r u)(a_R)`$
+that $\sum_n L_n = I$ does not cancel, leaving orbitals and densities only $C^1$
+at $a_R$.
 
-   ```math
-   v_R^{(j)}(a_R) = \left(V_{\mathrm{sph},R} - V_0\right)^{(j)}(a_R), \qquad v_R^{(j)}(s_R) = 0, \qquad j = 0, 1, 2.
-   ```
+**2. Constrained degree-5 shell fit (`omt.py`):** Represent each active shell
+tail $v_R(r)$ on $[a_R, s_R]$ in a degree $5$ B-spline basis with multiplicity
+$6$ open boundary knots and $m \ge 0$ simple interior knots (dimension $m + 6$),
+subject to six linear endpoint constraints:
 
-   Extract $`V'_{\mathrm{sph},R}(a_R)`$ and $`V''_{\mathrm{sph},R}(a_R)`$ from a
-   fixed one-sided five-point exponential-mesh stencil on the pinned interior
-   `potential_values` up to $a_R$, pass them into `fit_omt_shells`, and feed
-   the exact resulting spline values on the extended mesh $[a_R, s_R]$ into
-   `solve_scalar_radial_block`. Triangular elimination of the three left and
-   three right boundary control points keeps the joint $(V_0, c_{\mathrm{shell}})$
-   fit an unconstrained linear least-squares solve for all $m \ge 0$ (reducing
-   at $m = 0$ to the unique two-point quintic Hermite tail). Port legacy tests
-   off `fit_omt` onto `fit_omt_shells` and delete the dead `fit_omt` path.
-3. **Single clamped radial spline + analytic $u_0$ (`density.py`, `shell.py`,
-   `regional.py`):** Do **not** build two separate un-clamped splines on
-   $[r_0, s_R]$ and $[a_R, s_R]$, whose independent not-a-knot end errors break
-   derivative continuity at $a_R$ and $s_R$. Instead:
-   - fit **one** degree $5$ B-spline for $u(r)$ on $[r_0, s_R]$ (keeping $a_R$
-     as an interior knot), clamped at $s_R$ using $u'(s_R)$ from the solver
-     boundary jet and $u''(s_R)$ from the radial ODE at $s_R$ (and clamped at
-     $r_0$ via the five-point origin stencil);
-   - store the `(A, B)` coefficients on `FreeContinuation` (`shell.py`) and
-     evaluate $u_0(r) = A j_l + B n_l$ **analytically** on $[a_R, s_R]$,
-     deleting `ScalarRadialSamples.shell_interpolant`;
-   - upgrade `RegionalScalarSampler` (`regional.py`) from `np.interp` to degree
-     $5$ B-spline radial evaluation with explicit clamping at
-     $[r_0, R_{\mathrm{MT}}]$ boundaries.
-4. **Koelling–Harmon regularity breaks:** Under
-   `radial_equation = "scalar-koelling-harmon"`, native code uses
-   $`m^{-1}(r) = \bigl[2 + (E - V_{\mathrm{eff}}(r))/c^2\bigr]^{-1}`$. At the
-   outer match radius ($s_R$ for active shells, $a_R$ when $s_R = a_R$), two
-   $O(c^{-2})$ breaks remain: the four-component small-component density
-   vanishes outside the match sphere ($C^{-1}$ step), and flux matching
-   $`\frac{1}{2} u'_0 = m^{-1} u'`$ introduces a $C^0$ slope corner whenever
-   $E \neq V_0$. Both vanish under `"schroedinger"`; their atom-centered split
-   belongs to `pymuffintin-mt-bdmk` `D3b`.
+```math
+v_R^{(j)}(a_R) = \left(V_{\mathrm{sph},R} - V_0\right)^{(j)}(a_R), \qquad v_R^{(j)}(s_R) = 0, \qquad j = 0, 1, 2.
+```
+
+Extract $`V'_{\mathrm{sph},R}(a_R)`$ and $`V''_{\mathrm{sph},R}(a_R)`$ from a
+fixed one-sided five-point exponential-mesh stencil on the pinned interior
+`potential_values` up to $a_R$, pass them into `fit_omt_shells`, and feed the
+exact resulting spline values on the extended mesh $[a_R, s_R]$ into
+`solve_scalar_radial_block`. Triangular elimination of the three left and three
+right boundary control points keeps the joint $(V_0, c_{\mathrm{shell}})$ fit an
+unconstrained linear least-squares solve for all $m \ge 0$ (reducing at $m = 0$
+to the unique two-point quintic Hermite tail). Port legacy tests off `fit_omt`
+onto `fit_omt_shells` and delete the dead `fit_omt` path.
+
+**3. Single clamped radial spline + analytic $u_0$ (`density.py`, `shell.py`, `regional.py`):**
+Do **not** build two separate un-clamped splines on $[r_0, s_R]$ and $[a_R, s_R]$,
+whose independent not-a-knot end errors break derivative continuity at $a_R$ and
+$s_R$. Instead:
+- fit **one** degree $5$ B-spline for $u(r)$ on $[r_0, s_R]$ (keeping $a_R$ as
+  an interior knot), clamped at $s_R$ using $u'(s_R)$ from the solver boundary
+  jet and $u''(s_R)$ from the radial ODE at $s_R$ (and clamped at $r_0$ via the
+  five-point origin stencil);
+- store the `(A, B)` coefficients on `FreeContinuation` (`shell.py`) and
+  evaluate $u_0(r) = A j_l + B n_l$ **analytically** on $[a_R, s_R]$, deleting
+  `ScalarRadialSamples.shell_interpolant`;
+- upgrade `RegionalScalarSampler` (`regional.py`) from `np.interp` to degree $5$
+  B-spline radial evaluation with explicit clamping at $[r_0, R_{\mathrm{MT}}]$
+  boundaries.
+
+**4. Koelling–Harmon regularity breaks:** Under
+`radial_equation = "scalar-koelling-harmon"`, native code uses
+$`m^{-1}(r) = \bigl[2 + (E - V_{\mathrm{eff}}(r))/c^2\bigr]^{-1}`$. At the outer
+match radius ($s_R$ for active shells, $a_R$ when $s_R = a_R$), two $O(c^{-2})$
+breaks remain: the four-component small-component density vanishes outside the
+match sphere ($C^{-1}$ step), and flux matching $`\frac{1}{2} u'_0 = m^{-1} u'`$
+introduces a $C^0$ slope corner whenever $E \neq V_0$. Both vanish under
+`"schroedinger"`; their atom-centered split belongs to `pymuffintin-mt-bdmk`
+`D3b`.
 
 ## 3. Module changes and targeted MTO cleanups
 
