@@ -1,0 +1,11 @@
+ tests/data/nmto/README.md             |  43 +++++++++++++
+ tests/data/nmto/continuity.npz        | Bin 0 -> 1342 bytes
+ tests/data/nmto/diamond.toml.gz       | Bin 0 -> 145008 bytes
+ tests/data/nmto/omt-mpi1.npz          | Bin 0 -> 117626 bytes
+ tests/data/nmto/omt-mpi2.npz          | Bin 0 -> 117626 bytes
+ tests/data/nmto/omt.toml              |  46 ++++++++++++++
+ tests/data/nmto/spherical-mt-mpi1.npz | Bin 0 -> 110034 bytes
+ tests/data/nmto/spherical-mt-mpi2.npz | Bin 0 -> 110034 bytes
+ tests/data/nmto/spherical-mt.toml     |  45 ++++++++++++++
+ tests/test_nmto_baseline.py           | 114 ++++++++++++++++++++++++++++++++++
+ 10 files changed, 248 insertions(+)

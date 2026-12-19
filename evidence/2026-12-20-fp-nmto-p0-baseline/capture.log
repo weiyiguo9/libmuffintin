@@ -1,0 +1,73 @@
++zsh:5> set -eo pipefail
++zsh:6> unalias python
++zsh:6> :
++zsh:7> unalias python3
++zsh:7> :
++zsh:8> export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv
++zsh:9> export PATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv/bin:/Users/zerozaki07/.local/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/Library/Apple/usr/bin:/Library/TeX/texbin:/opt/homebrew/Caskroom/codex/0.179.0/codex-path:/Users/zerozaki07/.codex/tmp/arg0-macos/codex-arg0HzdqnL:/Users/zerozaki07/.juliaup/bin:/Users/zerozaki07/.cargo/bin:/opt/homebrew/sbin:/Users/zerozaki07/.antigravity/antigravity/bin:/Users/zerozaki07/.local/bin:/Users/zerozaki07/bin:/opt/homebrew/bin:/Applications/iTerm.app/Contents/Resources/utilities:/usr/local/sbin
++zsh:10> packet=/tmp/nmto-lead/P0 
++zsh:11> export PYTHONPATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto/src:/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv/lib/python3.14/site-packages
++zsh:12> export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
++zsh:13> export PYTHONDONTWRITEBYTECODE=1
++zsh:14> brew --prefix tblis
++zsh:14> export TBLIS_DIR=/opt/homebrew/opt/tblis
++zsh:15> export PYTHONPATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto/src:/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv/lib/python3.14/site-packages:/tmp/nmto-lead/P0/staging/tests
++zsh:16> pwd
+/Users/zerozaki07/tmp/pymuffintin-fp-nmto
++zsh:17> git rev-parse HEAD
+c65361493bb14d0d54525005c623ee9d9a3dfb86
++zsh:18> git status --porcelain
++zsh:19> git -C ../libmuffintin-f79d2cee rev-parse HEAD
+f79d2ceeb3f24bbd2961af637466254523938d76
++zsh:20> mpiexec -n 1 /opt/homebrew/bin/python3 -S -u -m mpi4py /tmp/nmto-lead/P0/staging/tests/capture.py
+{'nmto.recipe.family': 'fp-nmto', 'nmto.recipe.reference_potential': 'spherical-mt', 'nmto.recipe.reference_constant': 'interstitial-g0', 'nmto.recipe.hard_sphere_radii_bohr': '1.399999999999998,1.399999999999998', 'nmto.recipe.potential_sphere_radii_bohr': '1.399999999999998,1.399999999999998', 'nmto.recipe.hard_sphere_roles': 'usw-hard-sphere,kink-sphere,augmentation-partition,regional-field-boundary', 'nmto.recipe.nearest_neighbor_bohr': '2.9188865985706394', 'nmto.recipe.hard_sphere_max_overlap': '-0.040730119021705646', 'nmto.recipe.potential_sphere_max_overlap': '-0.040730119021705646', 'nmto.recipe.envelope': 'periodic-usw-hard-sphere', 'nmto.recipe.augmentation': 'single-hard-sphere', 'nmto.recipe.energy_nodes_hartree': '-0.35,0.25,0.85', 'nmto.recipe.l_max': '1', 'nmto.recipe.field_representation': 'regional-mt-harmonics+interstitial-fourier', 'nmto.recipe.coulomb': 'libmuffintin-regional', 'nmto.recipe.full_potential_matrix': 'direct-quadrature', 'nmto.recipe.relativity': 'scalar-koelling-harmon,scalar-koelling-harmon', 'nmto.recipe.xc': 'lda-pw92'}
+STEP	spherical-mt	1	1	-81.79053707666382	0.4289473044784962	7.532818533634752	None	False	11.426178249996156
+STEP	spherical-mt	1	2	-77.46242203966669	0.26821083194229667	7.4900419357022425	4.328115036997133	False	15.166519375052303
+STEP	spherical-mt	1	3	-75.92434344726297	0.16794842843025204	7.496638547295025	1.5380785924037212	False	14.787194208940491
+STEP	spherical-mt	1	4	-75.41573512271798	0.10538056490220286	7.51476260351096	0.5086083245449942	True	15.87319254106842
+spherical-mt mpi1: 4 steps 57.324s total 14.331s/step H_ref (4, 3, 8, 8)
+max antihermitian: 2.436229523992553e-15
+initial V_0: 0.1264826473141994 final E_tot: -75.41573512271798
+max |N_occ-8|: 1.7763568394002505e-15 max |N_total-12|: 1.0835776720341528e-13
+{'nmto.recipe.family': 'fp-nmto', 'nmto.recipe.reference_potential': 'omt-shells', 'nmto.recipe.reference_constant': 'least-squares', 'nmto.recipe.hard_sphere_radii_bohr': '1.399999999999998,1.399999999999998', 'nmto.recipe.potential_sphere_radii_bohr': '1.7500000000000013,1.7500000000000013', 'nmto.recipe.hard_sphere_roles': 'usw-hard-sphere,kink-sphere,augmentation-partition,regional-field-boundary', 'nmto.recipe.nearest_neighbor_bohr': '2.9188865985706394', 'nmto.recipe.hard_sphere_max_overlap': '-0.040730119021705646', 'nmto.recipe.potential_sphere_max_overlap': '0.1990873512228708', 'nmto.recipe.envelope': 'periodic-usw-hard-sphere', 'nmto.recipe.augmentation': 'single-hard-sphere+additive-shells', 'nmto.recipe.energy_nodes_hartree': '-0.35,0.25,0.85', 'nmto.recipe.l_max': '1', 'nmto.recipe.field_representation': 'regional-mt-harmonics+interstitial-fourier', 'nmto.recipe.coulomb': 'libmuffintin-regional', 'nmto.recipe.full_potential_matrix': 'direct-quadrature', 'nmto.recipe.relativity': 'scalar-koelling-harmon,scalar-koelling-harmon', 'nmto.recipe.xc': 'lda-pw92'}
+STEP	omt	1	1	-81.6486027957818	0.43045664026041847	7.483389440350605	None	False	12.222112916992046
+STEP	omt	1	2	-77.28115615015238	0.267810102155545	7.394962263573459	4.367446645629414	False	10.07114770798944
+STEP	omt	1	3	-75.78523323137307	0.16772547461606208	7.400791702895456	1.4959229187793142	False	10.251784041989595
+STEP	omt	1	4	-75.30785681278005	0.10520200486118804	7.421275242400761	0.4773764185930247	True	13.905061707948335
+omt mpi1: 4 steps 46.585s total 11.646s/step H_ref (4, 3, 8, 8)
+max antihermitian: 0.03987413578081959
+initial V_0: 0.44281723067710815 final E_tot: -75.30785681278005
+max |N_occ-8|: 8.881784197001252e-16 max |N_total-12|: 1.0125233984581428e-13
++zsh:21> unalias python
++zsh:21> :
++zsh:22> unalias python3
++zsh:22> :
++zsh:23> mpiexec -n 2 /opt/homebrew/bin/python3 -S -u -m mpi4py /tmp/nmto-lead/P0/staging/tests/capture.py
+{'nmto.recipe.family': 'fp-nmto', 'nmto.recipe.reference_potential': 'spherical-mt', 'nmto.recipe.reference_constant': 'interstitial-g0', 'nmto.recipe.hard_sphere_radii_bohr': '1.399999999999998,1.399999999999998', 'nmto.recipe.potential_sphere_radii_bohr': '1.399999999999998,1.399999999999998', 'nmto.recipe.hard_sphere_roles': 'usw-hard-sphere,kink-sphere,augmentation-partition,regional-field-boundary', 'nmto.recipe.nearest_neighbor_bohr': '2.9188865985706394', 'nmto.recipe.hard_sphere_max_overlap': '-0.040730119021705646', 'nmto.recipe.potential_sphere_max_overlap': '-0.040730119021705646', 'nmto.recipe.envelope': 'periodic-usw-hard-sphere', 'nmto.recipe.augmentation': 'single-hard-sphere', 'nmto.recipe.energy_nodes_hartree': '-0.35,0.25,0.85', 'nmto.recipe.l_max': '1', 'nmto.recipe.field_representation': 'regional-mt-harmonics+interstitial-fourier', 'nmto.recipe.coulomb': 'libmuffintin-regional', 'nmto.recipe.full_potential_matrix': 'direct-quadrature', 'nmto.recipe.relativity': 'scalar-koelling-harmon,scalar-koelling-harmon', 'nmto.recipe.xc': 'lda-pw92'}
+STEP	spherical-mt	2	1	-81.79053707666382	0.4289473044784962	7.532818533634752	None	False	8.551683875033632
+STEP	spherical-mt	2	2	-77.46242203966669	0.26821083194229667	7.4900419357022425	4.328115036997133	False	8.712491874932311
+STEP	spherical-mt	2	3	-75.92434344726297	0.16794842843025204	7.496638547295025	1.5380785924037212	False	8.620563958073035
+STEP	spherical-mt	2	4	-75.41573512271798	0.10538056490220286	7.51476260351096	0.5086083245449942	True	6.328856625012122
+spherical-mt mpi2: 4 steps 32.265s total 8.066s/step H_ref (4, 3, 8, 8)
+max antihermitian: 2.436229523992553e-15
+initial V_0: 0.1264826473141994 final E_tot: -75.41573512271798
+max |N_occ-8|: 1.7763568394002505e-15 max |N_total-12|: 1.0835776720341528e-13
+{'nmto.recipe.family': 'fp-nmto', 'nmto.recipe.reference_potential': 'omt-shells', 'nmto.recipe.reference_constant': 'least-squares', 'nmto.recipe.hard_sphere_radii_bohr': '1.399999999999998,1.399999999999998', 'nmto.recipe.potential_sphere_radii_bohr': '1.7500000000000013,1.7500000000000013', 'nmto.recipe.hard_sphere_roles': 'usw-hard-sphere,kink-sphere,augmentation-partition,regional-field-boundary', 'nmto.recipe.nearest_neighbor_bohr': '2.9188865985706394', 'nmto.recipe.hard_sphere_max_overlap': '-0.040730119021705646', 'nmto.recipe.potential_sphere_max_overlap': '0.1990873512228708', 'nmto.recipe.envelope': 'periodic-usw-hard-sphere', 'nmto.recipe.augmentation': 'single-hard-sphere+additive-shells', 'nmto.recipe.energy_nodes_hartree': '-0.35,0.25,0.85', 'nmto.recipe.l_max': '1', 'nmto.recipe.field_representation': 'regional-mt-harmonics+interstitial-fourier', 'nmto.recipe.coulomb': 'libmuffintin-regional', 'nmto.recipe.full_potential_matrix': 'direct-quadrature', 'nmto.recipe.relativity': 'scalar-koelling-harmon,scalar-koelling-harmon', 'nmto.recipe.xc': 'lda-pw92'}
+STEP	omt	2	1	-81.6486027957818	0.43045664026041847	7.483389440350605	None	False	8.78616320900619
+STEP	omt	2	2	-77.28115615015238	0.267810102155545	7.394962263573459	4.367446645629414	False	8.192850583000109
+STEP	omt	2	3	-75.78523323137307	0.16772547461606208	7.400791702895456	1.4959229187793142	False	7.068779499968514
+STEP	omt	2	4	-75.30785681278005	0.10520200486118804	7.421275242400761	0.4773764185930247	True	6.64583487494383
+omt mpi2: 4 steps 30.742s total 7.686s/step H_ref (4, 3, 8, 8)
+max antihermitian: 0.03987413578081959
+initial V_0: 0.44281723067710815 final E_tot: -75.30785681278005
+max |N_occ-8|: 8.881784197001252e-16 max |N_total-12|: 1.0125233984581428e-13
++zsh:24> wc -c /tmp/nmto-lead/P0/staging/tests/data/nmto/continuity.npz /tmp/nmto-lead/P0/staging/tests/data/nmto/diamond.toml.gz /tmp/nmto-lead/P0/staging/tests/data/nmto/omt-mpi1.npz /tmp/nmto-lead/P0/staging/tests/data/nmto/omt-mpi2.npz /tmp/nmto-lead/P0/staging/tests/data/nmto/omt.toml /tmp/nmto-lead/P0/staging/tests/data/nmto/spherical-mt-mpi1.npz /tmp/nmto-lead/P0/staging/tests/data/nmto/spherical-mt-mpi2.npz /tmp/nmto-lead/P0/staging/tests/data/nmto/spherical-mt.toml
+    1342 /tmp/nmto-lead/P0/staging/tests/data/nmto/continuity.npz
+  145008 /tmp/nmto-lead/P0/staging/tests/data/nmto/diamond.toml.gz
+  117626 /tmp/nmto-lead/P0/staging/tests/data/nmto/omt-mpi1.npz
+  117626 /tmp/nmto-lead/P0/staging/tests/data/nmto/omt-mpi2.npz
+     837 /tmp/nmto-lead/P0/staging/tests/data/nmto/omt.toml
+  110034 /tmp/nmto-lead/P0/staging/tests/data/nmto/spherical-mt-mpi1.npz
+  110034 /tmp/nmto-lead/P0/staging/tests/data/nmto/spherical-mt-mpi2.npz
+     816 /tmp/nmto-lead/P0/staging/tests/data/nmto/spherical-mt.toml
+  603323 total

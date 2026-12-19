@@ -7,7 +7,7 @@
 - Repository: `weiyiguo9/pymuffintin` (`main` at `c65361493bb14d0d54525005c623ee9d9a3dfb86`), paired with `weiyiguo9/libmuffintin` (`main` at `f79d2ceeb3f24bbd2961af637466254523938d76`)
 - Status source: false; state lives in `STATUS.md` and `ledger.md`
 
-Status: implementation authorized 2026-12-20 (`evt-0087`); revised in place per `evt-0085` and `evt-0086` before authorization.
+Status: implementation authorized 2026-12-20 (`evt-0087`); revised in place per `evt-0085` and `evt-0086` before authorization; `D3` binding route corrected in place per `evt-0089`.
 Companion to `plans/pymuffintin-fp-nmto/plan.v1.md`. Upgrades
 `src/pymuffintin/coulomb/` (and its callers in `tests/test_*dmk*.py`,
 `benchmarks/benchmark_dmk_crossover.py`, `experiment/*dmk*.py`, and `README.md`)
@@ -143,8 +143,10 @@ $\frac{1}{2}(\text{madelung} - \text{coulomb}) = E_{\mathrm{es}} - \int n_e V_{\
    exponential radial mesh, evaluate XC via a smooth radial partition-of-unity
    window $w_R(r)$ supported inside $a_R$: integrate $`(1 - \sum_R w_R)\,\varepsilon_{\mathrm{xc}}(n_v)`$
    on Chebyshev leaves and $`\sum_R w_R\,\varepsilon_{\mathrm{xc}}(n_v + n_{c,R})`$
-   on atom-centered exponential–Lebedev grids, using a ~25-line batch
-   `evaluate_xc_points` PyO3 binding over `muffintin_dft::evaluate_xc_point`.
+   on atom-centered exponential–Lebedev grids, using the batch
+   `evaluate_xc_points` PyO3 binding over `muffintin_dft::evaluate_scalar_xc_points`,
+   the nonmagnetic point route shared with the `regional-fft` interstitial
+   block (same density clamp; `pbe` input takes explicit derivative fields).
    Scope `D3` acceptance (`G-BDMK-3`) to `lda-pw92`; `pbe` requires verified
    tree+radial `DensityJet2` gradients/Hessians and is deferred beyond `D3`.
 3. **Core mesh extension, symmetry, and restart:** Before calling
@@ -184,7 +186,7 @@ src/pymuffintin/
                               IBZ leaf-star symmetrization, union-tree Pulay mixer, SCF glue
 
 ../libmuffintin/crates/mt-python/
-└── (~25 lines) batch evaluate_xc_points(kind, rho) binding over muffintin_dft::evaluate_xc_point
+└── batch evaluate_xc_points(functional, density) binding over muffintin_dft::evaluate_scalar_xc_points
 ```
 
 ## 3. Milestones (commit order)

@@ -2953,3 +2953,77 @@ from libmuffintin `main` only at pymuffintin `P4`.
 
 - state: pymuffintin-fp-nmto = in progress: P0 baseline (Codex fp-nmto); libmuffintin P4 raw_components landed at 03a62cf, pymuffintin P4 waits for the P3 gate
 - note: pymuffintin-fp-nmto = G-FPNMTO-R1 pinned to isolated f79d2cee worktree + pymuffintin-fp-nmto-venv; venv rebuilt from libmuffintin main only at P4
+
+## 2026-12-20 · evt-0089 · mt-bdmk D3 libmuffintin half landed: batch evaluate_xc_points binding · actor: claude-opus-5-5, claude-fable-5-2
+
+libmuffintin `main` fast-forwarded `03a62cf5` → `03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e`
+(`feat(python): add batch evaluate_xc_points over the regional xc kernel`)
+after lead review. `libmuffintin.evaluate_xc_points(functional, density)`
+returns `(energy_density, potential)`: $n\varepsilon_{xc}$ in Ha/bohr³ and
+the spin average $(v_\uparrow + v_\downarrow)/2$ in Ha, from `(n,)` density
+for `lda-pw92` or field-major `(10, n)` derivative fields for `pbe`; doc 21
+states units and spin convention. Plan deviation: the binding wraps the new
+`muffintin_dft::evaluate_scalar_xc_points`, which shares the nonmagnetic
+point route `scalar_xc_point` with the `regional-fft` interstitial block
+(same negative-density clamp), not `muffintin_dft::evaluate_xc_point` as
+plan v1 said; `pbe` is accepted with explicit derivatives, and `G-BDMK-3`
+still gates `lda-pw92` only. The two plan v1 mentions are corrected in
+place at the lead's instruction, as an exception to the immutable-plan
+rule: the correction names the wrapped function and changes no scope,
+milestone, or gate. Focused checks: the Rust and Python tests match the
+blocked interstitial kernel for LDA-PW92 and PBE and reject bad shapes and
+NaN input. `STATUS.md` code baseline lags at `03a62cf` on purpose: it
+renders the shared checkout's local `main`, which is not fast-forwarded
+because that checkout's installed `_native.abi3.so` predates
+`evaluate_xc_points` and `import libmuffintin` would fail there.
+`origin/main` is `03e4fc1`.
+
+## 2026-12-20 · evt-0090 · fp-nmto P0 closed: periodic reference fixtures landed · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+pymuffintin `main` fast-forwarded to `b1f408299c7615d446bdcbb0a992bd7f47b26cd2`
+(`test(mto): freeze periodic fp-nmto reference fixtures`) after lead
+review. Reference generation, not a gate run. Source: pristine pymuffintin
+`c6536149` with the isolated libmuffintin `f79d2cee` build (release,
+`fft-fftw`, venv `pymuffintin-fp-nmto-venv`). `tests/data/nmto/` holds the
+diamond `spherical-mt` and intersecting-shell `omt` inputs, the shared
+start checkpoint, 4-step short-SCF trajectories at 1 and 2 MPI ranks, and
+the continuity probe, checked by `tests/test_nmto_baseline.py`. Stop
+criteria 1 Ha energy change and density RMS 1, linear mixing β 0.3; the
+iteration budget was raised from 2 to 60 because the 2-iteration attempt
+raised non-convergence, and all four runs stop at step 4. 1- and 2-rank
+trajectories are byte-identical. Final $E_{\mathrm{tot}}$:
+−75.41573512271798 Ha (`spherical-mt`), −75.30785681278005 Ha (`omt`);
+regression references, not converged energies (last $|\Delta E|$ 0.51 and
+0.48 Ha). Largest unprojected anti-Hermitian norm, record only: 2.44e-15
+(`spherical-mt`) and 0.0398741 Ha (`omt`). The four SCF calls took
+166.9 s. Logs, environment notes, and capture scripts:
+`evidence/2026-12-20-fp-nmto-p0-baseline/`.
+
+- state: pymuffintin-fp-nmto = in progress: P0 closed at pymuffintin b1f4082; P1–P3 next (Codex fp-nmto); libmuffintin P4 raw_components landed at 03a62cf
+
+## 2026-12-20 · evt-0091 · G-FPNMTO-R1 requires the baseline stop iteration · actor: claude-fable-5-2, claude-opus-5-5
+
+Before its first run, `G-FPNMTO-R1` also requires every compared run to
+stop at the `P0` stop iteration (4 SCF steps) in all four runs
+(`spherical-mt` and `omt`, 1 and 2 ranks), so each per-step quantity
+compares the same SCF state. The energy, matrix, and charge bounds are
+unchanged. Added to the `gates.md` row and the plan v1 R1 block in place;
+no R1 result has been seen.
+
+- note: pymuffintin-fp-nmto = G-FPNMTO-R1 pinned to isolated f79d2cee worktree + pymuffintin-fp-nmto-venv (rebuilt from libmuffintin main only at P4); R1 also requires stop at iteration 4 in all four runs
+
+## 2026-12-20 · evt-0092 · mt-bdmk D0 in progress: shared Morton tree and Chebyshev fields landed · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+Two `D0` parts landed on pymuffintin `main` after lead review:
+`31dd5e4fcc26c693a69876891af0e6e50d14e435`
+(`feat(coulomb)!: share a balanced morton octree across dmk solvers`) and
+`13947017f3be2e90be98730aa647b5a321bab915`
+(`feat(coulomb)!: move dmk solvers to tree-wide chebyshev fields`).
+Remaining before `D0` closes: memory blocking over Gaussian nodes in the
+level sweeps, bounded exterior-target accuracy for the free-space solver,
+separable near-field tables with same-tree output, and the `D0` accuracy
+and wall-time check at solver tolerance 1e-8 and 1e-10. No mt-bdmk gate
+has been run.
+
+- state: pymuffintin-mt-bdmk = in progress: D0 (Codex mt-bdmk); D0a 31dd5e4 + D0b 1394701 landed; Gaussian-node memory blocking, free-space exterior accuracy, separable near-field tables, 1e-8/1e-10 check remain
+- note: pymuffintin-mt-bdmk = D3 evaluate_xc_points binding landed at libmuffintin 03e4fc1 (lda-pw92 gated, pbe accepted); D1–D2 need fp-nmto P3 evaluator; D3 needs P4–P5

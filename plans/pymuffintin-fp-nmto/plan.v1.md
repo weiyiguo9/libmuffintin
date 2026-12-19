@@ -7,7 +7,7 @@
 - Repository: `weiyiguo9/pymuffintin` (`main` at `c65361493bb14d0d54525005c623ee9d9a3dfb86`), paired with `weiyiguo9/libmuffintin` (`main` at `f79d2ceeb3f24bbd2961af637466254523938d76`)
 - Status source: false; state lives in `STATUS.md` and `ledger.md`
 
-Status: implementation authorized 2026-12-20 (`evt-0087`); revised in place per `evt-0085` and `evt-0086` before authorization.
+Status: implementation authorized 2026-12-20 (`evt-0087`); revised in place per `evt-0085` and `evt-0086` before authorization; `G-FPNMTO-R1` stop-iteration condition added in place before its first run per `evt-0091`.
 Splits the initial monolithic `P0–P7` draft into two focused workstreams: this
 in-place decoupling, MTO code cleanup, unmasked interstitial potential export,
 and radial regularity plan (`pymuffintin-fp-nmto`) and the end-to-end Chebyshev
@@ -244,7 +244,9 @@ G-FPNMTO-R1  class=R (after P3, before P4)
              bound: |Delta E_tot| <= 1e-9 Ha; scaled Frobenius error
                     ||A - B||_F / max(1, ||B||_F) <= 1e-10 (floor 1e-12) on matrices
                     and jets; |Delta N_rep| <= 1e-10 e/cell; pre-symmetrization
-                    ||Delta H_k - Delta H_k^H||_F recorded
+                    ||Delta H_k - Delta H_k^H||_F recorded; every compared run
+                    stops at the baseline stop iteration (4 SCF steps) in all four
+                    runs (spherical-mt and omt, 1 and 2 ranks)
 
 G-FPNMTO-I1  class=A (after P4, before P5)
              Q1: V_0 = V_masked(0) / Theta_0 on a constant-interstitial test field,
