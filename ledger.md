@@ -3417,3 +3417,111 @@ run on the landing commit, then run `G-FPNMTO-S1v2` once on `P5`.
 - state: pymuffintin-fp-nmto = in progress: P4 landing with one G-FPNMTO-I1v2 run on the landing commit (Codex fp-nmto); then one G-FPNMTO-S1v2 run on P5 (0412034, unpushed)
 - note: pymuffintin-fp-nmto = plan.v2 (evt-0101): I1v2 drops raw-vs-masked scoring, S1v2 drops the rank-22 Q3 reference; I1 FAIL record evd-0028 unchanged; R1 closed evd-0027
 - state: pymuffintin-mt-bdmk = on hold by user choice (evt-0101): G-BDMK-1 FAIL (evd-0029, diagnostics evd-0030) deferred until fp-nmto P4 and P5 are settled; D1b unpushed at 09fcac6
+
+## 2026-12-20 · evd-0031 · pymuffintin-fp-nmto G-FPNMTO-I1v2 · pymuffintin 308638e / libmuffintin 03e4fc1
+
+```text
+DIGIT / PASS
+gate: G-FPNMTO-I1v2 (plans/pymuffintin-fp-nmto/plan.v2.md, evt-0101); class: A
+Q1: V_0 = V_masked(0) / Theta_0 on a constant-interstitial test field
+ref: exact interstitial constant C = -0.375 Ha
+bound: |V_0 - C| <= 1e-14 Ha
+Delta: V_0 = -0.37500000000000006 Ha, |delta| = 5.55111512313e-17 Ha -> PASS
+  (native complete-vs-blocked raw_components parity <= 1e-11 Ha: libmuffintin 03a62cf
+   measurement of 0 (evt-0088), not re-run here)
+Q2: frozen diamond target bands, 4+4 window at 3 irreducible k points, field cutoffs
+    G_1 = 7, G_2 = 24, G_ref = 40 bohr^-1 (459, 17933, 82723 modes), V_0 = 0.18163497476952514 Ha,
+    USW cutoff 9 bohr^-1, no energy alignment
+ref: each projection's own G_ref spectrum
+bound (scored): raw(G_1) error <= 0.5 * masked(G_1) error; raw(G_2) error <= 0.5 meV
+Delta: raw(G_1) 1.93215413005 meV vs 0.5 * 537.960216973 meV -> PASS;
+       raw(G_2) 0.00109419175268 meV -> PASS
+record only: masked(G_2) error 72.4333102632 meV; raw vs masked at G_ref 118.150023582 meV;
+             all maxima at k = (0, 0.5, 0.5), band 1
+max d: raw(G_1) 1.932 meV against 268.980 meV
+pymuffintin: 308638ee89c0d9b6a15794f8aee48a2f6f1cb755 (P4 landing on main)
+libmuffintin: 03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e (release, fft-fftw); venv /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+wheel sha256: f31dab320bf453e1ae8fe1ce5936e5a3f746bdf7528360812de22f2a057b9222
+installed extension sha256: b441dac0196833ca7cf46d8de650bef49785cc072b6ca83a32d9955b67db86f2
+env: OMP/OPENBLAS/VECLIB/TBLIS/RAYON_NUM_THREADS=1; PYTHONPATH=$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages
+command (cwd /Users/zerozaki07/tmp/pymuffintin-fp-nmto):
+  /usr/bin/time -p /opt/homebrew/bin/python3 -S -u tests/check_nmto_i1.py
+log: evidence/2026-12-20-fp-nmto-i1v2/gate.log from line 111 (lines 1-109 are the evd-0028 run)
+scope: one formal run on the landing commit, 189.35 s wall; the runner banner still prints
+       "G-FPNMTO-I1"; Q1-Q2 quantities, references, and scored bounds are those of plan.v2
+```
+
+## 2026-12-20 · evt-0102 · fp-nmto P4 landed · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+pymuffintin `main` fast-forwarded `506cc2a` → `308638ee89c0d9b6a15794f8aee48a2f6f1cb755`
+after `G-FPNMTO-I1v2` passed (evd-0031): `26bdfe3`
+(`feat(mto)!: use the raw interstitial field and its physical mean`),
+`51233b2` (`test(mto): freeze the diamond interstitial band comparison`),
+`937185f` (`docs(mto): limit the masked replay to the last pre-upgrade
+solver`), and `308638e` (`test(mto): record masked band disagreement
+without scoring it`, the I1v2 runner and fixture-README revision). Focused
+tests on the landing commit: 24 serial, 10 per rank on two ranks. The
+runner banner still prints the old gate name, and the runner and
+`tests/data/nmto/README.md` on `main` cite "harness evd-0028" for the
+user decision, which is evt-0101 (evd-0028 is the I1 FAIL record); a
+label fix travels with `P5`.
+
+## 2026-12-20 · evd-0032 · pymuffintin-fp-nmto G-FPNMTO-S1v2 · pymuffintin fp-nmto 57363f6 (unpushed) / libmuffintin 03e4fc1
+
+```text
+DIGIT / FAIL (Q2, d2n/dr2 jump at a_R)
+gate: G-FPNMTO-S1v2 (plans/pymuffintin-fp-nmto/plan.v2.md, evt-0101); class: A
+Q1: constrained degree-5 B-spline shell fit of v_test(r) = (1 - x)^3 (1 + 3x + 6x^2) exp(-r),
+    x = (r - a)/(s - a), 17 exponential knots on [a, s] = [1.0, 1.5] bohr
+ref: exact v_test and analytic j = 0, 1, 2 values at a and s
+bound: interior <= 1e-8 Ha; endpoint residuals <= 1e-13, 1e-12, 1e-10 (j = 0, 1, 2)
+Delta: interior 3.87908393471e-09 Ha; residuals at a -1.66533454e-16, 1.66533454e-16,
+       6.37156994e-13; at s 0, 0, 0 -> PASS
+Q2: jumps (outer minus inner) of n, dn/dr, d2n/dr2 at a_R = 1.0 and s_R = 1.5 bohr on the
+    unmodified 3-node "schroedinger" active-shell OMT continuity probe, one-sided 5-point
+    stencils, h = 1e-3 bohr
+ref: 0
+bound: |Delta n| <= 1e-13 bohr^-3; |Delta dn/dr| <= 1e-10 bohr^-4; |Delta d2n/dr2| <= 1e-8 bohr^-5
+Delta: a_R: -5.50601231e-15, 5.20677598e-12, -2.05677312e-08 (FAIL: 2.057e-8 > 1e-8)
+       s_R: -1.64798730e-16, 8.41020829e-13, -4.91243039e-10
+       five of six inequalities pass
+record only (Q3): single-step OMT total energy on the P0 intersecting-shell diamond input,
+       P5 -40.86594368477884, native-knot P4 (308638e) -40.85341773386988,
+       |delta| 0.012525950909 Ha/atom
+max d: 2.05677312e-08 / 1e-8 = 2.06 (Q2 d2n/dr2 at a_R)
+pymuffintin: fp-nmto 57363f65f6e316633dbfdc850ed5d7fb74fb28f9 (cc34813, db71d71, ba713dd, 57363f6 on
+             main 308638e; not pushed)
+libmuffintin: 03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e (release, fft-fftw); venv /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+wheel sha256: f31dab320bf453e1ae8fe1ce5936e5a3f746bdf7528360812de22f2a057b9222
+installed extension sha256: b441dac0196833ca7cf46d8de650bef49785cc072b6ca83a32d9955b67db86f2
+commands (cwd /Users/zerozaki07/tmp/pymuffintin-fp-nmto; P4 source = git archive 308638e src):
+  PYTHONPATH=$packet/p4-source/src:$VIRTUAL_ENV/lib/python3.14/site-packages \
+    /opt/homebrew/bin/python3 -S -u tests/check_nmto_s1.py --write-p4-reference $packet/p4-energy.txt
+  /opt/homebrew/bin/python3 -S -u tests/check_nmto_s1.py --compare $packet/p4-energy.txt
+log: evidence/2026-12-20-fp-nmto-s1v2/gate.log (S1-report.md, p4-energy.txt, runner-edit.patch alongside)
+scope: one formal run (4.24 s + 3.96 s); no rerun, no diagnostic in this entry; gate unchanged
+```
+
+## 2026-12-20 · evt-0103 · fp-nmto P5 held on the G-FPNMTO-S1v2 failure · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+`P5` is rebased onto the landed `P4` as `cc34813072c0d1440741ef6c4679ec1d7d0fa02b`,
+`db71d7169de93b484cd8f07f8ee45d2ae96b9f1f` (now also carrying the S1v2
+runner change), `ba713dd607e05734d9d39392c7dea48e90a17814`, and
+`57363f65f6e316633dbfdc850ed5d7fb74fb28f9`; these replace the evt-0100
+SHAs. Focused tests: 53 serial, 11 per rank on two ranks.
+`G-FPNMTO-S1v2` failed on one of six Q2 inequalities (evd-0032), so `P5`
+is held: nothing is pushed, there is no rerun and no retuning.
+
+Lead's reading, recorded for the next decision and not a finding of the
+gate: for a $C^4$ density the registered stencil (quartics through
+$R \pm jh$, $j = 1..5$, $h$ = 1e-3) produces apparent jumps
+$\Delta n = h^5 S$ and $\Delta n'' = (15/4)\,h^3 S$, with $S$ the sum of
+the one-sided fifth derivatives. The measured pair at $a_R$, −5.506e-15
+and −2.0568e-8, has ratio 2.677e-7 against $h^2/3.75$ = 2.667e-7
+(arithmetic checked). A step-size diagnostic is running to test this; it
+will follow as a separate diagnostic entry. This risk was stated to the
+user before the run (`evidence/2026-12-20-fp-nmto-p5-s1-hold/S1.md`,
+"Risks before execution").
+
+- state: pymuffintin-fp-nmto = in progress: P4 landed (308638e, I1v2 PASS evd-0031); P5 held at fp-nmto 57363f6 (unpushed): S1v2 FAIL on Q2 d2n/dr2 jump at a_R (evd-0032); step-size diagnostic running
+- note: pymuffintin-fp-nmto = plan.v2 (evt-0101); R1 closed evd-0027; I1 FAIL evd-0028 superseded by I1v2 PASS evd-0031; S1v2 Q3 record 0.0125 Ha/atom; runner labels cite evd-0028 for the decision (fix with P5)

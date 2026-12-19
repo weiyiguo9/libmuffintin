@@ -1,0 +1,215 @@
+G-FPNMTO-I1 (class A) — fixed before the first replay
+Q1: |V_0 - C| <= 1e-14 Ha, C = -0.375 Ha. Native max |raw_complete - raw_blocked| <= 1e-11 Ha (libmuffintin 03a62cf, measured 0 by the native workstream).
+Q2: diamond, field G_1 = 7, G_2 = 24, G_ref = 40 bohr^-1. Max over 4 valence + 4 conduction bands at all three irreducible k points, no energy alignment.
+max |eps_raw(G_1) - eps_raw(G_ref)| <= 0.5 * max |eps_masked(G_1) - eps_masked(G_ref)|
+max |eps_raw(G_2) - eps_raw(G_ref)| <= 0.5 meV
+max |eps_raw(G_ref) - eps_masked(G_ref)| <= 1.0 meV
+Frozen P0 diamond density on the G_ref layout, same spherical-MT radial wells, V_0, NMTO basis and G_ref quadrature for all six spectra.
++zsh:4> set -eo pipefail
++zsh:5> unalias python
++zsh:5> :
++zsh:6> unalias python3
++zsh:6> :
++zsh:7> export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
++zsh:8> export PATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/bin:/Users/zerozaki07/.local/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/Library/Apple/usr/bin:/Library/TeX/texbin:/opt/homebrew/Caskroom/codex/0.179.0/codex-path:/Users/zerozaki07/.codex/tmp/arg0-macos/codex-arg0HzdqnL:/Users/zerozaki07/.juliaup/bin:/Users/zerozaki07/.cargo/bin:/opt/homebrew/sbin:/Users/zerozaki07/.antigravity/antigravity/bin:/Users/zerozaki07/.local/bin:/Users/zerozaki07/bin:/opt/homebrew/bin:/Applications/iTerm.app/Contents/Resources/utilities:/usr/local/sbin
++zsh:9> packet=/tmp/nmto-lead/P4 
++zsh:10> export PYTHONPATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto/src:/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages
++zsh:11> export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
++zsh:12> export PYTHONDONTWRITEBYTECODE=1
++zsh:13> brew --prefix tblis
++zsh:13> export TBLIS_DIR=/opt/homebrew/opt/tblis
++zsh:14> pwd
+/Users/zerozaki07/tmp/pymuffintin-fp-nmto
++zsh:15> git rev-parse HEAD
+937185fb20c4d53259eb508adfa1e6c5e5bce3e1
++zsh:16> git -C ../libmuffintin-03e4fc1 rev-parse HEAD
+03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e
++zsh:17> shasum -a 256 /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/wheels/libmuffintin-0.2.0-cp310-abi3-macosx_11_0_arm64.whl /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages/libmuffintin/_native.abi3.so
+f31dab320bf453e1ae8fe1ce5936e5a3f746bdf7528360812de22f2a057b9222  /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/wheels/libmuffintin-0.2.0-cp310-abi3-macosx_11_0_arm64.whl
+b441dac0196833ca7cf46d8de650bef49785cc072b6ca83a32d9955b67db86f2  /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages/libmuffintin/_native.abi3.so
++zsh:18> /usr/bin/time -p /opt/homebrew/bin/python3 -S -u tests/check_nmto_i1.py
+G-FPNMTO-I1, class A. Q1: |V_0 - C| <= 1e-14 Ha.
+Q2: diamond field cutoffs (G_1, G_2, G_ref) in bohr^-1: (7.0, 24.0, 40.0)
+Max over all k and 4+4 bands, errors against each spectrum's own G_ref:
+raw(G_1) error <= 0.5 * masked(G_1) error; raw(G_2) error <= 0.5 meV;
+max |raw(G_ref) - masked(G_ref)| <= 1.0 meV. No energy alignment.
+Q1: C=-0.375 Ha, V_0=-0.37500000000000006 Ha, |delta|=5.55111512313e-17 Ha
+Q2: V_0=0.18163497476952514 Ha, USW cutoff=9.0 bohr^-1
+Irreducible k points: [[0.  0.  0. ]
+ [0.  0.  0.5]
+ [0.  0.5 0.5]]
+raw_components G=7, 459 modes, Ha:
+[[-0.6222571592801895 -0.2517144729324595 -0.2450365890308337
+  -0.2445837999540762 -0.0280095845644692 -0.0266706215046149
+  -0.0211142919374962  0.1104100670467063]
+ [-0.5921116618756017 -0.4697434642200181 -0.3032788576200578
+  -0.2942948765756823  0.0345201008582723  0.0431938613654672
+   0.0597316833021672  0.1400943115353332]
+ [-0.5184822078947713 -0.4987832491118547 -0.3557124850532817
+  -0.3523512831808087  0.0588393420691065  0.0693944663220863
+   0.1111950411620304  0.1151954660303347]]
+raw_components G=24, 17933 modes, Ha:
+[[-0.6222979028290654 -0.2517737829430893 -0.2451002834003143
+  -0.2446456089630558 -0.0280338732686751 -0.0266944154566376
+  -0.021138703061227   0.1103660554037185]
+ [-0.5921801898520497 -0.4697986092756003 -0.3033344471800515
+  -0.2943526833696264  0.0344948733329032  0.0431662594022734
+   0.0596929070461592  0.1400670742801199]
+ [-0.5185532534601949 -0.4988442136106975 -0.3557639505893653
+  -0.3524052686598192  0.0588052799348089  0.0693698652200266
+   0.1111668845766282  0.1151688344214729]]
+raw_components G=40, 82723 modes, Ha:
+[[-0.6222978671949563 -0.2517737529516725 -0.2451002550022695
+  -0.2446455808849996 -0.0280338559971548 -0.0266943982296835
+  -0.0211386878666141  0.1103660745604557]
+ [-0.5921801505674991 -0.4697985789025912 -0.3033344171243292
+  -0.2943526552163835  0.034494889859556   0.0431662732443019
+   0.0596929263050126  0.1400670864243264]
+ [-0.5185532132493896 -0.4988441814445477 -0.3557639211400561
+  -0.3524052390368264  0.0588052988305189  0.0693698798014996
+   0.1111668973492211  0.1151688459693671]]
+components G=7, 459 modes, Ha:
+[[-0.6018567723976108 -0.2326417519691688 -0.2270661463434392
+  -0.2266486916362833 -0.0198234967696931 -0.0184558071272954
+  -0.0139404190424436  0.118857752478641 ]
+ [-0.5682324368915947 -0.4511516612869402 -0.2844086633834591
+  -0.2765191471385127  0.0422703404778158  0.0495189078514803
+   0.0686438401172129  0.1454728241036744]
+ [-0.4944416066364881 -0.4784393304396047 -0.3374447310747984
+  -0.334229154849118   0.067355595870952   0.0759347806156948
+   0.1170559877017094  0.1204481105546277]]
+components G=24, 17933 modes, Ha:
+[[-0.6162797691341837 -0.2463012260530406 -0.2399591376282734
+  -0.2395147623281245 -0.0253862810828831 -0.0240400951062115
+  -0.0187870433199796  0.1132202966113786]
+ [-0.5852433097167161 -0.4644388276566837 -0.2979105047007467
+  -0.2892518924877504  0.0370286457171734  0.0453037602685301
+   0.0626257932959862  0.1418890629770552]
+ [-0.511549404912603  -0.4929989983552219 -0.3505050072822777
+  -0.3471658473158681  0.0616730330095242  0.0715240453611288
+   0.1131265600594732  0.1169533253755924]]
+components G=40, 82723 modes, Ha:
+[[-0.6185701311216802 -0.2483540604041099 -0.2418822923244104
+  -0.24143400923546   -0.0264263812501021 -0.0250828888890173
+  -0.0197132192124782  0.1120847050912067]
+ [-0.5878630129225141 -0.466456418101682  -0.2999511396807643
+  -0.2911642718550463  0.0360323139601659  0.0444650815317261
+   0.0614650709609702  0.1411672752210154]
+ [-0.5142112799677152 -0.4951785114726248 -0.3524884737949687
+  -0.3491387771865294  0.0605475220812624  0.0706620002139451
+   0.1123543973926754  0.1162488737755082]]
+raw G_1 error: 1.93215413005 meV (k=2, band=1)
+masked G_1 error: 537.960216973 meV (k=2, band=1)
+raw G_2 error: 0.00109419175268 meV (k=2, band=1)
+masked G_2 error (record only): 72.4333102632 meV (k=2, band=1)
+raw vs masked at G_ref: 118.150023582 meV (k=2, band=1)
+DIGIT / FAIL: Q2
+real 254.11
+user 227.10
+sys 6.93
+
+=== G-FPNMTO-I1 revised, class A | pymuffintin 308638ee89c0d9b6a15794f8aee48a2f6f1cb755 | user decision 2026-12-20, harness evd-0028 ===
+Original FAIL retained above. Q2 criterion 3 withdrawn; raw vs masked at G_ref is record only. Q1 and Q2 criteria 1 and 2 unchanged. G=7,24,40 bohr^-1. No energy alignment.
++zsh:6> set -eo pipefail
++zsh:7> unalias python
++zsh:7> :
++zsh:8> unalias python3
++zsh:8> :
++zsh:9> export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
++zsh:10> export PATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/bin:/Users/zerozaki07/.local/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/Library/Apple/usr/bin:/Library/TeX/texbin:/opt/homebrew/Caskroom/codex/0.179.0/codex-path:/Users/zerozaki07/.codex/tmp/arg0-macos/codex-arg0HzdqnL:/Users/zerozaki07/.juliaup/bin:/Users/zerozaki07/.cargo/bin:/opt/homebrew/sbin:/Users/zerozaki07/.antigravity/antigravity/bin:/Users/zerozaki07/.local/bin:/Users/zerozaki07/bin:/opt/homebrew/bin:/Applications/iTerm.app/Contents/Resources/utilities:/usr/local/sbin
++zsh:11> packet=/tmp/nmto-lead/P4 
++zsh:12> export PYTHONPATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto/src:/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages
++zsh:13> export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
++zsh:14> export PYTHONDONTWRITEBYTECODE=1
++zsh:15> brew --prefix tblis
++zsh:15> export TBLIS_DIR=/opt/homebrew/opt/tblis
++zsh:16> pwd
+/Users/zerozaki07/tmp/pymuffintin-fp-nmto
++zsh:17> git rev-parse HEAD
+308638ee89c0d9b6a15794f8aee48a2f6f1cb755
++zsh:18> git -C ../libmuffintin-03e4fc1 rev-parse HEAD
+03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e
++zsh:19> shasum -a 256 /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/wheels/libmuffintin-0.2.0-cp310-abi3-macosx_11_0_arm64.whl /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages/libmuffintin/_native.abi3.so
+f31dab320bf453e1ae8fe1ce5936e5a3f746bdf7528360812de22f2a057b9222  /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/wheels/libmuffintin-0.2.0-cp310-abi3-macosx_11_0_arm64.whl
+b441dac0196833ca7cf46d8de650bef49785cc072b6ca83a32d9955b67db86f2  /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages/libmuffintin/_native.abi3.so
++zsh:20> /usr/bin/time -p /opt/homebrew/bin/python3 -S -u tests/check_nmto_i1.py
+G-FPNMTO-I1, class A. Q1: |V_0 - C| <= 1e-14 Ha.
+Q2: diamond field cutoffs (G_1, G_2, G_ref) in bohr^-1: (7.0, 24.0, 40.0)
+Max over all k and 4+4 bands, errors against each spectrum's own G_ref:
+raw(G_1) error <= 0.5 * masked(G_1) error; raw(G_2) error <= 0.5 meV.
+Raw vs masked at G_ref is record only: criterion 3 withdrawn by user
+decision of 2026-12-20 (harness evd-0028). No energy alignment.
+Q1: C=-0.375 Ha, V_0=-0.37500000000000006 Ha, |delta|=5.55111512313e-17 Ha
+Q2: V_0=0.18163497476952514 Ha, USW cutoff=9.0 bohr^-1
+Irreducible k points: [[0.  0.  0. ]
+ [0.  0.  0.5]
+ [0.  0.5 0.5]]
+raw_components G=7, 459 modes, Ha:
+[[-0.6222571592801895 -0.2517144729324595 -0.2450365890308337
+  -0.2445837999540762 -0.0280095845644692 -0.0266706215046149
+  -0.0211142919374962  0.1104100670467063]
+ [-0.5921116618756017 -0.4697434642200181 -0.3032788576200578
+  -0.2942948765756823  0.0345201008582723  0.0431938613654672
+   0.0597316833021672  0.1400943115353332]
+ [-0.5184822078947713 -0.4987832491118547 -0.3557124850532817
+  -0.3523512831808087  0.0588393420691065  0.0693944663220863
+   0.1111950411620304  0.1151954660303347]]
+raw_components G=24, 17933 modes, Ha:
+[[-0.6222979028290654 -0.2517737829430893 -0.2451002834003143
+  -0.2446456089630558 -0.0280338732686751 -0.0266944154566376
+  -0.021138703061227   0.1103660554037185]
+ [-0.5921801898520497 -0.4697986092756003 -0.3033344471800515
+  -0.2943526833696264  0.0344948733329032  0.0431662594022734
+   0.0596929070461592  0.1400670742801199]
+ [-0.5185532534601949 -0.4988442136106975 -0.3557639505893653
+  -0.3524052686598192  0.0588052799348089  0.0693698652200266
+   0.1111668845766282  0.1151688344214729]]
+raw_components G=40, 82723 modes, Ha:
+[[-0.6222978671949563 -0.2517737529516725 -0.2451002550022695
+  -0.2446455808849996 -0.0280338559971548 -0.0266943982296835
+  -0.0211386878666141  0.1103660745604557]
+ [-0.5921801505674991 -0.4697985789025912 -0.3033344171243292
+  -0.2943526552163835  0.034494889859556   0.0431662732443019
+   0.0596929263050126  0.1400670864243264]
+ [-0.5185532132493896 -0.4988441814445477 -0.3557639211400561
+  -0.3524052390368264  0.0588052988305189  0.0693698798014996
+   0.1111668973492211  0.1151688459693671]]
+components G=7, 459 modes, Ha:
+[[-0.6018567723976108 -0.2326417519691688 -0.2270661463434392
+  -0.2266486916362833 -0.0198234967696931 -0.0184558071272954
+  -0.0139404190424436  0.118857752478641 ]
+ [-0.5682324368915947 -0.4511516612869402 -0.2844086633834591
+  -0.2765191471385127  0.0422703404778158  0.0495189078514803
+   0.0686438401172129  0.1454728241036744]
+ [-0.4944416066364881 -0.4784393304396047 -0.3374447310747984
+  -0.334229154849118   0.067355595870952   0.0759347806156948
+   0.1170559877017094  0.1204481105546277]]
+components G=24, 17933 modes, Ha:
+[[-0.6162797691341837 -0.2463012260530406 -0.2399591376282734
+  -0.2395147623281245 -0.0253862810828831 -0.0240400951062115
+  -0.0187870433199796  0.1132202966113786]
+ [-0.5852433097167161 -0.4644388276566837 -0.2979105047007467
+  -0.2892518924877504  0.0370286457171734  0.0453037602685301
+   0.0626257932959862  0.1418890629770552]
+ [-0.511549404912603  -0.4929989983552219 -0.3505050072822777
+  -0.3471658473158681  0.0616730330095242  0.0715240453611288
+   0.1131265600594732  0.1169533253755924]]
+components G=40, 82723 modes, Ha:
+[[-0.6185701311216802 -0.2483540604041099 -0.2418822923244104
+  -0.24143400923546   -0.0264263812501021 -0.0250828888890173
+  -0.0197132192124782  0.1120847050912067]
+ [-0.5878630129225141 -0.466456418101682  -0.2999511396807643
+  -0.2911642718550463  0.0360323139601659  0.0444650815317261
+   0.0614650709609702  0.1411672752210154]
+ [-0.5142112799677152 -0.4951785114726248 -0.3524884737949687
+  -0.3491387771865294  0.0605475220812624  0.0706620002139451
+   0.1123543973926754  0.1162488737755082]]
+raw G_1 error: 1.93215413005 meV (k=2, band=1)
+masked G_1 error: 537.960216973 meV (k=2, band=1)
+raw G_2 error: 0.00109419175268 meV (k=2, band=1)
+masked G_2 error (record only): 72.4333102632 meV (k=2, band=1)
+raw vs masked at G_ref (record only): 118.150023582 meV (k=2, band=1)
+DIGIT / PASS: pymuffintin Q1 and Q2
+real 189.35
+user 181.83
+sys 3.54

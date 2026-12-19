@@ -1,0 +1,108 @@
+diff --git a/tests/check_nmto_s1.py b/tests/check_nmto_s1.py
+index 7d37da5..c5ee027 100644
+--- a/tests/check_nmto_s1.py
++++ b/tests/check_nmto_s1.py
+@@ -1,10 +1,8 @@
+ """G-FPNMTO-S1: run once with P4 on the import path, then once with P5."""
+ 
+ import argparse
+-from dataclasses import replace
+ from pathlib import Path
+ from tempfile import TemporaryDirectory
+-from unittest.mock import patch
+ 
+ import numpy as np
+ 
+@@ -42,29 +40,6 @@ def _shell_fit() -> bool:
+     return error <= 1e-8 and np.all(np.abs(residuals.T) <= [1e-13, 1e-12, 1e-10])
+ 
+ 
+-def _dense_p4_radials(*args, **kwargs):
+-    """Fit four times as many knots without changing the solver's exponential mesh."""
+-    def dense_fit(*, shell_knots, **inputs):
+-        nonlocal dense
+-        knots = tuple(np.geomspace(r[0], r[-1], 4 * len(r)) for r in shell_knots)
+-        print("Q3: P4 shell knot counts:", [len(r) for r in knots])
+-        dense = fit_omt_shells(shell_knots=knots, **inputs)
+-        # P4 infers the hard-sphere mesh index from the number of shell knots.
+-        # Give the radial solver samples of the dense tail at its native nodes.
+-        return replace(
+-            dense, shell_knots=tuple(shell_knots),
+-            shell_values=tuple(
+-                dense.shell_potential(site, r) for site, r in enumerate(shell_knots)
+-            ),
+-        )
+-
+-    dense = None
+-    with patch.object(potential, "fit_omt_shells", dense_fit):
+-        _, radials, jets, constant, samples = potential.sample_nmto_radials(*args, **kwargs)
+-    # The potential subtraction must integrate the actual dense linear panels.
+-    return dense, radials, jets, constant, samples
+-
+-
+ def _single_step() -> float:
+     """Return the first native total energy in Ha/atom, without an SCF stop test."""
+     with TemporaryDirectory() as directory:
+@@ -93,12 +68,12 @@ def main() -> None:
+     mode.add_argument("--compare", type=Path, metavar="FILE")
+     args = parser.parse_args()
+     print("G-FPNMTO-S1, class A; solver:", scf.__file__)
++    print("Verdict: Q1 and Q2 only. Q3 is record only by user decision of 2026-12-20.")
+     if args.write_p4_reference is not None:
+-        with patch.object(scf, "sample_nmto_radials", _dense_p4_radials):
+-            reference = _single_step()
++        reference = _single_step()
+         if not np.isfinite(reference):
+             raise SystemExit("DIGIT / FAIL: nonfinite P4 energy")
+-        print(f"Q3: dense P4 {reference!r} Ha/atom")
++        print(f"Q3 (record only): native-knot P4 {reference!r} Ha/atom")
+         np.savetxt(args.write_p4_reference, [reference])
+         return
+ 
+@@ -109,10 +84,12 @@ def main() -> None:
+     reference = float(np.loadtxt(args.compare))
+     current = _single_step()
+     delta = abs(current - reference)
+-    print(f"Q3: P5 {current!r}, dense P4 {reference!r}, |delta|={delta:.12g} Ha/atom")
+-    q3 = delta <= 1e-4
+-    print(f"Q1={q1}, Q2={q2}, Q3={q3}")
+-    if not (q1 and q2 and q3):
++    print(
++        f"Q3 (record only): P5 {current!r}, native-knot P4 {reference!r}, "
++        f"|delta|={delta:.12g} Ha/atom"
++    )
++    print(f"Q1={q1}, Q2={q2}")
++    if not (q1 and q2):
+         raise SystemExit("DIGIT / FAIL")
+     print("DIGIT / PASS")
+ 
+diff --git a/tests/data/nmto/README.md b/tests/data/nmto/README.md
+index 4690a69..412aa47 100644
+--- a/tests/data/nmto/README.md
++++ b/tests/data/nmto/README.md
+@@ -103,19 +103,18 @@ exponential knots and a zero right jet. Compare on 4,095 uniformly spaced
+ interior points and evaluate the endpoint derivatives analytically.
+ 
+ Both energy calculations use the first iteration on the same starting
+-density. The P4 reference uses four times the **number of shell knots**
+-(28 per site), preserving the endpoints and logarithmic spacing. The
+-radial solver receives the dense linear fit at its native mesh points;
+-the correction integrates the dense panels. The fixed quadrature need
+-not resolve every dense hat. This is a discrete energy comparison, not
+-a claim that the reference is converged with respect to shell knots.
++density and the native shell knots. The runner records the P5 energy
++per atom, the unmodified P4 result and their absolute difference. The
++user removed Q3 from the verdict on 2026-12-20: the proposed fourfold
++linear reference had rank 22 for 53 columns on this quadrature. Only
++the shell fit and the density jumps are scored.
+ 
+ | Quantity | Absolute bound |
+ |---|---|
+ | Interior shell error | $10^{-8}$ Ha |
+ | Shell endpoint residuals, orders 0, 1, 2 | $10^{-13}$, $10^{-12}$, $10^{-10}$ in atomic units |
+ | Schrödinger density jumps, orders 0, 1, 2 at both radii | $10^{-13}$, $10^{-10}$, $10^{-8}$ in atomic units |
+-| P5 versus dense P4 total energy | $10^{-4}$ Ha/atom |
++| P5 versus native-knot P4 total energy | Record only (Ha/atom) |
+ 
+ ## Continuity
+ 

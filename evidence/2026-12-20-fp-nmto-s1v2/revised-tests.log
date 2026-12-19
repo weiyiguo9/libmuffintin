@@ -1,0 +1,36 @@
++zsh:4> set -eo pipefail
++zsh:5> unalias python
++zsh:5> :
++zsh:6> unalias python3
++zsh:6> :
++zsh:7> export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
++zsh:8> export PATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/bin:/Users/zerozaki07/.local/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/Library/Apple/usr/bin:/Library/TeX/texbin:/opt/homebrew/Caskroom/codex/0.179.0/codex-path:/Users/zerozaki07/.codex/tmp/arg0-macos/codex-arg0HzdqnL:/Users/zerozaki07/.juliaup/bin:/Users/zerozaki07/.cargo/bin:/opt/homebrew/sbin:/Users/zerozaki07/.antigravity/antigravity/bin:/Users/zerozaki07/.local/bin:/Users/zerozaki07/bin:/opt/homebrew/bin:/Applications/iTerm.app/Contents/Resources/utilities:/usr/local/sbin
++zsh:9> packet=/tmp/nmto-lead/P5 
++zsh:10> export PYTHONPATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto/src:/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages
++zsh:11> export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
++zsh:12> export PYTHONDONTWRITEBYTECODE=1
++zsh:13> brew --prefix tblis
++zsh:13> export TBLIS_DIR=/opt/homebrew/opt/tblis
++zsh:14> pwd
+/Users/zerozaki07/tmp/pymuffintin-fp-nmto
++zsh:15> git rev-parse HEAD
+57363f65f6e316633dbfdc850ed5d7fb74fb28f9
++zsh:16> git -C ../libmuffintin-03e4fc1 rev-parse HEAD
+03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e
++zsh:17> PYTHONPATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto/src:/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages:/Users/zerozaki07/tmp/pymuffintin-fp-nmto/tests /opt/homebrew/bin/python3 -S -c 'import check_nmto_s1'
++zsh:18> unalias python
++zsh:18> :
++zsh:19> unalias python3
++zsh:19> :
++zsh:20> /opt/homebrew/bin/python3 -S -m pytest -q tests/test_import.py tests/test_omt.py tests/test_shell.py tests/test_periodic_nmto.py tests/test_mto_hydrogen_checkpoint.py tests/test_nmto_baseline.py tests/test_nmto_regional_density.py tests/test_nmto_full_potential.py tests/test_nmto_scf_input.py
+.....................................................                    [100%]
+53 passed in 6.88s
++zsh:21> unalias python
++zsh:21> :
++zsh:22> unalias python3
++zsh:22> :
++zsh:23> mpiexec -n 2 /opt/homebrew/bin/python3 -S -m mpi4py -m pytest -q tests/test_nmto_scf_loop.py tests/test_nmto_mpi.py tests/test_nmto_potential_mpi.py
+.....................                                                              [100%].                                                              [100%]
+11 passed in 5.61s
+
+11 passed in 5.61s

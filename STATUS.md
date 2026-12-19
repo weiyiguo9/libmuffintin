@@ -5,7 +5,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 `ledger.md` and the live `main` worktree are authoritative.
 
 - Code baseline: `main` at `03a62cf5228ba438ad48625a818090339e6f2154` (2026-12-20)
-- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0030 (Mac), evt-0101 (Mac)
+- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0032 (Mac), evt-0103 (Mac)
 
 | Workstream | State | Plan | Notes |
 |---|---|---|---|
@@ -19,7 +19,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 | `kr-hf` | open | none | 1.2 Ha total-energy gap in the VV sector as reported 2026-09-05; box and omega axes untested |
 | `mt-xc-angular` | published to both main branches; G-MT-XC-1 closed (evd-0026) | `plans/mt-xc-angular/plan.v2.md`, implementation and one focused verification authorized 2026-10-21 | libmuffintin 31609e5; pymuffintin a266b0a; rebuild/install still needed; historical diamond and SPEX validation deferred |
 | `nmto-periodic-mpi` | integrated and published; focused serial/source/MPI checks passed; material study not run | none | evd-0024; pymuffintin 0c7bf7a and libmuffintin 5f5dc92; SPEX/diamond band comparison remains separate |
-| `pymuffintin-fp-nmto` | in progress: P4 landing with one G-FPNMTO-I1v2 run on the landing commit (Codex fp-nmto); then one G-FPNMTO-S1v2 run on P5 (0412034, unpushed) | `plans/pymuffintin-fp-nmto/plan.v2.md`, gate revision decided by the user 2026-12-20 | plan.v2 (evt-0101): I1v2 drops raw-vs-masked scoring, S1v2 drops the rank-22 Q3 reference; I1 FAIL record evd-0028 unchanged; R1 closed evd-0027 |
+| `pymuffintin-fp-nmto` | in progress: P4 landed (308638e, I1v2 PASS evd-0031); P5 held at fp-nmto 57363f6 (unpushed): S1v2 FAIL on Q2 d2n/dr2 jump at a_R (evd-0032); step-size diagnostic running | `plans/pymuffintin-fp-nmto/plan.v2.md`, gate revision decided by the user 2026-12-20 | plan.v2 (evt-0101); R1 closed evd-0027; I1 FAIL evd-0028 superseded by I1v2 PASS evd-0031; S1v2 Q3 record 0.0125 Ha/atom; runner labels cite evd-0028 for the decision (fix with P5) |
 | `pymuffintin-mt-bdmk` | on hold by user choice (evt-0101): G-BDMK-1 FAIL (evd-0029, diagnostics evd-0030) deferred until fp-nmto P4 and P5 are settled; D1b unpushed at 09fcac6 | `plans/pymuffintin-mt-bdmk/plan.v1.md`, implementation authorized 2026-12-20 | D0, D1a, D2a, D3x landed; D3 binding at libmuffintin 03e4fc1; G-BDMK-1 diagnostics (evd-0030): surface slope jumps on the P3 density, 2112 of 2176 direct marks on sphere surfaces; no rerun or retune |
 | `v0.1-lapw-foundation` | closed | `plans/v0.1-lapw-foundation/plan.v1.md`, accepted | superseded by v0.2 |
 | `v0.2-isdf-thc` | closed (M-L implementation closed 2026-09-08; cross-code acceptance deferred) | `plans/v0.2-isdf-thc/plan.v1.md`, accepted | deferred: span metric, Dy bcc demo, magnetic+SOC 4c cross-code; successor hf-thc-scf |

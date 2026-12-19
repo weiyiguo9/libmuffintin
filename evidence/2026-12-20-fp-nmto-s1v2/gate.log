@@ -1,0 +1,64 @@
+G-FPNMTO-S1 (class A) — preregistered before any P5 numerical run
+Q1: constrained degree-5 B-spline fit, 17 exponential knots on [a,s]=[1,1.5] bohr; x=(r-a)/(s-a), v_test=(1-x)^3 (1+3x+6x^2) exp(-r). Reference: exact v_test and its analytic j=0,1,2 values at a,s. Max absolute interior error <= 1e-8 Ha; absolute endpoint residuals <= 1e-13, 1e-12, 1e-10 respectively.
+Q2: frozen continuity_probe("schroedinger"), 3-node periodic active-shell OMT, a_R=1.0 and s_R=1.5 bohr. One-sided five-point stencils with h=1e-3 bohr on both sides of both boundaries. Reference zero jumps. |Delta n| <= 1e-13 bohr^-3, |Delta(dn/dr)| <= 1e-10 bohr^-4, |Delta(d^2n/dr^2)| <= 1e-8 bohr^-5.
+Q3: single-step regional-fft OMT total energy on the P0 intersecting-shell diamond input. Reference: P4 piecewise-linear OMT with 4x shell knots. P5 degree-5 vs reference |Delta E_tot| <= 1e-4 Ha/atom.
+
+=== G-FPNMTO-S1 revised preregistration, class A | user decision 2026-12-20 ===
+Q1 and Q2 alone determine the verdict; target, probe, stencils, h and all original Q1/Q2 bounds above are unchanged.
+Q3 is record only. Reference changed from the rank-deficient fourfold P4 fit (rank 22 of 53; /tmp/nmto-lead/P5/q3-support.md) to the unmodified P4 landing source 308638ee89c0d9b6a15794f8aee48a2f6f1cb755 at the native shell knots. Print P4 and P5 single-step OMT total energies (Ha/atom) and their absolute difference. No energy bound.
+P5 candidate: 57363f65f6e316633dbfdc850ed5d7fb74fb28f9. libmuffintin: 03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e.
++zsh:4> set -eo pipefail
++zsh:5> unalias python
++zsh:5> :
++zsh:6> unalias python3
++zsh:6> :
++zsh:7> export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
++zsh:8> export PATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/bin:/Users/zerozaki07/.local/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/Library/Apple/usr/bin:/Library/TeX/texbin:/opt/homebrew/Caskroom/codex/0.179.0/codex-path:/Users/zerozaki07/.codex/tmp/arg0-macos/codex-arg0HzdqnL:/Users/zerozaki07/.juliaup/bin:/Users/zerozaki07/.cargo/bin:/opt/homebrew/sbin:/Users/zerozaki07/.antigravity/antigravity/bin:/Users/zerozaki07/.local/bin:/Users/zerozaki07/bin:/opt/homebrew/bin:/Applications/iTerm.app/Contents/Resources/utilities:/usr/local/sbin
++zsh:9> packet=/tmp/nmto-lead/P5 
++zsh:10> export PYTHONPATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto/src:/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages
++zsh:11> export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
++zsh:12> export PYTHONDONTWRITEBYTECODE=1
++zsh:13> brew --prefix tblis
++zsh:13> export TBLIS_DIR=/opt/homebrew/opt/tblis
++zsh:14> pwd
+/Users/zerozaki07/tmp/pymuffintin-fp-nmto
++zsh:15> git rev-parse HEAD
+57363f65f6e316633dbfdc850ed5d7fb74fb28f9
++zsh:16> git -C ../libmuffintin-03e4fc1 rev-parse HEAD
+03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e
++zsh:17> shasum -a 256 /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/wheels/libmuffintin-0.2.0-cp310-abi3-macosx_11_0_arm64.whl /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages/libmuffintin/_native.abi3.so
+f31dab320bf453e1ae8fe1ce5936e5a3f746bdf7528360812de22f2a057b9222  /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/wheels/libmuffintin-0.2.0-cp310-abi3-macosx_11_0_arm64.whl
+b441dac0196833ca7cf46d8de650bef49785cc072b6ca83a32d9955b67db86f2  /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages/libmuffintin/_native.abi3.so
++zsh:18> mkdir /tmp/nmto-lead/P5/p4-source
++zsh:19> git archive 308638ee89c0d9b6a15794f8aee48a2f6f1cb755 src
++zsh:19> tar -xf - -C /tmp/nmto-lead/P5/p4-source
++zsh:20> unalias python
++zsh:20> :
++zsh:21> unalias python3
++zsh:21> :
++zsh:22> PYTHONPATH=/tmp/nmto-lead/P5/p4-source/src:/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages /usr/bin/time -p /opt/homebrew/bin/python3 -S -u tests/check_nmto_s1.py --write-p4-reference /tmp/nmto-lead/P5/p4-energy.txt
+G-FPNMTO-S1, class A; solver: /tmp/nmto-lead/P5/p4-source/src/pymuffintin/mto/scf.py
+Verdict: Q1 and Q2 only. Q3 is record only by user decision of 2026-12-20.
+Q3 (record only): native-knot P4 -40.85341773386988 Ha/atom
+real 4.24
+user 3.80
+sys 0.24
++zsh:23> unalias python
++zsh:23> :
++zsh:24> unalias python3
++zsh:24> :
++zsh:25> /usr/bin/time -p /opt/homebrew/bin/python3 -S -u tests/check_nmto_s1.py --compare /tmp/nmto-lead/P5/p4-energy.txt
+G-FPNMTO-S1, class A; solver: /Users/zerozaki07/tmp/pymuffintin-fp-nmto/src/pymuffintin/mto/scf.py
+Verdict: Q1 and Q2 only. Q3 is record only by user decision of 2026-12-20.
+Q1: interior max 3.87908393471e-09 Ha, V_0=1.422461488e-16 Ha
+Q1: residuals (j=0,1,2) x (a,s): [[-1.66533454e-16  0.00000000e+00]
+ [ 1.66533454e-16  0.00000000e+00]
+ [ 6.37156994e-13  0.00000000e+00]]
+Q2: jumps at (a,s) x (n, dn/dr, d²n/dr²): [[-5.50601231e-15  5.20677598e-12 -2.05677312e-08]
+ [-1.64798730e-16  8.41020829e-13 -4.91243039e-10]]
+Q3 (record only): P5 -40.86594368477884, native-knot P4 -40.85341773386988, |delta|=0.012525950909 Ha/atom
+Q1=True, Q2=False
+DIGIT / FAIL
+real 3.96
+user 3.72
+sys 0.19
