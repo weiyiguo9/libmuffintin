@@ -5,7 +5,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 `ledger.md` and the live `main` worktree are authoritative.
 
 - Code baseline: `main` at `f79d2ceeb3f24bbd2961af637466254523938d76` (2026-12-20)
-- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0026 (Mac), evt-0083 (Mac)
+- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0026 (Mac), evt-0084 (Mac)
 
 | Workstream | State | Plan | Notes |
 |---|---|---|---|
@@ -19,6 +19,8 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 | `kr-hf` | open | none | 1.2 Ha total-energy gap in the VV sector as reported 2026-09-05; box and omega axes untested |
 | `mt-xc-angular` | published to both main branches; G-MT-XC-1 closed (evd-0026) | `plans/mt-xc-angular/plan.v2.md`, implementation and one focused verification authorized 2026-10-21 | libmuffintin 31609e5; pymuffintin a266b0a; rebuild/install still needed; historical diamond and SPEX validation deferred |
 | `nmto-periodic-mpi` | integrated and published; focused serial/source/MPI checks passed; material study not run | none | evd-0024; pymuffintin 0c7bf7a and libmuffintin 5f5dc92; SPEX/diamond band comparison remains separate |
+| `pymuffintin-fp-nmto` | proposed: in-place reference/orbital decoupling (P0–P3) + degree-5 radial B-spline upgrade (P4); awaiting peer review and authorization | `plans/pymuffintin-fp-nmto/plan.v1.md`, proposed | pymuffintin c6536149, libmuffintin f79d2cee; DA omitted; P0–P3 gated by G-FPNMTO-R1 before P4 B-spline upgrade |
+| `pymuffintin-mt-bdmk` | proposed: all-Chebyshev adaptive Box-DMK + overlappable Gaussian compensation FP-NMTO SCF; starts after pymuffintin-fp-nmto P4 | `plans/pymuffintin-mt-bdmk/plan.v1.md`, proposed | replaces standalone Legendre prototype in coulomb/ with 1st-kind Chebyshev leaves; schroedinger cubic SCF first, then KH local split |
 | `v0.1-lapw-foundation` | closed | `plans/v0.1-lapw-foundation/plan.v1.md`, accepted | superseded by v0.2 |
 | `v0.2-isdf-thc` | closed (M-L implementation closed 2026-09-08; cross-code acceptance deferred) | `plans/v0.2-isdf-thc/plan.v1.md`, accepted | deferred: span metric, Dy bcc demo, magnetic+SOC 4c cross-code; successor hf-thc-scf |
 | `v0.3-mto-family` | draft, not authorized | `plans/v0.3-mto-family/plan.v1.md`, draft |  |

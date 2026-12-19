@@ -2794,3 +2794,27 @@ harness, commit-body scaling) and libmuffintin main
 this branch's AGENTS.md. The whitespace-only difference in
 `evidence/2026-10-22-mt-xc-angular-rust.log`, excluded in evt-0081, is
 now committed. No code, tests, or numerical acceptance changed.
+
+## 2026-12-20 · evt-0084 · split FP-NMTO decoupling and all-Chebyshev MT-BDMK plans · actor: agy
+
+Finalized the FP-NMTO architecture review against pymuffintin main
+`c65361493bb14d0d54525005c623ee9d9a3dfb86` and libmuffintin main
+`f79d2ceeb3f24bbd2961af637466254523938d76` into two lean workstreams:
+`plans/pymuffintin-fp-nmto/plan.v1.md` (in-place reference/orbital
+decoupling `P0–P3`, redundant initial eigensolve removal, pre-norm
+$\Delta N$ diagnostic, and post-equivalence degree $5$ radial B-spline
+upgrade `P4`) and `plans/pymuffintin-mt-bdmk/plan.v1.md` (in-place
+first-kind Chebyshev octree Box–DMK replacing the standalone Legendre
+prototype in `coulomb/`, overlappable $(f_R, g_R)$ Gaussian compensation
+and electrostatic energy closure, cubic-cell `"schroedinger"` SCF first,
+then Koelling–Harmon local regularity split). Double augmentation and
+multi-layer wrapper abstractions are omitted in favor of evolving
+existing `pymuffintin` modules and reusing native radial/core/XC array
+kernels. Proposed gates `G-FPNMTO-R1`, `G-FPNMTO-S1`, and `G-BDMK-1` to
+`G-BDMK-3` are registered in `gates.md`; no code changed and no gate has
+been run.
+
+- state: pymuffintin-fp-nmto = proposed: in-place reference/orbital decoupling (P0–P3) + degree-5 radial B-spline upgrade (P4); awaiting peer review and authorization
+- note: pymuffintin-fp-nmto = pymuffintin c6536149, libmuffintin f79d2cee; DA omitted; P0–P3 gated by G-FPNMTO-R1 before P4 B-spline upgrade
+- state: pymuffintin-mt-bdmk = proposed: all-Chebyshev adaptive Box-DMK + overlappable Gaussian compensation FP-NMTO SCF; starts after pymuffintin-fp-nmto P4
+- note: pymuffintin-mt-bdmk = replaces standalone Legendre prototype in coulomb/ with 1st-kind Chebyshev leaves; schroedinger cubic SCF first, then KH local split
