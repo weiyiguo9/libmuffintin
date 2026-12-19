@@ -3632,3 +3632,31 @@ revised. mt-bdmk stays on hold by the user's choice (evt-0101).
 
 - state: pymuffintin-fp-nmto = closed 2026-12-20 (P0–P5 on main at 8335e95; G-FPNMTO-S1v2 FAIL accepted by user, evt-0105)
 - note: pymuffintin-fp-nmto = R1 PASS evd-0027; I1 FAIL evd-0028 → I1v2 PASS evd-0031; S1 not run → S1v2 FAIL evd-0032 (diagnostic evd-0033) accepted evt-0105; plan.v2
+
+## 2026-12-20 · evt-0107 · user decision: rerun mt-bdmk D1b on post-P5 code; mt-bdmk plan.v2 · actor: user, claude-fable-5-2, claude-opus-5-5
+
+The lead asked the user whether to take up the held `D1b` stage again
+now that fp-nmto `P5` is on `main` (`8335e95`): (1) rebase `mt-bdmk` onto
+the new `main`, (2) regenerate the frozen eight-carbon fixture on post-`P5`
+code, because the stored archive cannot be read back after `P5` changed
+the radial sample constructor, and (3) run the `G-BDMK-1` check once more
+with its original quantities and bounds (p = 12, tolerance 1e-7,
+max_level 6, relative L2 ≤ 1e-7, relative max ≤ 5e-7 on r ≥ 0.2 $a_R$,
+leaf charge within 1e-7 e/cell, leaves ≤ 4096). The lead said it may still
+fail because the leaf budget is tight. The user's answer (2026-12-20),
+verbatim:
+
+> 继续，重新生成算例并重跑
+
+Registration: a failed gate is not rerun under the same ID, and its
+prerequisite and fixture change, so `plans/pymuffintin-mt-bdmk/plan.v2.md`
+supersedes plan.v1 for the `D1b` prerequisite and its gate only, and
+`gates.md` registers `G-BDMK-1v2` with the plan.v1 quantity, reference, and
+bounds unchanged, prerequisite post-`P5` `main` (`8335e95` or later), and
+the fixture regenerated on that code. `G-BDMK-1` is marked superseded;
+evd-0029 and evd-0030 are unchanged. `G-BDMK-2` keeps its definition and
+now runs after `G-BDMK-1v2` on the regenerated system. Later evidence
+cites `G-BDMK-1v2` with mt-bdmk plan.v2 and this event.
+
+- state: pymuffintin-mt-bdmk = in progress: D1b rerun on post-P5 main (Codex mt-bdmk): rebase onto 8335e95, regenerate the fixture, one G-BDMK-1v2 run
+- note: pymuffintin-mt-bdmk = plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030) superseded by G-BDMK-1v2; leaf budget 4096 may still bind

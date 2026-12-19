@@ -5,7 +5,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 `ledger.md` and the live `main` worktree are authoritative.
 
 - Code baseline: `main` at `03a62cf5228ba438ad48625a818090339e6f2154` (2026-12-20)
-- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0033 (Mac), evt-0106 (Mac)
+- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0033 (Mac), evt-0107 (Mac)
 
 | Workstream | State | Plan | Notes |
 |---|---|---|---|
@@ -20,7 +20,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 | `mt-xc-angular` | published to both main branches; G-MT-XC-1 closed (evd-0026) | `plans/mt-xc-angular/plan.v2.md`, implementation and one focused verification authorized 2026-10-21 | libmuffintin 31609e5; pymuffintin a266b0a; rebuild/install still needed; historical diamond and SPEX validation deferred |
 | `nmto-periodic-mpi` | integrated and published; focused serial/source/MPI checks passed; material study not run | none | evd-0024; pymuffintin 0c7bf7a and libmuffintin 5f5dc92; SPEX/diamond band comparison remains separate |
 | `pymuffintin-fp-nmto` | closed 2026-12-20 (P0–P5 on main at 8335e95; G-FPNMTO-S1v2 FAIL accepted by user, evt-0105) | `plans/pymuffintin-fp-nmto/plan.v2.md`, gate revision decided by the user 2026-12-20 | R1 PASS evd-0027; I1 FAIL evd-0028 → I1v2 PASS evd-0031; S1 not run → S1v2 FAIL evd-0032 (diagnostic evd-0033) accepted evt-0105; plan.v2 |
-| `pymuffintin-mt-bdmk` | on hold by user choice (evt-0101): G-BDMK-1 FAIL (evd-0029, diagnostics evd-0030) deferred until fp-nmto P4 and P5 are settled; D1b unpushed at 09fcac6 | `plans/pymuffintin-mt-bdmk/plan.v1.md`, implementation authorized 2026-12-20 | D0, D1a, D2a, D3x landed; D3 binding at libmuffintin 03e4fc1; G-BDMK-1 diagnostics (evd-0030): surface slope jumps on the P3 density, 2112 of 2176 direct marks on sphere surfaces; no rerun or retune |
+| `pymuffintin-mt-bdmk` | in progress: D1b rerun on post-P5 main (Codex mt-bdmk): rebase onto 8335e95, regenerate the fixture, one G-BDMK-1v2 run | `plans/pymuffintin-mt-bdmk/plan.v2.md`, rerun decided by the user 2026-12-20 | plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030) superseded by G-BDMK-1v2; leaf budget 4096 may still bind |
 | `v0.1-lapw-foundation` | closed | `plans/v0.1-lapw-foundation/plan.v1.md`, accepted | superseded by v0.2 |
 | `v0.2-isdf-thc` | closed (M-L implementation closed 2026-09-08; cross-code acceptance deferred) | `plans/v0.2-isdf-thc/plan.v1.md`, accepted | deferred: span metric, Dy bcc demo, magnetic+SOC 4c cross-code; successor hf-thc-scf |
 | `v0.3-mto-family` | draft, not authorized | `plans/v0.3-mto-family/plan.v1.md`, draft |  |
