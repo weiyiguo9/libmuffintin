@@ -3571,3 +3571,11 @@ exact two-step fits give constants −4.08e-9 for h = 4e-3, 2e-3 and
 −2.5e-9.) The decision on `P5` is with the user.
 
 - note: pymuffintin-fp-nmto = plan.v2 (evt-0101); R1 closed evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032, step-size diagnostic evd-0033; P5 stack at 91ed112 (labels fixed); user decision on P5 pending
+
+## 2026-12-20 · evt-0104 · fp-nmto P5 awaits the user's decision · actor: claude-fable-5-2, claude-opus-5-5
+
+The step-size diagnostic named in evt-0103 is complete (evd-0033). `P5`
+stays held at the unpushed `fp-nmto` tip `91ed112`; the decision on `P5`
+is with the user.
+
+- state: pymuffintin-fp-nmto = in progress: P4 landed (308638e, I1v2 PASS evd-0031); P5 held at fp-nmto 91ed112 (unpushed): S1v2 FAIL on Q2 d2n/dr2 at a_R (evd-0032), step-size diagnostic evd-0033; user decision on P5 pending
