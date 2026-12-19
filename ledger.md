@@ -2818,3 +2818,42 @@ been run.
 - note: pymuffintin-fp-nmto = pymuffintin c6536149, libmuffintin f79d2cee; DA omitted; P0–P3 gated by G-FPNMTO-R1 before P4 B-spline upgrade
 - state: pymuffintin-mt-bdmk = proposed: all-Chebyshev adaptive Box-DMK + overlappable Gaussian compensation FP-NMTO SCF; starts after pymuffintin-fp-nmto P4
 - note: pymuffintin-mt-bdmk = replaces standalone Legendre prototype in coulomb/ with 1st-kind Chebyshev leaves; schroedinger cubic SCF first, then KH local split
+
+## 2026-12-20 · evt-0085 · fold Claude Fable peer-review fixes and codebase cleanups into both proposed plans · actor: claude-fable-5-2, agy
+
+Claude Fable (`claude-fable-5-2`, `xhigh`, Herdr `wN:p4`) audited
+`plans/pymuffintin-fp-nmto/plan.v1.md`, `plans/pymuffintin-mt-bdmk/plan.v1.md`,
+and `gates.md` (`1437233`) against pymuffintin `c6536149` and
+libmuffintin `f79d2cee`. It endorsed the two-workstream split, in-place
+evolution without wrapper layers, native radial/core reuse, and the
+all-Chebyshev + $(f_R, g_R)$ design, while identifying missing physics
+contracts, unrealistic gate bounds, and 20+ roundabout/dead-code items.
+Revised both `proposed` plans and `gates.md` in place:
+
+- `pymuffintin-fp-nmto`: restrict $C^4$ across $a_R$ to active-shell
+  `omt` (`spherical-mt` has an uncancelled $C^1$ jump $\Delta(ru)''$ at
+  $a_R$); replace the two-spline `large_interpolant`/`shell_interpolant`
+  split with one ODE-clamped degree $5$ spline for $u(r)$ plus analytic
+  $u_0(r)$ on $[a_R, s_R]$; feed interior-stencil $V_{\mathrm{sph}}^{(1,2)}(a_R)$
+  into `fit_omt_shells`; keep `full_potential.py`'s `if not shells:`
+  branch in class-R `P3`; separate $\Delta N_{\mathrm{proj}}$ from
+  $\Delta N_{\mathrm{quad}}$ and freeze the masked $G=0$ rule for $V_0$; absorb
+  deletion of dead `NmtoBasisEvaluator` and legacy `fit_omt`, across-SCF
+  caching of `PeriodicUswGeometry` and symmetry tables, packed MPI
+  arrays, and deduplication of triplicate harmonics/Bessels/Gaunts; fix
+  `G-FPNMTO-R1` and `G-FPNMTO-S1` bounds.
+- `pymuffintin-mt-bdmk`: add the `HartreeGauge::ZeroCellMean` constant
+  shift $+\frac{2\pi}{3\Omega}\int \rho_R^{\mathrm{loc}} r^2\,\mathrm{d}^3r$
+  per site and full `coulomb`/`madelung` closure; move separable
+  Chebyshev near-field tables, struct-of-arrays Morton tree, and
+  `benchmarks/`/`experiment/` caller updates into `D0`; route both KH
+  and `spherical-mt` through the `D3b` local radial split; specify
+  radial-window LDA-PW92 XC overlay, $C^1$-bridged core mesh extension
+  to $\max(4a_R, 40n^2/Z_R)$, IBZ star symmetrization, sibling
+  coarsening, and `max_level`; tighten `G-BDMK-1..3` with mandatory
+  Ewald checks and fixed numeric bounds.
+
+- state: pymuffintin-fp-nmto = proposed (revised per evt-0085 Fable review): in-place MTO decoupling/cleanup (P0–P3) + single clamped degree-5 spline & analytic u_0 (P4); awaiting authorization
+- note: pymuffintin-fp-nmto = pymuffintin c6536149, libmuffintin f79d2cee; C^4 scoped to active-shell omt; absorbs dead NmtoBasisEvaluator/fit_omt removal, USW caching, and harmonic/Bessel/Gaunt dedup
+- state: pymuffintin-mt-bdmk = proposed (revised per evt-0085 Fable review): SoA 1st-kind Chebyshev Box-DMK + ZeroCellMean (f_R, g_R) closure + LDA radial-window XC SCF; starts after pymuffintin-fp-nmto P4
+- note: pymuffintin-mt-bdmk = separable near field in D0; mandatory Ewald + alpha_R invariance in G-BDMK-2; schroedinger active-shell OMT in D3a, KH/spherical-mt local radial split in D3b

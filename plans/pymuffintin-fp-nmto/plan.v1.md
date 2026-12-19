@@ -2,48 +2,51 @@
 
 - Workstream ID: `pymuffintin-fp-nmto`
 - Plan version: 1
-- Approval: proposed (awaiting peer review and user authorization)
+- Approval: proposed (revised after Claude Fable peer review; awaiting user authorization)
 - Supersedes: none
 - Repository: `weiyiguo9/pymuffintin` (`main` at `c65361493bb14d0d54525005c623ee9d9a3dfb86`), paired with `weiyiguo9/libmuffintin` (`main` at `f79d2ceeb3f24bbd2961af637466254523938d76`)
 - Status source: false; state lives in `STATUS.md` and `ledger.md`
 
-Status: proposed, 2026-12-20. Split from the initial monolithic `P0–P7` draft
-into two focused workstreams: this in-place decoupling and radial regularity
-plan (`pymuffintin-fp-nmto`) and the end-to-end Chebyshev adaptive Box–DMK
+Status: proposed, 2026-12-20 (revised in place per `evt-0085` peer review).
+Splits the initial monolithic `P0–P7` draft into two focused workstreams: this
+in-place decoupling, MTO code cleanup, and radial regularity plan
+(`pymuffintin-fp-nmto`) and the end-to-end Chebyshev adaptive Box–DMK
 full-potential plan (`plans/pymuffintin-mt-bdmk/plan.v1.md`). Double
-augmentation is deferred and omitted from active code paths so no dead route
-branches or placeholder modules are introduced.
+augmentation is deferred and omitted from active code paths.
 
 ## Objective
 
 Decouple reference-potential construction (`spherical-mt` and `omt`) and
 occupation-free periodic NMTO orbital evaluation from `libmuffintin` regional
 field objects while evolving existing `pymuffintin.mto` types in place,
-eliminating redundant per-iteration work, and then upgrading radial reference
-and orbital splines to degree $5$ ($C^4$) after behavior-preserving equivalence
-is locked.
+eliminating duplicated and per-iteration redundant MTO computations, and
+upgrading radial reference and orbital splines to a single clamped degree $5$
+($C^4$) representation after behavior-preserving equivalence is locked.
 
 ## 1. Engineering principles and scope boundaries
 
 - Evolve existing modules in place; do not add a `recipe.py` capability-matrix
   framework, an `fp/` subpackage, or multi-layer wrapper dataclasses
   (`ReferenceInput`, `BasisState`, `RouteWorkspace`) with compatibility shims.
-- Expose only implemented or actively targeted routes in `NmtoScfSettings`:
+- Expose only actively targeted routes in `NmtoScfSettings`:
   `full_potential: Literal["regional-fft", "mt-bdmk"] = "regional-fft"` plus
   an optional `bdmk: BdmkSettings | None = None` sub-table. Reject `bdmk`
   options when `full_potential == "regional-fft"`; reject `mt-bdmk` cleanly at
   input validation until `pymuffintin-mt-bdmk` lands.
 - Reuse existing native array kernels in `libmuffintin._native`: both
   `solve_scalar_radial_block` and `solve_core_radial_block` already operate on
-  raw `(potential_values, mesh_first, mesh_increment, ...)` arrays and require
-  no new Rust FFI for radial or core solves.
+  raw `(potential_values, mesh_first, mesh_increment, ...)` arrays (with
+  `potential_values` storing $\mathrm{Re}(v_{00})/\sqrt{4\pi}$ including $-Z/r$,
+  smooth at $a_R$) and require no new Rust FFI for radial or core solves.
 - Keep existing Input-V3 checkpoint loading for crystal geometry,
-  `CoreStation`, and iteration-1 initial density; only relax `NmtoScfInput` so
+  `CoreStation`, and iteration-1 initial density; relax `NmtoScfInput` so
   `field_layout` and `g_vectors` are required solely when
   `full_potential == "regional-fft"`.
-- Separate behavior-preserving refactoring (`P0–P3`, class R) strictly from the
-  numerical radial degree $5$ B-spline upgrade (`P4`, class A). Never mix
-  basis-spline changes into refactoring commits.
+- Separate behavior-preserving refactoring and dead-code removal (`P0–P3`,
+  class R) strictly from the numerical radial degree $5$ B-spline upgrade
+  (`P4`, class A). In particular, preserve the `if not shells:` branch in
+  `full_potential.py` through `P3` because merging the two analytically equal
+  branches alters `spherical-mt` at angular-quadrature precision.
 
 ## 2. Mathematical contracts
 
@@ -56,101 +59,138 @@ requesting `omt`, having an active shell ($\max_R (s_R - a_R) > 0$), and having
 intersecting potential spheres ($\max_{i,j}[(s_i + s_j)/d_{ij} - 1] > 0$
 including periodic images).
 
+In `regional-fft`, `libmuffintin` exports sphere-masked interstitial Fourier
+coefficients for Hartree and XC potentials, so `spherical-mt` takes
+$V_0 = \Omega^{-1} \int_I V(\mathbf{r})\,\mathrm{d}^3r$ (the masked $G = 0$
+mode, not $\lvert I \rvert^{-1}\int_I V$) and `full_potential.py` /
+`sample_omt_radials` sample the inverse FFT of that masked field outside hard
+spheres. Freeze this exact projection rule across `P0–P3`; cross-route band
+comparisons in `pymuffintin-mt-bdmk` must match the same $V_0$ functional and
+potential gauge.
+
 Both full-potential routes consume identical reference problems at physical
-energy nodes $E_n$ (with interstitial kinetic energy $E_n - V_0$) and return
-only the nonorthogonal full-potential matrix correction $\Delta H_{\mathbf{k}}$
-at each irreducible Bloch wavevector $\mathbf{k}$:
+energy nodes $E_n$ (interstitial kinetic energy $E_n - V_0$) and return only
+the nonorthogonal full-potential matrix correction $\Delta H_{\mathbf{k}}$ at
+each irreducible Bloch wavevector $\mathbf{k}$:
 
 ```math
 H_{\mathbf{k}} = H_{\mathbf{k}}^{\mathrm{ref}} + \Delta H_{\mathbf{k}}, \qquad S_{\mathbf{k}} = S_{\mathbf{k}}^{\mathrm{ref}}, \qquad H_{\mathbf{k}}^{\mathrm{orth}} = X_{\mathbf{k}}^{\dagger} H_{\mathbf{k}} X_{\mathbf{k}}.
 ```
 
-Reference subtraction remains defined per orbital piece: $V - V_0$ on smooth
-envelopes and free continuations, and $V - V_0 - v_R$ on radial solutions
-belonging to well $R$ (including shell tails penetrating neighboring hard
-spheres). Shell additions to the physical orbital carry $(u - u_0)/u_0(a_R)$,
-whereas reference subtraction for well $R$ acts on $u / u_0(a_R)$; the occupation-free
-evaluator continues to return both pieces explicitly and symmetrizes
-$\Delta H_{\mathbf{k}}$ once at the end.
+Reference subtraction remains per orbital piece: $V - V_0$ on envelopes and
+free continuations, and $V - V_0 - v_R$ on radial solutions of well $R$
+(including shell tails penetrating neighboring hard spheres). Shell additions
+to the physical orbital carry $(u - u_0)/u_0(a_R)$, whereas reference
+subtraction for well $R$ acts on $u / u_0(a_R)$. Record the pre-symmetrization
+anti-Hermitian residual $\lVert \Delta H_{\mathbf{k}} - \Delta H_{\mathbf{k}}^{\dagger} \rVert_F$
+before the final Hermitian projection.
 
-### 2.2 Pre-normalization overlap and charge diagnostic
+### 2.2 Pre-normalization charge and overlap diagnostics
 
 Before `scf.py` scales the represented valence density by
 $N_{\mathrm{occ}} / N_{\mathrm{rep}}$, record $N_{\mathrm{rep}}$ and the
-quadrature-versus-kink overlap discrepancy
-
-```math
-\Delta N = \sum_{\mathbf{k}} w_{\mathbf{k}}\,\mathrm{Tr}\!\left[P_{\mathbf{k}}\left(S_{\mathbf{k}}^{\mathrm{quad}} - S_{\mathbf{k}}^{\mathrm{kink}}\right)\right] = N_{\mathrm{rep}} - N_{\mathrm{occ}}
-```
-
-on the SCF iteration result and provenance annotations so OMT overlap errors
-cannot be masked silently by charge renormalization.
+projection charge discrepancy $\Delta N_{\mathrm{proj}} = N_{\mathrm{rep}} - N_{\mathrm{occ}}$.
+Because `regional-fft`'s `valence.electron_count()` includes interstitial
+Fourier-fit aliasing in addition to basis overlap mismatch, do not equate
+$\Delta N_{\mathrm{proj}}$ directly to
+$\Delta N_{\mathrm{quad}} = \sum_{\mathbf{k}} w_{\mathbf{k}}\,\mathrm{Tr}\!\left[P_{\mathbf{k}}(S_{\mathbf{k}}^{\mathrm{quad}} - S_{\mathbf{k}}^{\mathrm{kink}})\right]$;
+expose an optional helper to evaluate $S_{\mathbf{k}}^{\mathrm{quad}}$ on the
+$\Delta H_{\mathbf{k}}$ quadrature when diagnosing OMT overlap separately from
+density projection.
 
 ### 2.3 Degree-5 radial B-splines and sphere-boundary regularity (`P4`)
 
-An ideal order $N = 2$ NMTO has discontinuous radial derivative of order
-$2N + 1 = 5$ at $a_R$ and is therefore $C^4$. In `P4`, upgrade radial tail
-fitting and radial interpolation to degree $5$ B-splines ($C^4$ across simple
-interior knots):
-
-1. In `fit_omt_shells`, represent each active shell potential $v_R(r)$ on
-   $[a_R, s_R]$ in a degree $5$ B-spline basis with multiplicity $6$ open
-   boundary knots and $m \ge 0$ simple interior knots (dimension $m + 6$),
-   subject to six linear endpoint constraints:
+1. **Route-dependent regularity at $a_R$:** An order $N = 2$ NMTO cancels kink
+   and higher free-Helmholtz jumps up to $C^4$ across $a_R$ **only on `omt`
+   sites with an active shell ($s_R > a_R$)** where $V_{\mathrm{eff},R}$ is
+   $C^2$ across $a_R$ and $s_R$. On `spherical-mt` or shell-less sites
+   ($s_R = a_R$), $V_{\mathrm{sph},R}(a_R) \neq V_0$ produces an
+   energy-independent jump
+   $\Delta(r u)''(a_R) = 2\bigl(V_0 - V_{\mathrm{sph},R}(a_R)\bigr)(r u)(a_R)$
+   that $\sum_n L_n = I$ does not cancel, leaving orbitals and densities only
+   $C^1$ at $a_R$.
+2. **Constrained degree-5 shell fit (`omt.py`):** Represent each active shell
+   tail $v_R(r)$ on $[a_R, s_R]$ in a degree $5$ B-spline basis with
+   multiplicity $6$ open boundary knots and $m \ge 0$ simple interior knots
+   (dimension $m + 6$), subject to six linear endpoint constraints:
 
    ```math
    v_R^{(j)}(a_R) = \left(V_{\mathrm{sph},R} - V_0\right)^{(j)}(a_R), \qquad v_R^{(j)}(s_R) = 0, \qquad j = 0, 1, 2.
    ```
 
-   Because $j = 0$ at $a_R$ depends linearly on $V_0$ while $j = 1, 2$ depend
-   only on $V_{\mathrm{sph},R}^{(1,2)}(a_R)$ (evaluated from the pinned
-   interior spline on the exponential radial mesh), eliminating the three left
-   and three right boundary control points keeps the joint fit of
-   $(V_0, c_{\mathrm{shell}})$ an unconstrained linear least-squares problem
-   for every $m \ge 0$ (reducing at $m = 0$ to the unique two-point quintic
-   Hermite tail coupled linearly to $V_0$).
-2. Under `radial_equation = "schroedinger"`, $V_{\mathrm{eff},R} \in C^2(\mathbb{R}_+)$
-   implies $(r u)'' \in C^2$, so the radial solution $u(r)$ matched to the free
-   wave $u_0(r)$ at $s_R$ satisfies $u \in C^4$ across $s_R$. Interpolating
-   `ScalarRadialSamples` (`large`, `small`, `tangential`, and shell $u - u_0$)
-   and `RegionalScalarSampler` radial harmonics with degree $5$ B-splines
-   preserves $C^4$ smoothness across both $a_R$ and $s_R$.
-3. Under `radial_equation = "scalar-koelling-harmon"`, two physical $O(c^{-2})$
-   regularity breaks remain at $r = s_R$: the four-component small-component
-   density vanishes outside $s_R$ ($C^{-1}$ step), and flux matching
-   $\frac{1}{2} u'_0(s_R) = m^{-1}(s_R) u'(s_R)$ with
-   $m(s_R) = \frac{1}{2}\bigl(1 + (E - V_0)/(2 c^2)\bigr) \neq \frac{1}{2}$ for
-   $E \neq V_0$ introduces a $C^0$ slope corner in the large component. `P4`
-   documents and measures both separately from `"schroedinger"`; their local
-   atom-centered split for octree grids belongs to `pymuffintin-mt-bdmk` `D3`.
+   Extract $V'_{\mathrm{sph},R}(a_R)$ and $V''_{\mathrm{sph},R}(a_R)$ from a
+   fixed one-sided five-point exponential-mesh stencil on the pinned interior
+   `potential_values` up to $a_R$, pass them into `fit_omt_shells`, and feed
+   the exact resulting spline values on the extended mesh $[a_R, s_R]$ into
+   `solve_scalar_radial_block`. Triangular elimination of the three left and
+   three right boundary control points keeps the joint $(V_0, c_{\mathrm{shell}})$
+   fit an unconstrained linear least-squares solve for all $m \ge 0$ (reducing
+   at $m = 0$ to the unique two-point quintic Hermite tail). Port legacy tests
+   off `fit_omt` onto `fit_omt_shells` and delete the dead `fit_omt` path.
+3. **Single clamped radial spline + analytic $u_0$ (`density.py`, `shell.py`,
+   `regional.py`):** Do **not** build two separate un-clamped splines on
+   $[r_0, s_R]$ and $[a_R, s_R]$, whose independent not-a-knot end errors break
+   derivative continuity at $a_R$ and $s_R$. Instead:
+   - fit **one** degree $5$ B-spline for $u(r)$ on $[r_0, s_R]$ (keeping $a_R$
+     as an interior knot), clamped at $s_R$ using $u'(s_R)$ from the solver
+     boundary jet and $u''(s_R)$ from the radial ODE at $s_R$ (and clamped at
+     $r_0$ via the five-point origin stencil);
+   - store the `(A, B)` coefficients on `FreeContinuation` (`shell.py`) and
+     evaluate $u_0(r) = A j_l + B n_l$ **analytically** on $[a_R, s_R]$,
+     deleting `ScalarRadialSamples.shell_interpolant`;
+   - upgrade `RegionalScalarSampler` (`regional.py`) from `np.interp` to degree
+     $5$ B-spline radial evaluation with explicit clamping at
+     $[r_0, R_{\mathrm{MT}}]$ boundaries.
+4. **Koelling–Harmon regularity breaks:** Under
+   `radial_equation = "scalar-koelling-harmon"`, native code uses
+   $m^{-1}(r) = \bigl[2 + (E - V_{\mathrm{eff}}(r))/c^2\bigr]^{-1}$. At the
+   outer match radius ($s_R$ for active shells, $a_R$ when $s_R = a_R$), two
+   $O(c^{-2})$ breaks remain: the four-component small-component density
+   vanishes outside the match sphere ($C^{-1}$ step), and flux matching
+   $\frac{1}{2} u'_0 = m^{-1} u'$ introduces a $C^0$ slope corner whenever
+   $E \neq V_0$. Both vanish under `"schroedinger"`; their atom-centered split
+   belongs to `pymuffintin-mt-bdmk` `D3b`.
 
-## 3. Module changes (in-place layout)
+## 3. Module changes and targeted MTO cleanups
 
 ```text
 src/pymuffintin/
-├── regional.py              reuse periodic_density.nearest_sites; P4 degree-5 radial spline
+├── regional.py              reuse periodic_density.nearest_sites; P4 clamped degree-5 spline
 └── mto/
     ├── scf.py               full_potential/bdmk settings; unified radial call; drop redundant
-    │                        initial eigensolve; record pre-normalization Delta N; annotations
-    ├── potential.py         split regional export sampling from pure-array OMT fit + radial solve
-    ├── shell.py             add BoundaryJets.kink_radii read-only alias for per-channel a_R
-    ├── periodic.py          batch PeriodicUswSample.evaluate across energy nodes in one NUFFT
-    ├── periodic_density.py  decouple PeriodicNmtoBasisEvaluator from bands/occupations
-    ├── full_potential.py    consume occupation-free evaluator; single Hermitian projection
-    ├── omt.py               P4: constrained degree-5 B-spline shell basis inside fit_omt_shells
-    ├── density.py           P4: degree-5 B-spline in ScalarRadialSamples
-    └── _radial_spline.py    P4: ~50-line SciPy BSpline helper (clamped interp + Hermite nullspace)
+    │                        initial eigensolve; cache PeriodicUswGeometry & NmtoParallel once
+    │                        per SCF run; replace object.__new__ shared-window reconstruction
+    │                        with packed k-major arrays; single timing context; record Delta N_proj
+    ├── potential.py         split regional export sampling from pure-array OMT fit + radial solve;
+    │                        collapse triplicate 7-entry jet task loops into one solver routine
+    ├── shell.py             BoundaryJets.kink_radii alias; retain (A, B) on FreeContinuation
+    ├── usw.py               canonical spherical harmonics (+ gradients), Bessel family, and
+    │                        cached Gaunt table shared by usw.py, periodic.py, periodic_density.py,
+    │                        and regional.py (eliminating 3x triplicate implementations)
+    ├── periodic.py          batch PeriodicUswSample.evaluate across energy nodes in one NUFFT;
+    │                        hoist k-independent (site, translation, l) work in reference_values
+    ├── periodic_density.py  decouple PeriodicNmtoBasisEvaluator from bands/occupations; evaluate
+    │                        radial splines and _free_radial_ratio per (site, l) instead of per m
+    ├── full_potential.py    consume occupation-free evaluator; accumulate MPI partials per rank
+    │                        instead of (n_tasks, n_k, N, N); share uniform grid helper with
+    │                        density.py; keep `if not shells:` branch in P3; log anti-Hermitian norm
+    ├── density.py           delete unused 170-line NmtoBasisEvaluator (and its 3rd _nearest_sites);
+    │                        precompute symmetry permutation/phase/rotation tables once per run;
+    │                        P4: single clamped degree-5 B-spline for u(r), drop shell_interpolant
+    ├── omt.py               vectorize pair-image/point loops; P4: constrained degree-5 B-spline
+    │                        in fit_omt_shells + delete legacy fit_omt
+    └── _radial_spline.py    P4: ~60-line SciPy BSpline helper (ODE-clamped interp + Hermite nullspace)
 ```
 
 ## 4. Milestones (commit order)
 
 | ID | Deliverable | Acceptance |
 |---|---|---|
-| P0 | Freeze baseline fixtures (`spherical-mt` and intersecting-shell `omt` single-step / short-SCF inputs, plus `"schroedinger"` and `"scalar-koelling-harmon"` sphere-crossing continuity probes) | Baseline reference values recorded before code edits |
-| P1 | Add `full_potential` and optional `bdmk` validation to `NmtoScfSettings` / Input-V3 TOML; update `recipe_annotations` (`fp_route`, `has_shell`, `actual_overlap`, `radial_spline_degree`) | Focused `tests/test_nmto_scf_input.py` checks pass; invalid combinations fail before allocation |
-| P2 | Split regional field sampling from pure-array reference/radial solve in `potential.py`; unify serial `spherical-mt`, MPI `spherical-mt`, and `omt` radial paths; add `BoundaryJets.kink_radii` | `G-FPNMTO-R1` holds on $V_0$, `BoundaryJets`, radial samples, and `OmtShellReference` across serial and MPI |
-| P3 | Make `PeriodicNmtoBasisEvaluator` occupation-free at construction; remove the redundant initial `nmto.bands.initial` diagonalization in `scf.py`; batch `PeriodicUswSample.evaluate` across energy nodes; deduplicate `nearest_sites`; record $\Delta N$ | `G-FPNMTO-R1` passes end-to-end on single-step and SCF fixtures |
-| P4 | Add `mto/_radial_spline.py` and upgrade `omt.py`, `density.py`, and `regional.py` to degree $5$ B-splines with $j = 0, 1, 2$ shell endpoint constraints | `G-FPNMTO-S1` passes on analytic shell fitting, `"schroedinger"` $C^4$ sphere-crossing continuity, and `regional-fft` regression consistency |
+| P0 | Freeze baseline fixtures (`spherical-mt` and intersecting-shell `omt` single-step / short-SCF inputs at 1 and 2 MPI ranks, plus `"schroedinger"` and KH sphere-crossing continuity probes) | Baseline reference values recorded before code edits |
+| P1 | Add `full_potential` and optional `bdmk` validation to `NmtoScfSettings` / Input-V3 TOML; hoist `NmtoParallel` and timing context in `scf.py`; update `recipe_annotations` | Focused `tests/test_nmto_scf_input.py` checks pass; invalid combinations fail before allocation |
+| P2 | Split regional field sampling from pure-array reference/radial solve in `potential.py`; collapse triplicate radial/jet loops; unify spherical harmonics, Bessels, and Gaunt tables; vectorize `omt.py` image loops; add `BoundaryJets.kink_radii` | `G-FPNMTO-R1` holds on $V_0$, `BoundaryJets`, radial samples, and `OmtShellReference` |
+| P3 | Make `PeriodicNmtoBasisEvaluator` occupation-free; delete dead `NmtoBasisEvaluator`; remove redundant initial eigensolve; cache `PeriodicUswGeometry` and symmetry tables across iterations; optimize `reference_values`, `(site, l)` grouping, packed MPI arrays, and per-rank `full_potential.py` reduction; batch `PeriodicUswSample.evaluate` across energies; record $\Delta N_{\mathrm{proj}}$ and anti-Hermitian norm | `G-FPNMTO-R1` passes end-to-end on single-step and SCF fixtures (1-rank vs 1-rank, 2-rank vs 2-rank) |
+| P4 | Add `mto/_radial_spline.py`; upgrade `fit_omt_shells` (with interior-stencil $V_{\mathrm{sph}}^{(1,2)}(a_R)$), single ODE-clamped $u(r)$ spline + analytic $u_0(r)$ in `density.py`/`shell.py`, and clamped spline in `regional.py`; delete legacy `fit_omt` | `G-FPNMTO-S1` passes on named analytic shell fit, `"schroedinger"` active-shell $C^4$ continuity across $a_R$ and $s_R$, and single-step `regional-fft` OMT convergence |
 
 ## 5. Acceptance gates and diagnostics
 
@@ -158,29 +198,42 @@ src/pymuffintin/
 G-FPNMTO-R1  class=R (after P3, before P4)
              Q: V_0, BoundaryJets, H_ref, S_ref, Delta H_k, corrected eigenvalues,
                 unnormalized N_rep, and total energy on the P0 spherical-mt and
-                intersecting-shell omt fixtures (serial and 2-rank MPI)
+                intersecting-shell omt fixtures, comparing 1-rank to 1-rank baseline
+                and 2-rank MPI to 2-rank MPI baseline separately
              ref: P0 baseline at pymuffintin c6536149 / libmuffintin f79d2cee
-             bound: |Delta E_tot| <= 1e-11 Ha; scaled Frobenius error on matrices
-                    and jets <= 1e-11; |Delta N_rep| <= 1e-11 e/cell
+             bound: |Delta E_tot| <= 1e-9 Ha; scaled Frobenius error
+                    ||A - B||_F / max(1, ||B||_F) <= 1e-10 (floor 1e-12) on matrices
+                    and jets; |Delta N_rep| <= 1e-10 e/cell; pre-symmetrization
+                    ||Delta H_k - Delta H_k^H||_F recorded
 
 G-FPNMTO-S1  class=A (after P4)
-             Q1: max abs error of constrained degree-5 B-spline shell fit on a C^5
-                 analytic shell test function over 17 exponential radial knots
-             ref: exact analytic shell function and derivatives j=0,1,2 at a_R, s_R
-             bound: max abs value error <= 1e-8 Ha; endpoint j=0,1,2 residual <= 1e-12
-             Q2: radial jump |n(r^+) - n(r^-)| and derivative jump across a_R and s_R
-                 on the non-relativistic ("schroedinger") 3-node periodic NMTO probe
-             ref: 0 (exact C^4 continuity)
-             bound: value jump <= 1e-13 bohr^-3; first/second radial finite-difference
-                    derivative jump across s_R <= 1e-9 in natural atomic units
+             Q1: max abs error and endpoint residuals of constrained degree-5 B-spline
+                 shell fit on v_test(r) = (1 - x)^3 (1 + 3x + 6x^2) exp(-r),
+                 x = (r - a)/(s - a), over 17 exponential knots on [a, s] = [1.0, 1.5] bohr
+             ref: exact v_test(r) and analytic j=0,1,2 values at a and s
+             bound: max abs interior error <= 1e-8 Ha; endpoint residual <= 1e-13 (j=0),
+                    <= 1e-12 (j=1), <= 1e-10 (j=2)
+             Q2: jumps of n(r), dn/dr, and d^2n/dr^2 across BOTH a_R and s_R on the
+                 non-relativistic ("schroedinger") 3-node periodic OMT probe with active
+                 shell (a_R = 1.0, s_R = 1.5 bohr), measured via one-sided 5-point
+                 stencils at step h = 1e-3 bohr on each side of a_R and s_R
+             ref: 0 (C^4 orbital and density continuity with single clamped u spline
+                  and analytic u_0)
+             bound: |Delta n| <= 1e-13 bohr^-3; |Delta(dn/dr)| <= 1e-10 bohr^-4;
+                    |Delta(d^2n/dr^2)| <= 1e-8 bohr^-5
+             Q3: single-step OMT total energy difference between P4 degree-5 spline
+                 and dense-knot (4x shell knots) P3 piecewise-linear reference on the
+                 P0 intersecting-shell fixture
+             ref: 4x-knot P3 OMT single-step total energy
+             bound: |Delta E_tot| <= 1e-4 Ha/atom
 ```
 
 Diagnostics (at most two before `DIGIT / HANDOFF`):
 1. Freeze `OmtShellReference` and `ScalarRadialSamples` from baseline to isolate
-   radial/reference construction (`P2`) from orbital batching and $\Delta H_k$
-   assembly (`P3`).
+   radial/reference construction (`P2`) from orbital batching, geometry caching,
+   and $\Delta H_{\mathbf{k}}$ assembly (`P3`).
 2. Compare 1-rank against 2-rank outputs on the failing stage to separate
-   block-ownership/reduction defects from kernel algebra.
+   MPI packing/reduction defects from kernel algebra.
 
 ## 6. Boundaries
 
@@ -188,5 +241,5 @@ Diagnostics (at most two before `DIGIT / HANDOFF`):
   is unchanged).
 - No Chebyshev octree, Gaussian compensation, or Rust binding changes in this
   workstream.
-- No full `pytest tests/ -q` sweep after routine milestones; run focused MTO
-  and MPI tests per `AGENTS.md`.
+- Run focused MTO and MPI tests per `AGENTS.md`, never full `pytest tests/ -q`
+  after localized milestones.
