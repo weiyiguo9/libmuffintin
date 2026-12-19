@@ -1,0 +1,39 @@
+
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export PYTHONPATH="$PWD/src:$PWD/../pymuffintin/.venv/lib/python3.14/site-packages" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+/opt/homebrew/bin/python3 -m pytest -q -s tests/test_*dmk*.py
+.tail tol=1e-08 G=127 face=2.5036e-14 mixed=4.2188e-15
+.tail tol=1e-10 G=127 face=2.4536e-14 mixed=4.1078e-15
+.open tol=1e-08 tree=1.9280e-11 point=2.1261e-11 exterior=2.2830e-12
+.open tol=1e-10 tree=2.1894e-13 point=2.0273e-13 exterior=1.4544e-14
+.periodic tol=1e-08 tree=9.6388e-12 point=3.7950e-12 Ewald=3.7969e-12 mean=1.3010e-17
+.periodic tol=1e-10 tree=4.0995e-14 point=1.5238e-14 Ewald=1.5279e-14 mean=1.0842e-17
+............................
+34 passed in 3.33s
+
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export PYTHONPATH="$PWD/src:$PWD/../pymuffintin/.venv/lib/python3.14/site-packages" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+/opt/homebrew/bin/python3 benchmarks/benchmark_dmk_tree.py
+FastDmk tol=1e-08 p=4 leaves=8 nodes=512 q=16 G=16 setup=0.000412s solve=0.029881s total=0.030292s
+FastPeriodicDmk tol=1e-08 p=4 leaves=8 nodes=512 q=16 G=16 setup=0.000875s solve=0.084058s total=0.084933s
+sparse tol=1e-08 level=0 cells=1 mixed=(1,1) edges=33 flops=69206016 translation_bytes=163840
+sparse tol=1e-08 level=1 cells=8 mixed=(8,8) edges=264 flops=553648128 translation_bytes=1310720
+sparse tol=1e-08 level=2 cells=64 mixed=(64,64) edges=2112 flops=4429185024 translation_bytes=10485760
+sparse tol=1e-08 level=3 cells=128 mixed=(256,256) edges=4224 flops=8858370048 translation_bytes=37748736
+FastDmk tol=1e-10 p=4 leaves=8 nodes=512 q=20 G=16 setup=0.000318s solve=0.036896s total=0.037214s
+FastPeriodicDmk tol=1e-10 p=4 leaves=8 nodes=512 q=20 G=16 setup=0.000479s solve=0.094589s total=0.095067s
+sparse tol=1e-10 level=0 cells=1 mixed=(1,1) edges=33 flops=168960000 translation_bytes=320000
+sparse tol=1e-10 level=1 cells=8 mixed=(8,8) edges=264 flops=1351680000 translation_bytes=2560000
+sparse tol=1e-10 level=2 cells=64 mixed=(64,64) edges=2112 flops=10813440000 translation_bytes=20480000
+sparse tol=1e-10 level=3 cells=128 mixed=(256,256) edges=4224 flops=21626880000 translation_bytes=73728000
+gzip -dc tests/data/nmto/diamond.toml.gz > /tmp/nmto-lead/D0c/diamond.toml
+
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export PYTHONPATH="$PWD/src:$PWD/../pymuffintin/.venv/lib/python3.14/site-packages" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+/opt/homebrew/bin/python3 experiment/diamond_periodic_dmk.py --checkpoint /tmp/nmto-lead/D0c/diamond.toml --reference-order 12 --output /tmp/nmto-lead/D0c/diamond-smoke.npz

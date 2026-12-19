@@ -3027,3 +3027,68 @@ has been run.
 
 - state: pymuffintin-mt-bdmk = in progress: D0 (Codex mt-bdmk); D0a 31dd5e4 + D0b 1394701 landed; Gaussian-node memory blocking, free-space exterior accuracy, separable near-field tables, 1e-8/1e-10 check remain
 - note: pymuffintin-mt-bdmk = D3 evaluate_xc_points binding landed at libmuffintin 03e4fc1 (lda-pw92 gated, pbe accepted); D1–D2 need fp-nmto P3 evaluator; D3 needs P4–P5
+
+## 2026-12-20 · evt-0093 · mt-bdmk D0 closed: same-tree solves with separable tails · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+`D0` closed with pymuffintin `main` commits `31dd5e4` (D0a), `1394701`
+(D0b), and `b026b777e9db798f402c7114938d1ad651dc843b` (D0c,
+`feat(coulomb)!: solve on source leaves with separable tails`), each after
+lead review. Acceptance was the plan's test-level check, not a harness
+gate. References: closed-form potentials of exactly representable
+densities on a graded tree, and the direct Ewald oracle. Max abs error at
+solver tolerance 1e-8 / 1e-10: open same-tree 1.93e-11 / 2.19e-13;
+exterior targets through 16 cell widths 2.28e-12 / 1.45e-14; periodic
+same-tree 9.64e-12 / 4.10e-14; periodic vs Ewald 3.80e-12 / 1.53e-14;
+local tail vs analytic prism 2.50e-14 / 2.45e-14. Wall time for 8 leaves
+at $p = 4$ (512 nodes), setup included, at 1e-8: open 10.101 s → 0.030 s,
+periodic 13.995 s → 0.085 s. Scale record, periodic same-tree solve,
+$p = 12$, tolerance 1e-7, single-threaded: 512 leaves 10.25 s (sweeps
+2.96 s, tail 6.83 s), peak RSS 0.295 GiB; 4096 leaves 87.66 s (sweeps
+25.29 s, tail 58.87 s), peak RSS 1.040 GiB. The landed band, cutoff,
+proxy-order, near-field, and exterior-target rules are recorded in plan v1
+§1.1 item 2 in place. Logs and the instrumented scale script:
+`evidence/2026-12-20-mt-bdmk-d0/`.
+
+## 2026-12-20 · evt-0094 · mt-bdmk D1 split; D1a landed; D2a starts ahead of D1b · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+`D1` is split into `D1a`, evaluator-independent (adaptive projection of a
+callable, exact tree symmetrization for signed axis permutations with
+dyadic translations, sibling coarsening, union-tree algebra, tensor cache
+bound), and `D1b` (wire `PeriodicNmtoBasisEvaluator`, run `G-BDMK-1`;
+blocked on fp-nmto `P3`). `D1a` landed on pymuffintin `main` after lead
+review as `2511f369a92308f9f354a3a8180d9d7a3fd684b2`
+(`perf(tensor): bound the contraction expression cache`) and
+`26cd26feb777a3468b7ce550edaaabe82740d89d`
+(`feat(coulomb): project and mix densities on adaptive leaf grids`).
+Synthetic check only, not `G-BDMK-1`: conventional diamond cell, 192
+operations, $p = 12$, tolerance 1e-7, `max_level` 6: relative $L^2$
+3.475e-10, relative max 6.258e-10, charge error 1.721e-10 e/cell, 1856
+leaves, 64 leaves unresolved at level 6 (cusps, reported explicitly).
+`D2a` (electrostatics in `mto/mt_bdmk.py` on analytic sources) starts
+ahead of `D1b`; `G-BDMK-2` stays unrun until `D1b` provides its Q2
+system. This deviates from the plan header ("`D1–D2` need its `P3`
+evaluator"): only `D1b` and the gate runs need it. The plan v1 header,
+the `D1`/`D2` milestone rows, and the `G-BDMK-1`/`G-BDMK-2` timing lines
+are adjusted in place; bounds are unchanged.
+
+- state: pymuffintin-mt-bdmk = in progress: D0 closed (b026b77); D1a landed (2511f36, 26cd26f); D2a electrostatics on analytic sources (Codex mt-bdmk); D1b blocked on fp-nmto P3
+- note: pymuffintin-mt-bdmk = D3 evaluate_xc_points binding landed at libmuffintin 03e4fc1 (lda-pw92 gated, pbe accepted); G-BDMK-1/2 run after D1b; D3 needs P4–P5; no mt-bdmk gate run yet
+
+## 2026-12-20 · evt-0095 · fp-nmto P1 and P2 landed · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+`P1` landed on pymuffintin `main` after lead review as
+`9c6eff2` (`feat(mto): validate the nmto full-potential route before
+setup`) and `0aead655f214106b2d18ef336aca297cba4b213a`
+(`refactor(mto): reuse mpi communicators across nmto scf iterations`).
+`P2` was approved with four follow-ups (direct harmonic tests, the
+`BoundaryJets` field rename to `kink_radii`, one timing-phase rule for
+serial and MPI, and an R1 verdict restricted to the registered
+quantities) and landed as `e1e39eada9d5960819476e7f92146fa50cc2585c`
+through `bfe79f1016f6cc9a934069a8022feb50f0d8ad53` (eight commits,
+including the replay runner `tests/check_nmto_r1.py`). Development
+comparison against the `P0` baseline, not a gate run: scaled matrices
+4.03e-13, $E_{\mathrm{tot}}$ 4.26e-14 Ha, $N_{\mathrm{rep}}$ 7.64e-14
+e/cell, and all four trajectories stop at iteration 4. `G-FPNMTO-R1`
+runs after `P3`.
+
+- state: pymuffintin-fp-nmto = in progress: P0–P2 landed (P2 at bfe79f1); P3 next (Codex fp-nmto); libmuffintin P4 raw_components landed at 03a62cf

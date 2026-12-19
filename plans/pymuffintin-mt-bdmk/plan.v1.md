@@ -2,12 +2,12 @@
 
 - Workstream ID: `pymuffintin-mt-bdmk`
 - Plan version: 1
-- Approval: implementation authorized 2026-12-20 (user, `evt-0087`; `D0` runs in parallel with `pymuffintin-fp-nmto` `P0–P3`, `D1–D2` need its `P3` evaluator, `D3` requires `P4–P5`)
+- Approval: implementation authorized 2026-12-20 (user, `evt-0087`; `D0` runs in parallel with `pymuffintin-fp-nmto` `P0–P3`; `D1a` and `D2a` need no evaluator and may run ahead; `D1b` and the `G-BDMK-1`/`G-BDMK-2` runs need its `P3` evaluator; `D3` requires `P4–P5`)
 - Supersedes: none
 - Repository: `weiyiguo9/pymuffintin` (`main` at `c65361493bb14d0d54525005c623ee9d9a3dfb86`), paired with `weiyiguo9/libmuffintin` (`main` at `f79d2ceeb3f24bbd2961af637466254523938d76`)
 - Status source: false; state lives in `STATUS.md` and `ledger.md`
 
-Status: implementation authorized 2026-12-20 (`evt-0087`); revised in place per `evt-0085` and `evt-0086` before authorization; `D3` binding route corrected in place per `evt-0089`.
+Status: implementation authorized 2026-12-20 (`evt-0087`); revised in place per `evt-0085` and `evt-0086` before authorization; `D3` binding route corrected in place per `evt-0089`; landed `D0` rules, the `D1a`/`D1b` split, and `D2a` sequencing recorded in place per `evt-0093` and `evt-0094`.
 Companion to `plans/pymuffintin-fp-nmto/plan.v1.md`. Upgrades
 `src/pymuffintin/coulomb/` (and its callers in `tests/test_*dmk*.py`,
 `benchmarks/benchmark_dmk_crossover.py`, `experiment/*dmk*.py`, and `README.md`)
@@ -59,7 +59,15 @@ prohibitive, `D0` replaces the Duffy near-field loop with precomputed
 scale-invariant one-dimensional/tensor Chebyshev neighbor tables (or fine-scale
 separable local Gaussians plus asymptotic node correction), and selects proxy
 `interpolation_order` (or short plane-wave translations) consistently with the
-requested solver `tolerance`.
+requested solver `tolerance`. Landed `D0` rules: with $`s = \sqrt{-\log \varepsilon}`$
+for solver tolerance $\varepsilon$, the Gaussian band of a level with width $h$
+covers inverse scales $`[s/(4h),\, s/(2h)]`$ with band cutoff $4h$; a leaf
+pair's local tail is cut at $2H$, where $H$ is the width at the pair's last
+common level; proxy order is $`\max(p,\, 2\lceil -\log_{10}\varepsilon \rceil)`$;
+the near field uses separable Chebyshev tail tables (one-dimensional moments on
+geometric panels in inverse Gaussian scale, reused across levels), with Duffy
+quadrature kept only in the direct oracles; and free-space targets outside the
+root box use the analytic $\mathrm{erf}$ kernel on the root proxy charges.
 
 **3. Coefficient-space $L^2$ algebra, Pulay mixing, and coarsening:** Using the
 constant $p \times p$ Gram matrix
@@ -194,15 +202,16 @@ src/pymuffintin/
 | ID | Deliverable | Acceptance |
 |---|---|---|
 | D0 | Upgrade `coulomb/` (and `tests/`, `benchmarks/`, `experiment/` callers) to struct-of-arrays Morton tree, 1st-kind Chebyshev `LeafField`, level-batched translations, separable Chebyshev near-field tables, and `tolerance`-matched proxy order | Adapted `tests/test_*dmk*.py` pass at solver `tolerance = 1e-8` (and `1e-10` with matched proxy/PW order) against analytic/Ewald references |
-| D1 | Add `project_adaptive_density` with level-batched `PeriodicNmtoBasisEvaluator` sampling, IBZ symmetrization, `max_level` cap, union-tree $L^2$ algebra, and sibling coarsening; bound `tensor.py` cache | `G-BDMK-1` passes on frozen `"schroedinger"` active-shell OMT valence density |
-| D2 | Implement overlappable $(f_R, g_R)$ decomposition ($p_R = 0$), `ZeroCellMean` potential gauge shift, and `coulomb`/`madelung` electrostatic energy closure in `mto/mt_bdmk.py` | `G-BDMK-2` passes both mandatory Ewald reference check and $\alpha_R \to 2\alpha_R$ invariance |
+| D1a | Evaluator-independent: adaptive projection of a callable with `max_level` cap, exact tree symmetrization for signed axis permutations with dyadic translations, union-tree $L^2$ algebra, and sibling coarsening; bound `tensor.py` cache | Focused synthetic tests (no gate) |
+| D1b | Wire level-batched `PeriodicNmtoBasisEvaluator` sampling into the `D1a` projection (needs `pymuffintin-fp-nmto` `P3`) | `G-BDMK-1` passes on frozen `"schroedinger"` active-shell OMT valence density |
+| D2 | Implement overlappable $(f_R, g_R)$ decomposition ($p_R = 0$), `ZeroCellMean` potential gauge shift, and `coulomb`/`madelung` electrostatic energy closure in `mto/mt_bdmk.py` (`D2a`: on analytic sources, ahead of `D1b`) | after `D1b` provides the Q2 system, `G-BDMK-2` passes both mandatory Ewald reference check and $\alpha_R \to 2\alpha_R$ invariance |
 | D3 | Expose batch `evaluate_xc_points` (`lda-pw92`) in `mt-python`; wire radial-window XC overlay, extended-mesh core solve, natural physical $V_0$ (interstitial volume mean $`\lvert I \rvert^{-1}\int_I V`$ for `spherical-mt` or least-squares fit to physical $V$ for `omt`, matching `pymuffintin-fp-nmto` `P4`), $\Delta H_{\mathbf{k}}$, and union-tree Pulay SCF (`D3a`: `"schroedinger"` active-shell OMT; `D3b`: KH and `spherical-mt` local radial split) | `G-BDMK-3` passes frozen-potential band replay and cubic-cell SCF total-energy comparison against post-`P5` `regional-fft` (`interstitial_projection = "raw"`) |
 | D4 | Short plane-wave translations / `PeriodicDMK` FFI (`v0.4-emto-nmto`) for high-accuracy and triclinic cells; adaptive-grid ISDF-THC pair-density prototype via `providers.Orbitals` | Wall-time scaling and pair-density ISDF rank/error study recorded |
 
 ## 4. Acceptance gates and diagnostics
 
 ```text
-G-BDMK-1  class=A (after D1)
+G-BDMK-1  class=A (after D1b)
           Q: adaptive Chebyshev tree reconstruction (p = 12, target tol = 1e-7,
              max_level = 6) of frozen 3-node cubic-cell "schroedinger" OMT valence
              density with active shells (s_R > a_R)
@@ -212,7 +221,7 @@ G-BDMK-1  class=A (after D1)
                  <= 5e-7; pre-projection integrated leaf charge matches independent
                  quadrature within 1e-7 e/cell; total leaf count <= 4096
 
-G-BDMK-2  class=A (after D2, run at tree/DMK tolerance = 1e-10)
+G-BDMK-2  class=A (after D2 and D1b, run at tree/DMK tolerance = 1e-10)
           Q1: V_es(r) at fixed nuclear-interior, shell, and interstitial probes and
               total E_es, coulomb, and madelung on an analytic neutral multi-center
               Gaussian + point-nucleus cubic lattice with overlapping g_R tails
@@ -220,7 +229,7 @@ G-BDMK-2  class=A (after D2, run at tree/DMK tolerance = 1e-10)
           bound: max |Delta V_es| <= 1e-8 Ha; |Delta E_es| <= 1e-8 Ha/atom;
                  pre-mean-removal net tree charge residual <= 1e-8 e/cell
           Q2: change of V_es(r), E_es, coulomb, and madelung under alpha_R -> 2 alpha_R
-              on the frozen D1 OMT valence + core + nuclear system
+              on the frozen D1b OMT valence + core + nuclear system
           ref: baseline alpha_R values
           bound: max |Delta V_es| <= 1e-8 Ha; |Delta E_es| <= 1e-8 Ha/atom
 

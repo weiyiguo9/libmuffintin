@@ -1,0 +1,21 @@
+Revision: b026b777e9db798f402c7114938d1ad651dc843b; timer instrumented benchmark_dmk_tree_scale.py; single threaded, Darwin ru_maxrss in bytes.
+
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export PYTHONPATH="$PWD/src:$PWD/../pymuffintin/.venv/lib/python3.14/site-packages" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+gtimeout 605 /opt/homebrew/bin/python3 -u benchmarks/benchmark_dmk_tree.py 3
+tail ended: 6.832065s, peak RSS 0.294891 GiB
+real ended: 9.789489s, peak RSS 0.294891 GiB
+sweeps_incl_up_down_and_nodal=2.957424s translations_only=2.888640s tail=6.832065s other_solve=0.455520s peak_rss=316637184 bytes (0.294891 GiB)
+FastPeriodicDmk tol=1e-07 p=12 level=3 leaves=512 nodes=884736 q=14 G=16 setup=0.014006s solve=10.245009s total=10.259014s
+
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export PYTHONPATH="$PWD/src:$PWD/../pymuffintin/.venv/lib/python3.14/site-packages" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+gtimeout 605 /opt/homebrew/bin/python3 -u benchmarks/benchmark_dmk_tree.py 4
+tail ended: 58.870061s, peak RSS 0.901337 GiB
+real ended: 84.156633s, peak RSS 0.901337 GiB
+sweeps_incl_up_down_and_nodal=25.286572s translations_only=24.491437s tail=58.870061s other_solve=3.503864s peak_rss=1117159424 bytes (1.040436 GiB)
+FastPeriodicDmk tol=1e-07 p=12 level=4 leaves=4096 nodes=7077888 q=14 G=16 setup=0.172792s solve=87.660498s total=87.833289s
