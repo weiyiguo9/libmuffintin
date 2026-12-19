@@ -3092,3 +3092,69 @@ e/cell, and all four trajectories stop at iteration 4. `G-FPNMTO-R1`
 runs after `P3`.
 
 - state: pymuffintin-fp-nmto = in progress: P0–P2 landed (P2 at bfe79f1); P3 next (Codex fp-nmto); libmuffintin P4 raw_components landed at 03a62cf
+
+## 2026-12-20 · evd-0027 · pymuffintin-fp-nmto G-FPNMTO-R1 · pymuffintin 5087a28 / libmuffintin f79d2ce
+
+```text
+DIGIT / PASS
+Q: V_0, BoundaryJets fields, H_ref, S_ref, Hermitian Delta H_k, corrected eigenvalues,
+   unnormalized N_rep, and E_tot per SCF step on the P0 spherical-mt and omt fixtures,
+   1-rank vs 1-rank and 2-rank vs 2-rank; class: R
+ref: P0 like-rank archives tests/data/nmto/{spherical-mt,omt}-mpi{1,2}.npz
+     (pymuffintin c65361493bb14d0d54525005c623ee9d9a3dfb86 / libmuffintin f79d2cee)
+bound: scaled Frobenius <= 1e-10 (floor 1e-12) per k matrix and per jet field;
+       |Delta E_tot| <= 1e-9 Ha; |Delta N_rep| <= 1e-10 e/cell; stop iteration 4 in all four runs
+Delta (scaled H_ref, S_ref, Delta H, eigenvalues, V_0; |Delta E_tot| Ha; |Delta N_rep| e/cell; stop):
+  spherical-mt 1 rank: 3.209e-13, 2.507e-13, 5.550e-14, 4.417e-14, 3.331e-16; 4.263e-14; 6.040e-14; 4
+  omt          1 rank: 2.254e-14, 2.595e-14, 2.019e-14, 9.983e-15, 1.110e-16; 2.842e-14; 7.105e-15; 4
+  spherical-mt 2 rank: 3.783e-13, 2.939e-13, 4.163e-14, 5.927e-14, 1.110e-16; 2.842e-14; 1.599e-14; 4
+  omt          2 rank: 3.034e-14, 3.507e-14, 2.021e-14, 2.776e-14, 5.551e-17; 1.421e-14; 2.665e-14; 4
+  jet fields: max 3.653e-15 (spherical-mt 1 rank, radial_derivatives)
+max d: 3.783e-13 scaled (spherical-mt 2 rank, H_ref)
+record only: peak pre-projection ||Delta H_k - Delta H_k^H||_F 2.39e-15 (spherical-mt), 0.0399 Ha (omt), unchanged from P0
+pymuffintin: 5087a28ddb3b482e2dd8c7ae5ad2eb75db3f4b68 (P3 landing: 5c91fa6, 5087a28)
+libmuffintin: f79d2ceeb3f24bbd2961af637466254523938d76 (release, fft-fftw); venv /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv
+wheel sha256: 51a2016a8fb374ca83af60bf53e14ad3b82eeff60edf957d2385badb86e77173
+installed extension sha256: 8e086aa9193b650abdc00cfc0c92edc0f1c275ac9a2b2fb17ba07031d9c7c9d6
+env: OMP/OPENBLAS/VECLIB/TBLIS/RAYON_NUM_THREADS=1; PYTHONPATH=$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages
+command (cwd /Users/zerozaki07/tmp/pymuffintin-fp-nmto, ranks 1 then 2):
+  mpiexec -n {1,2} /opt/homebrew/bin/python3 -S -u -m mpi4py tests/check_nmto_r1.py
+log: evidence/2026-12-20-fp-nmto-r1/gate.log (landing.md, landing-tests.log alongside)
+scope: one run per rank count on the landing commit; earlier P2/P3 working-tree replays were development checks, not evidence
+```
+
+## 2026-12-20 · evt-0096 · fp-nmto P3 closed by G-FPNMTO-R1; P4 started · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+`P3` landed on pymuffintin `main` after lead review as
+`5c91fa647c06581682422e801d3fce86b8baa090`
+(`perf(mto): batch periodic reference layers and energy transforms`) and
+`5087a28ddb3b482e2dd8c7ae5ad2eb75db3f4b68`
+(`perf(mto)!: share periodic basis work across the scf run`), and is
+closed by `G-FPNMTO-R1` (evd-0027). After the rebase, 21 serial and 10
+two-rank focused tests passed. `P2` is the eight commits `e1e39ea` through
+`bfe79f1` recorded in evt-0095. `P4` started: the native extension is
+rebuilt from libmuffintin `03e4fc1` in a venv separate from the R1 venv
+`pymuffintin-fp-nmto-venv`; `G-FPNMTO-I1` is pending.
+
+- state: pymuffintin-fp-nmto = in progress: P0–P3 landed, G-FPNMTO-R1 closed (evd-0027); P4 started (native from libmuffintin 03e4fc1 in a separate venv), G-FPNMTO-I1 pending
+- note: pymuffintin-fp-nmto = libmuffintin P4 raw_components landed at 03a62cf; R1 ran on pymuffintin-fp-nmto-venv (f79d2cee); P4 uses a separate venv on libmuffintin 03e4fc1
+
+## 2026-12-20 · evt-0097 · mt-bdmk D2a and D3x landed; D1b started · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+`D2a` landed on pymuffintin `main` after lead review as
+`443a8b49ee5bbbf7d6107d429d46fda8de99e80f`
+(`feat(mto): close periodic electrostatics on the input density`).
+Analytic unit tests only, no gate: potential vs Ewald up to 1.80e-12 Ha,
+energy 9.76e-12 Ha/atom, $\alpha_R \to 2\alpha_R$ change 7.83e-13 Ha.
+`D3x` landed after lead review as
+`506cc2a1802821911e961fb96c604e934b63582f`
+(`feat(mto): integrate lda-pw92 with a radial xc overlay`): analytic
+tests at 1e-8 Ha against the native
+`evaluate_xc_points` from libmuffintin `03e4fc1` in venv
+`pymuffintin-mt-bdmk-venv`. This runs ahead of the plan header's
+"`D3` requires `P4–P5`"; only the rest of `D3` and `G-BDMK-3` need them,
+and the header is adjusted in place. `D1b` started and will run
+`G-BDMK-1`. No mt-bdmk gate has been run.
+
+- state: pymuffintin-mt-bdmk = in progress: D0, D1a, D2a (443a8b4), D3x (506cc2a) landed; D1b started (Codex mt-bdmk), will run G-BDMK-1
+- note: pymuffintin-mt-bdmk = D3 evaluate_xc_points binding at libmuffintin 03e4fc1; G-BDMK-2 runs after D1b; rest of D3 and G-BDMK-3 need fp-nmto P4–P5; no mt-bdmk gate run yet

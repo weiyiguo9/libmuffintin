@@ -1,0 +1,123 @@
+G-FPNMTO-R1, class R. pymuffintin: 5087a28ddb3b482e2dd8c7ae5ad2eb75db3f4b68
+libmuffintin: f79d2ceeb3f24bbd2961af637466254523938d76
+venv: /Users/zerozaki07/tmp/pymuffintin-fp-nmto/../pymuffintin-fp-nmto-venv
+wheel sha256: 51a2016a8fb374ca83af60bf53e14ad3b82eeff60edf957d2385badb86e77173  ../libmuffintin-f79d2cee/target/wheels/libmuffintin-0.2.0-cp310-abi3-macosx_11_0_arm64.whl
+installed extension sha256: 8e086aa9193b650abdc00cfc0c92edc0f1c275ac9a2b2fb17ba07031d9c7c9d6  ../pymuffintin-fp-nmto-venv/lib/python3.14/site-packages/libmuffintin/_native.abi3.so
+Reference: c6536149 / f79d2cee, like-rank P0 archives (tests/data/nmto). Scaled <= 1e-10, |delta E_tot| <= 1e-9 Ha, |delta N_rep| <= 1e-10 e/cell. Stop on iteration 4.
++zsh:10> set -eo pipefail
++zsh:11> unalias python
++zsh:11> :
++zsh:12> unalias python3
++zsh:12> :
++zsh:13> export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv
++zsh:14> export PATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv/bin:/Users/zerozaki07/.local/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/Library/Apple/usr/bin:/Library/TeX/texbin:/opt/homebrew/Caskroom/codex/0.179.0/codex-path:/Users/zerozaki07/.codex/tmp/arg0-macos/codex-arg0HzdqnL:/Users/zerozaki07/.juliaup/bin:/Users/zerozaki07/.cargo/bin:/opt/homebrew/sbin:/Users/zerozaki07/.antigravity/antigravity/bin:/Users/zerozaki07/.local/bin:/Users/zerozaki07/bin:/opt/homebrew/bin:/Applications/iTerm.app/Contents/Resources/utilities:/usr/local/sbin
++zsh:15> packet=/tmp/nmto-lead/P3 
++zsh:16> export PYTHONPATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto/src:/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv/lib/python3.14/site-packages
++zsh:17> export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
++zsh:18> export PYTHONDONTWRITEBYTECODE=1
++zsh:19> brew --prefix tblis
++zsh:19> export TBLIS_DIR=/opt/homebrew/opt/tblis
++zsh:20> pwd
+/Users/zerozaki07/tmp/pymuffintin-fp-nmto
++zsh:21> ranks=1
++zsh:22> unalias python
++zsh:22> :
++zsh:23> unalias python3
++zsh:23> :
++zsh:24> mpiexec -n 1 /opt/homebrew/bin/python3 -S -u -m mpi4py tests/check_nmto_r1.py
+record only: N_occ 8.0 N_total 11.999999999999895
+record only: N_occ 7.999999999999999 N_total 12.000000000000021
+record only: N_occ 8.0 N_total 12.000000000000059
+record only: N_occ 8.0 N_total 11.999999999999956
+G-FPNMTO-R1 spherical-mt-mpi1.npz vs c6536149 / f79d2cee
+SCF iterations: 4; expected 4
+H_ref scaled: 3.2086298306e-13
+S_ref scaled: 2.50682654143e-13
+delta_H scaled: 5.55022335453e-14
+eigenvalues scaled: 4.41675653642e-14
+V_0 scaled: 3.33066907388e-16
+jets.potential_radii scaled: 0
+jets.values scaled: 1.79261846192e-15
+jets.radial_derivatives scaled: 3.65343709069e-15
+jets.energy_derivatives scaled: 1.64029989805e-15
+jets.energy_radial_derivatives scaled: 4.89906651258e-16
+jets.inverse_masses scaled: 0
+jets.energy_inverse_masses scaled: 0
+pre-projection anti-Hermitian norms: [[2.003447728191274e-15, 2.393673888914893e-15, 2.3067337895230516e-15], [7.922315055203645e-16, 2.0122811014463183e-15, 1.2354084844459256e-15], [6.255134446815931e-16, 1.457107313018828e-15, 1.782351242498338e-15], [1.671233951234516e-16, 1.1803120628205685e-15, 3.2103403914799756e-16]]
+density RMS: [0.4289473044784962, 0.2682108319422965, 0.16794842843025082, 0.10538056490220382]
+E_tot max: 4.26325641456e-14; by iteration: [0.0, 1.4210854715202004e-14, 1.4210854715202004e-14, 4.263256414560601e-14]
+N_rep max: 6.03961325396e-14; by iteration: [0.0, 0.0, 6.039613253960852e-14, 5.329070518200751e-15]
+record only: N_occ 7.999999999999999 N_total 11.999999999999899
+record only: N_occ 7.999999999999999 N_total 12.00000000000007
+record only: N_occ 7.999999999999999 N_total 12.000000000000078
+record only: N_occ 8.0 N_total 11.999999999999957
+G-FPNMTO-R1 omt-mpi1.npz vs c6536149 / f79d2cee
+SCF iterations: 4; expected 4
+H_ref scaled: 2.25367499765e-14
+S_ref scaled: 2.59460938919e-14
+delta_H scaled: 2.01939195812e-14
+eigenvalues scaled: 9.98268208605e-15
+V_0 scaled: 1.11022302463e-16
+jets.potential_radii scaled: 0
+jets.values scaled: 4.30552496738e-16
+jets.radial_derivatives scaled: 9.25764473848e-16
+jets.energy_derivatives scaled: 1.50450625681e-15
+jets.energy_radial_derivatives scaled: 9.6182761558e-16
+jets.inverse_masses scaled: 0
+jets.energy_inverse_masses scaled: 0
+pre-projection anti-Hermitian norms: [[0.000674655075825262, 0.028892548852086405, 0.03987413578081636], [0.0006209482227396005, 0.018523152980585992, 0.025847446311933135], [0.000560685806177964, 0.012973193382510774, 0.018140323923755277], [0.0006148114145968751, 0.010068022220303636, 0.014034369186745332]]
+density RMS: [0.43045664026041847, 0.2678101021555447, 0.1677254746160622, 0.10520200486118804]
+E_tot max: 2.84217094304e-14; by iteration: [0.0, 0.0, 2.842170943040401e-14, 0.0]
+N_rep max: 7.1054273576e-15; by iteration: [0.0, 7.105427357601002e-15, 3.552713678800501e-15, 5.329070518200751e-15]
+DIGIT / PASS
++zsh:21> ranks=2
++zsh:22> unalias python
++zsh:22> :
++zsh:23> unalias python3
++zsh:23> :
++zsh:24> mpiexec -n 2 /opt/homebrew/bin/python3 -S -u -m mpi4py tests/check_nmto_r1.py
+record only: N_occ 7.999999999999998 N_total 11.999999999999892
+record only: N_occ 8.0 N_total 12.000000000000023
+record only: N_occ 7.999999999999999 N_total 12.000000000000073
+record only: N_occ 7.999999999999999 N_total 11.999999999999952
+G-FPNMTO-R1 spherical-mt-mpi2.npz vs c6536149 / f79d2cee
+SCF iterations: 4; expected 4
+H_ref scaled: 3.78334504227e-13
+S_ref scaled: 2.93916819663e-13
+delta_H scaled: 4.16294944707e-14
+eigenvalues scaled: 5.92697294733e-14
+V_0 scaled: 1.11022302463e-16
+jets.potential_radii scaled: 0
+jets.values scaled: 5.62246203391e-16
+jets.radial_derivatives scaled: 8.10823863904e-16
+jets.energy_derivatives scaled: 5.47385584593e-16
+jets.energy_radial_derivatives scaled: 2.49160043997e-16
+jets.inverse_masses scaled: 0
+jets.energy_inverse_masses scaled: 0
+pre-projection anti-Hermitian norms: [[2.0058557486952073e-15, 2.3928667254321147e-15, 2.3034470679693337e-15], [4.926108096167455e-16, 1.2537305136861737e-15, 1.1815373723254838e-15], [3.322733155765031e-16, 1.2426391063907866e-15, 6.895311018892268e-16], [2.5463179920302046e-16, 6.568606090687408e-16, 7.880621770858371e-16]]
+density RMS: [0.4289473044784962, 0.2682108319422965, 0.16794842843025312, 0.10538056490220266]
+E_tot max: 2.84217094304e-14; by iteration: [0.0, 0.0, 2.842170943040401e-14, 1.4210854715202004e-14]
+N_rep max: 1.59872115546e-14; by iteration: [0.0, 1.5987211554602254e-14, 5.329070518200751e-15, 7.105427357601002e-15]
+record only: N_occ 7.999999999999999 N_total 11.999999999999897
+record only: N_occ 8.0 N_total 12.000000000000068
+record only: N_occ 8.0 N_total 12.000000000000078
+record only: N_occ 8.0 N_total 11.999999999999957
+G-FPNMTO-R1 omt-mpi2.npz vs c6536149 / f79d2cee
+SCF iterations: 4; expected 4
+H_ref scaled: 3.03369417796e-14
+S_ref scaled: 3.50691551302e-14
+delta_H scaled: 2.02079572645e-14
+eigenvalues scaled: 2.7762683052e-14
+V_0 scaled: 5.55111512313e-17
+jets.potential_radii scaled: 0
+jets.values scaled: 5.85600571091e-16
+jets.radial_derivatives scaled: 6.24150280941e-16
+jets.energy_derivatives scaled: 3.25906336463e-15
+jets.energy_radial_derivatives scaled: 1.11950533849e-15
+jets.inverse_masses scaled: 0
+jets.energy_inverse_masses scaled: 0
+pre-projection anti-Hermitian norms: [[0.0006746550758252648, 0.028892548852086412, 0.03987413578081636], [0.0006209482227392821, 0.018523152980585798, 0.025847446311934204], [0.0005606858061777291, 0.012973193382513572, 0.01814032392375039], [0.0006148114145970588, 0.01006802222030336, 0.014034369186744975]]
+density RMS: [0.43045664026041847, 0.26781010215554485, 0.16772547461606208, 0.10520200486118808]
+E_tot max: 1.42108547152e-14; by iteration: [0.0, 1.4210854715202004e-14, 0.0, 1.4210854715202004e-14]
+N_rep max: 2.6645352591e-14; by iteration: [0.0, 3.552713678800501e-15, 2.6645352591003757e-14, 0.0]
+DIGIT / PASS

@@ -2,12 +2,12 @@
 
 - Workstream ID: `pymuffintin-mt-bdmk`
 - Plan version: 1
-- Approval: implementation authorized 2026-12-20 (user, `evt-0087`; `D0` runs in parallel with `pymuffintin-fp-nmto` `P0–P3`; `D1a` and `D2a` need no evaluator and may run ahead; `D1b` and the `G-BDMK-1`/`G-BDMK-2` runs need its `P3` evaluator; `D3` requires `P4–P5`)
+- Approval: implementation authorized 2026-12-20 (user, `evt-0087`; `D0` runs in parallel with `pymuffintin-fp-nmto` `P0–P3`; `D1a` and `D2a` need no evaluator and may run ahead; `D1b` and the `G-BDMK-1`/`G-BDMK-2` runs need its `P3` evaluator; `D3x` (LDA-PW92 radial-window XC overlay, analytic tests) may land ahead; the rest of `D3` and `G-BDMK-3` require `P4–P5`)
 - Supersedes: none
 - Repository: `weiyiguo9/pymuffintin` (`main` at `c65361493bb14d0d54525005c623ee9d9a3dfb86`), paired with `weiyiguo9/libmuffintin` (`main` at `f79d2ceeb3f24bbd2961af637466254523938d76`)
 - Status source: false; state lives in `STATUS.md` and `ledger.md`
 
-Status: implementation authorized 2026-12-20 (`evt-0087`); revised in place per `evt-0085` and `evt-0086` before authorization; `D3` binding route corrected in place per `evt-0089`; landed `D0` rules, the `D1a`/`D1b` split, and `D2a` sequencing recorded in place per `evt-0093` and `evt-0094`.
+Status: implementation authorized 2026-12-20 (`evt-0087`); revised in place per `evt-0085` and `evt-0086` before authorization; `D3` binding route corrected in place per `evt-0089`; landed `D0` rules, the `D1a`/`D1b` split, and `D2a` sequencing recorded in place per `evt-0093` and `evt-0094`; `D3x` sequencing per `evt-0097`.
 Companion to `plans/pymuffintin-fp-nmto/plan.v1.md`. Upgrades
 `src/pymuffintin/coulomb/` (and its callers in `tests/test_*dmk*.py`,
 `benchmarks/benchmark_dmk_crossover.py`, `experiment/*dmk*.py`, and `README.md`)
