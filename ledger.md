@@ -2765,3 +2765,32 @@ The user requested commit and push. Published libmuffintin main
 from evt-0080. The commit changes only that file and uses the configured
 repo-local Git identity. No code, tests, or numerical acceptance changed.
 The unrelated local XC Rust log is excluded from the harness publication.
+
+## 2026-12-20 · evt-0082 · scale commit bodies to the work; pymuffintin harness guidance · actor: claude
+
+The user requested commit-message bodies sized by how much a commit
+does, superseding the typical 120–250 word range from evt-0080, in the
+AGENTS.md of libmuffintin, pymuffintin, and this branch. Code repos:
+small changes get one or two sentences, focused changes one or two
+paragraphs, large changes one bullet per part closing with a `Tests:`
+bullet. This branch carries a version adapted to record commits.
+
+pymuffintin AGENTS.md also gains the shared-harness section (this branch
+is its only harness, per evt-0063; records name repository and
+revision) and, by user decision, its own numbered `doc/` sequence
+independent of libmuffintin's. Base revisions: libmuffintin main
+`d5dee7c426fa87874ca42a0d5e077498d8aecd8e`, pymuffintin main
+`a266b0a7b806046203eb8081b5f0197721d73a40`. Documentation only; no gate
+run; no commit or push requested.
+
+## 2026-12-20 · evt-0083 · commit-body guidance publication · actor: user
+
+The user requested commit and push of the evt-0082 changes together with
+all other uncommitted changes in both repositories. Published
+pymuffintin main `c65361493bb14d0d54525005c623ee9d9a3dfb86` (three
+commits: ignore AGENTS.local.md, adopted guidance with the shared
+harness, commit-body scaling) and libmuffintin main
+`f79d2ceeb3f24bbd2961af637466254523938d76` (commit-body scaling), plus
+this branch's AGENTS.md. The whitespace-only difference in
+`evidence/2026-10-22-mt-xc-angular-rust.log`, excluded in evt-0081, is
+now committed. No code, tests, or numerical acceptance changed.
