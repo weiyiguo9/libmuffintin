@@ -2888,3 +2888,38 @@ shifting the degree $5$ radial B-spline upgrade to `P5`):
 - note: pymuffintin-fp-nmto = pymuffintin c6536149, libmuffintin f79d2cee; P4 adds additive raw_components export without touching LAPW masked fields, gated by G-FPNMTO-I1
 - state: pymuffintin-mt-bdmk = proposed (updated per evt-0086): SoA 1st-kind Chebyshev Box-DMK + ZeroCellMean (f_R, g_R) closure + LDA radial-window XC SCF; D3 references post-P5 raw regional-fft
 - note: pymuffintin-mt-bdmk = natural interstitial-mean / physical-LS V_0 aligned with P4 raw regional-fft in G-BDMK-3
+
+## 2026-12-20 · evt-0087 · pymuffintin-fp-nmto and pymuffintin-mt-bdmk implementation authorized · actor: user, claude-fable-5-2, claude-opus-5-5
+
+The user authorized implementation of both plans, as revised in place per
+`evt-0085` and `evt-0086`, in a message to the lead session (Claude Fable
+`claude-fable-5-2`, Herdr `wN:p4`), verbatim:
+
+> 你可以开两个codex 同时利用本工作区另一个claude作为子代理 来帮你写这两个计划了 你负责review， per stage commit and push
+
+Staffing:
+
+- Codex thread "FP-NMTO P0-P5": pymuffintin side of
+  `pymuffintin-fp-nmto` in worktree branch `fp-nmto`, starting at `P0`.
+- Codex thread "MT-BDMK D0-D3": pymuffintin side of
+  `pymuffintin-mt-bdmk` in worktree branch `mt-bdmk`, starting at `D0`
+  in parallel with fp-nmto `P0–P3`.
+- Claude Opus (`claude-opus-5-5`, subagent of the lead): every
+  libmuffintin change of both plans (first the additive `P4`
+  `raw_components` export, later the `D3` `evaluate_xc_points` binding)
+  and every harness record.
+- The lead reviews each stage. Landing: per-stage commit, review, rebase
+  on `origin/main`, fast-forward push to `main`, never force; harness
+  records go to `harness` directly.
+
+`D0` touches only `coulomb/` and its callers; `D1–D2` still consume the
+occupation-free `PeriodicNmtoBasisEvaluator` from fp-nmto `P3`, and `D3`
+requires `P4–P5`. Baseline: pymuffintin `c6536149`, libmuffintin
+`f79d2cee`; `G-FPNMTO-R1` is pinned to the native extension installed in
+the pymuffintin `.venv` from libmuffintin `f79d2cee`, which stays
+untouched until fp-nmto reaches `P4`.
+
+- state: pymuffintin-fp-nmto = in progress: P0 baseline fixtures (Codex fp-nmto); libmuffintin half of P4 (additive raw_components) in parallel (Claude Opus)
+- note: pymuffintin-fp-nmto = authorized evt-0087; per-stage commit, lead review, ff push; G-FPNMTO-R1 pinned to .venv native at libmuffintin f79d2cee
+- state: pymuffintin-mt-bdmk = in progress: D0 Chebyshev Box-DMK coulomb/ upgrade (Codex mt-bdmk), parallel with fp-nmto P0–P3
+- note: pymuffintin-mt-bdmk = authorized evt-0087; D1–D2 need fp-nmto P3 evaluator; D3 needs P4–P5; evaluate_xc_points binding by Claude Opus

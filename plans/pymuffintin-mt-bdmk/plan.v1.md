@@ -2,12 +2,12 @@
 
 - Workstream ID: `pymuffintin-mt-bdmk`
 - Plan version: 1
-- Approval: proposed (revised after Claude Fable peer review; awaiting user authorization; `D0–D2` may run after `pymuffintin-fp-nmto` `P3`, `D3` requires `P4–P5`)
+- Approval: implementation authorized 2026-12-20 (user, `evt-0087`; `D0` runs in parallel with `pymuffintin-fp-nmto` `P0–P3`, `D1–D2` need its `P3` evaluator, `D3` requires `P4–P5`)
 - Supersedes: none
 - Repository: `weiyiguo9/pymuffintin` (`main` at `c65361493bb14d0d54525005c623ee9d9a3dfb86`), paired with `weiyiguo9/libmuffintin` (`main` at `f79d2ceeb3f24bbd2961af637466254523938d76`)
 - Status source: false; state lives in `STATUS.md` and `ledger.md`
 
-Status: proposed, 2026-12-20 (revised in place per `evt-0085` and `evt-0086`).
+Status: implementation authorized 2026-12-20 (`evt-0087`); revised in place per `evt-0085` and `evt-0086` before authorization.
 Companion to `plans/pymuffintin-fp-nmto/plan.v1.md`. Upgrades
 `src/pymuffintin/coulomb/` (and its callers in `tests/test_*dmk*.py`,
 `benchmarks/benchmark_dmk_crossover.py`, `experiment/*dmk*.py`, and `README.md`)

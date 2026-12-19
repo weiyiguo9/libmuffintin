@@ -2,12 +2,12 @@
 
 - Workstream ID: `pymuffintin-fp-nmto`
 - Plan version: 1
-- Approval: proposed (revised after Claude Fable peer review; awaiting user authorization)
+- Approval: implementation authorized 2026-12-20 (user, `evt-0087`; per-stage commit, lead review, fast-forward push)
 - Supersedes: none
 - Repository: `weiyiguo9/pymuffintin` (`main` at `c65361493bb14d0d54525005c623ee9d9a3dfb86`), paired with `weiyiguo9/libmuffintin` (`main` at `f79d2ceeb3f24bbd2961af637466254523938d76`)
 - Status source: false; state lives in `STATUS.md` and `ledger.md`
 
-Status: proposed, 2026-12-20 (revised in place per `evt-0085` and `evt-0086`).
+Status: implementation authorized 2026-12-20 (`evt-0087`); revised in place per `evt-0085` and `evt-0086` before authorization.
 Splits the initial monolithic `P0–P7` draft into two focused workstreams: this
 in-place decoupling, MTO code cleanup, unmasked interstitial potential export,
 and radial regularity plan (`pymuffintin-fp-nmto`) and the end-to-end Chebyshev
