@@ -5,7 +5,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 `ledger.md` and the live `main` worktree are authoritative.
 
 - Code baseline: `main` at `03a62cf5228ba438ad48625a818090339e6f2154` (2026-12-20)
-- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0027 (Mac), evt-0097 (Mac)
+- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0028 (Mac), evt-0098 (Mac)
 
 | Workstream | State | Plan | Notes |
 |---|---|---|---|
@@ -19,7 +19,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 | `kr-hf` | open | none | 1.2 Ha total-energy gap in the VV sector as reported 2026-09-05; box and omega axes untested |
 | `mt-xc-angular` | published to both main branches; G-MT-XC-1 closed (evd-0026) | `plans/mt-xc-angular/plan.v2.md`, implementation and one focused verification authorized 2026-10-21 | libmuffintin 31609e5; pymuffintin a266b0a; rebuild/install still needed; historical diamond and SPEX validation deferred |
 | `nmto-periodic-mpi` | integrated and published; focused serial/source/MPI checks passed; material study not run | none | evd-0024; pymuffintin 0c7bf7a and libmuffintin 5f5dc92; SPEX/diamond band comparison remains separate |
-| `pymuffintin-fp-nmto` | in progress: P0–P3 landed, G-FPNMTO-R1 closed (evd-0027); P4 started (native from libmuffintin 03e4fc1 in a separate venv), G-FPNMTO-I1 pending | `plans/pymuffintin-fp-nmto/plan.v1.md`, implementation authorized 2026-12-20 | libmuffintin P4 raw_components landed at 03a62cf; R1 ran on pymuffintin-fp-nmto-venv (f79d2cee); P4 uses a separate venv on libmuffintin 03e4fc1 |
+| `pymuffintin-fp-nmto` | blocked: P4 implemented and reviewed (fp-nmto 937185f, unpushed); G-FPNMTO-I1 failed Q2 criterion 3 (evd-0028); landing held, user decision on the gate pending | `plans/pymuffintin-fp-nmto/plan.v1.md`, implementation authorized 2026-12-20 | P0–P3 landed, R1 closed (evd-0027); I1 Q1 and Q2 criteria 1–2 passed, raw vs masked at G_ref 118.15 meV vs 1.0 meV bound; no rerun or retune |
 | `pymuffintin-mt-bdmk` | in progress: D0, D1a, D2a (443a8b4), D3x (506cc2a) landed; D1b started (Codex mt-bdmk), will run G-BDMK-1 | `plans/pymuffintin-mt-bdmk/plan.v1.md`, implementation authorized 2026-12-20 | D3 evaluate_xc_points binding at libmuffintin 03e4fc1; G-BDMK-2 runs after D1b; rest of D3 and G-BDMK-3 need fp-nmto P4–P5; no mt-bdmk gate run yet |
 | `v0.1-lapw-foundation` | closed | `plans/v0.1-lapw-foundation/plan.v1.md`, accepted | superseded by v0.2 |
 | `v0.2-isdf-thc` | closed (M-L implementation closed 2026-09-08; cross-code acceptance deferred) | `plans/v0.2-isdf-thc/plan.v1.md`, accepted | deferred: span metric, Dy bcc demo, magnetic+SOC 4c cross-code; successor hf-thc-scf |

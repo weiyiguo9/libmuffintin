@@ -3158,3 +3158,70 @@ and the header is adjusted in place. `D1b` started and will run
 
 - state: pymuffintin-mt-bdmk = in progress: D0, D1a, D2a (443a8b4), D3x (506cc2a) landed; D1b started (Codex mt-bdmk), will run G-BDMK-1
 - note: pymuffintin-mt-bdmk = D3 evaluate_xc_points binding at libmuffintin 03e4fc1; G-BDMK-2 runs after D1b; rest of D3 and G-BDMK-3 need fp-nmto P4–P5; no mt-bdmk gate run yet
+
+## 2026-12-20 · evd-0028 · pymuffintin-fp-nmto G-FPNMTO-I1 · pymuffintin fp-nmto 937185f (unpushed) / libmuffintin 03e4fc1
+
+```text
+DIGIT / FAIL (Q2 criterion 3)
+Q1: V_0 = V_masked(0) / Theta_0 on a constant-interstitial test field; class: A
+ref: exact interstitial constant C = -0.375 Ha
+bound: |V_0 - C| <= 1e-14 Ha
+Delta: 5.55111512313e-17 Ha -> PASS
+  (native max |raw_complete - raw_blocked| <= 1e-11 Ha is the libmuffintin 03a62cf
+   measurement of 0 (evt-0088), not re-run in this formal run)
+Q2: frozen diamond target bands, 4 valence + 4 conduction at the 3 irreducible k points,
+    field cutoffs G_1 = 7, G_2 = 24, G_ref = 40 bohr^-1 (459, 17933, 82723 modes),
+    raw_components vs masked components; frozen P0 density on the G_ref layout,
+    same spherical-MT wells, V_0 = 0.18163497476952514 Ha, USW cutoff 9 bohr^-1,
+    G_ref quadrature for all six spectra, no energy alignment; class: A
+ref: each projection's own G_ref spectrum; raw vs masked at G_ref
+bound (preregistered in gate.log header):
+  1. max |eps_raw(G_1) - eps_raw(G_ref)| <= 0.5 * max |eps_masked(G_1) - eps_masked(G_ref)|
+  2. max |eps_raw(G_2) - eps_raw(G_ref)| <= 0.5 meV
+  3. max |eps_raw(G_ref) - eps_masked(G_ref)| <= 1.0 meV
+Delta:
+  1. raw 1.93215413005 meV vs 0.5 * masked 537.960216973 meV -> PASS
+  2. raw 0.00109419175268 meV -> PASS (masked 72.4333102632 meV, record only)
+  3. 118.150023582 meV -> FAIL
+  every maximum at k = (0, 0.5, 0.5), band 1
+max d: 118.150023582 meV (criterion 3, bound 1.0 meV)
+pymuffintin: fp-nmto branch HEAD 937185fb20c4d53259eb508adfa1e6c5e5bce3e1 (26bdfe3, 51233b2, 937185f on origin/main 5087a28; not pushed)
+libmuffintin: 03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e (release, fft-fftw); venv /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+wheel sha256: f31dab320bf453e1ae8fe1ce5936e5a3f746bdf7528360812de22f2a057b9222
+installed extension sha256: b441dac0196833ca7cf46d8de650bef49785cc072b6ca83a32d9955b67db86f2
+env: OMP/OPENBLAS/VECLIB/TBLIS/RAYON_NUM_THREADS=1; PYTHONPATH=$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages
+command (cwd /Users/zerozaki07/tmp/pymuffintin-fp-nmto):
+  /usr/bin/time -p /opt/homebrew/bin/python3 -S -u tests/check_nmto_i1.py
+log: evidence/2026-12-20-fp-nmto-i1/gate.log (I1-report.md, levels.tsv with all 144 levels,
+     landing-tests.log, build.log, environment.md alongside)
+scope: one formal run, 254.11 s wall; no rerun, no retuning; gate definition unchanged
+```
+
+## 2026-12-20 · evt-0098 · fp-nmto P4 held on the G-FPNMTO-I1 failure · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+The pymuffintin half of `P4` is implemented and lead-reviewed on branch
+`fp-nmto` as `26bdfe34ea66b774171cdb3b8936cdc0c1414eee`
+(`feat(mto)!: use the raw interstitial field and its physical mean`),
+`51233b245d0d8f75221b0c553eb4bbd63d2a5bc0`
+(`test(mto): freeze the diamond interstitial band comparison`), and
+`937185fb20c4d53259eb508adfa1e6c5e5bce3e1`
+(`docs(mto): limit the masked replay to the last pre-upgrade solver`), on
+top of `origin/main` `5087a28`. Focused tests on that head passed (24
+serial; 10 per rank on two ranks). `G-FPNMTO-I1` failed on Q2 criterion 3
+(evd-0028), so landing is held: nothing is pushed, there is no rerun or
+retuning, and `P5` has not started. Whether and how the gate is revised
+is the user's decision and is open; the plan and `gates.md` are unchanged.
+
+Lead's post-hoc reading, recorded for that decision and not an acceptance
+criterion: at the worst level, $k = (0, 0.5, 0.5)$ band 1, masked minus
+raw($G_{\mathrm{ref}}$) is 656.11, 190.58, and 118.15 meV at $G$ = 7, 24,
+and 40 bohr⁻¹, so $G\,\delta$ = 4593, 4574, and 4726 meV bohr⁻¹ (arithmetic
+checked against `levels.tsv`). The masked spectrum approaches the raw one
+like $1/G$, a one-sided Gibbs error of the truncated step, so the
+registered 1.0 meV bound would need $G$ of order 4.6e3 bohr⁻¹. The same
+numbers say the masked route used up to pymuffintin `5087a28` carries a
+band error of roughly 0.5 eV at a field cutoff of 7 bohr⁻¹ on this
+fixture.
+
+- state: pymuffintin-fp-nmto = blocked: P4 implemented and reviewed (fp-nmto 937185f, unpushed); G-FPNMTO-I1 failed Q2 criterion 3 (evd-0028); landing held, user decision on the gate pending
+- note: pymuffintin-fp-nmto = P0–P3 landed, R1 closed (evd-0027); I1 Q1 and Q2 criteria 1–2 passed, raw vs masked at G_ref 118.15 meV vs 1.0 meV bound; no rerun or retune
