@@ -7,21 +7,23 @@
 - Repository: `weiyiguo9/pymuffintin` (`main` at `c65361493bb14d0d54525005c623ee9d9a3dfb86`), paired with `weiyiguo9/libmuffintin` (`main` at `f79d2ceeb3f24bbd2961af637466254523938d76`)
 - Status source: false; state lives in `STATUS.md` and `ledger.md`
 
-Status: proposed, 2026-12-20 (revised in place per `evt-0085` peer review).
+Status: proposed, 2026-12-20 (revised in place per `evt-0085` and `evt-0086`).
 Splits the initial monolithic `P0–P7` draft into two focused workstreams: this
-in-place decoupling, MTO code cleanup, and radial regularity plan
-(`pymuffintin-fp-nmto`) and the end-to-end Chebyshev adaptive Box–DMK
-full-potential plan (`plans/pymuffintin-mt-bdmk/plan.v1.md`). Double
-augmentation is deferred and omitted from active code paths.
+in-place decoupling, MTO code cleanup, unmasked interstitial potential export,
+and radial regularity plan (`pymuffintin-fp-nmto`) and the end-to-end Chebyshev
+adaptive Box–DMK full-potential plan (`plans/pymuffintin-mt-bdmk/plan.v1.md`).
+Double augmentation is deferred and omitted from active code paths.
 
 ## Objective
 
 Decouple reference-potential construction (`spherical-mt` and `omt`) and
 occupation-free periodic NMTO orbital evaluation from `libmuffintin` regional
 field objects while evolving existing `pymuffintin.mto` types in place,
-eliminating duplicated and per-iteration redundant MTO computations, and
-upgrading radial reference and orbital splines to a single clamped degree $5$
-($C^4$) representation after behavior-preserving equivalence is locked.
+eliminating duplicated and per-iteration redundant MTO computations, and then
+landing two isolated post-equivalence numerical upgrades before `mt-bdmk` `D3`:
+unmasked interstitial potential reconstruction with true interstitial-mean $V_0$
+(`P4`) and a single ODE-clamped degree $5$ ($C^4$) radial spline representation
+(`P5`).
 
 ## 1. Engineering principles and scope boundaries
 
@@ -43,10 +45,12 @@ upgrading radial reference and orbital splines to a single clamped degree $5$
   `field_layout` and `g_vectors` are required solely when
   `full_potential == "regional-fft"`.
 - Separate behavior-preserving refactoring and dead-code removal (`P0–P3`,
-  class R) strictly from the numerical radial degree $5$ B-spline upgrade
-  (`P4`, class A). In particular, preserve the `if not shells:` branch in
-  `full_potential.py` through `P3` because merging the two analytically equal
-  branches alters `spherical-mt` at angular-quadrature precision.
+  class R) strictly from the two behavior-changing numerical upgrades: unmasked
+  interstitial export plus true interstitial-mean $V_0$ (`P4`, class A, touching
+  `libmuffintin` and `pymuffintin` in isolated commits) and the radial degree
+  $5$ B-spline upgrade (`P5`, class A). Preserve the `if not shells:` branch in
+  `full_potential.py` and the legacy masked interstitial projection through `P3`
+  so `G-FPNMTO-R1` tests pure refactoring equivalence.
 
 ## 2. Mathematical contracts
 
@@ -59,14 +63,39 @@ requesting `omt`, having an active shell ($\max_R (s_R - a_R) > 0$), and having
 intersecting potential spheres ($\max_{i,j}[(s_i + s_j)/d_{ij} - 1] > 0$
 including periodic images).
 
-In `regional-fft`, `libmuffintin` exports sphere-masked interstitial Fourier
-coefficients for Hartree and XC potentials, so `spherical-mt` takes
-$V_0 = \Omega^{-1} \int_I V(\mathbf{r})\,\mathrm{d}^3r$ (the masked $G = 0$
-mode, not $\lvert I \rvert^{-1}\int_I V$) and `full_potential.py` /
-`sample_omt_radials` sample the inverse FFT of that masked field outside hard
-spheres. Freeze this exact projection rule across `P0–P3`; cross-route band
-comparisons in `pymuffintin-mt-bdmk` must match the same $V_0$ functional and
-potential gauge.
+Through `P3`, freeze the legacy `regional-fft` interstitial convention:
+`libmuffintin` exports sphere-masked Fourier coefficients $\tilde{V}_{\mathrm{masked}}(\mathbf{G})$
+of $\Theta_I(\mathbf{r})\,V(\mathbf{r})$, `spherical-mt` uses
+$V_0 = \tilde{V}_{\mathrm{masked}}(\mathbf{0}) = \Omega^{-1}\int_I V(\mathbf{r})\,\mathrm{d}^3r$,
+and `sample_potential_fields` inverse-FFTs the masked spectrum.
+
+In `P4` (a dedicated behavior-changing step after `P3` and before `mt-bdmk`
+`D3`), eliminate step-function $\Theta_I$ Gibbs ringing and restore the physical
+interstitial mean without disturbing LAPW's masked operator path:
+
+1. **`libmuffintin` unmasked export (`raw_components`):** Keep existing masked
+   `components` intact for LAPW. Expose `ScfPotentialBuild.electrostatic.raw_electrostatic`
+   (`crates/mt-dft/src/hartree.rs:77-81, 707`) and add an unmasked Fourier
+   transform of the full-grid XC potential evaluated right before multiplying by
+   `step = theta[point]` in `crates/mt-dft/src/xc_field.rs:493` (across both
+   complete and MPI-blocked `potential_blocks` paths). Export their sum as a
+   versioned `raw_components` entry in `RegionalPotential.export_interstitial()`.
+2. **`pymuffintin` true interstitial mean and unringed sampling:**
+   - For `spherical-mt`, replace $\tilde{V}_{\mathrm{masked}}(\mathbf{0})$ with
+     the true interstitial volume average
+
+     ```math
+     V_0 = \frac{\tilde{V}_{\mathrm{masked}}(\mathbf{0})}{\Theta_0} = \frac{1}{|I|}\int_I V(\mathbf{r})\,\mathrm{d}^3r, \qquad \Theta_0 = 1 - \frac{1}{\Omega}\sum_R \frac{4\pi}{3} a_R^3,
+     ```
+
+     computed directly from the masked $\mathbf{G} = \mathbf{0}$ coefficient so
+     smooth pseudopotential values inside $B_R$ do not leak into $V_0$.
+   - Switch `sample_potential_fields` (`mto/full_potential.py`) to inverse-FFT
+     `raw_components`, removing sphere-boundary Gibbs ringing from both
+     $\Delta H_{\mathbf{k}}$ and `fit_omt_shells` interstitial samples.
+   - Record `"nmto.recipe.interstitial_projection": "raw"` (versus `"masked"`
+     prior to `P4`) and `"nmto.recipe.reference_constant": "interstitial-mean"`
+     for `spherical-mt` so old and new checkpoints are never conflated.
 
 Both full-potential routes consume identical reference problems at physical
 energy nodes $E_n$ (interstitial kinetic energy $E_n - V_0$) and return only
@@ -98,7 +127,7 @@ expose an optional helper to evaluate $S_{\mathbf{k}}^{\mathrm{quad}}$ on the
 $\Delta H_{\mathbf{k}}$ quadrature when diagnosing OMT overlap separately from
 density projection.
 
-### 2.3 Degree-5 radial B-splines and sphere-boundary regularity (`P4`)
+### 2.3 Degree-5 radial B-splines and sphere-boundary regularity (`P5`)
 
 1. **Route-dependent regularity at $a_R$:** An order $N = 2$ NMTO cancels kink
    and higher free-Helmholtz jumps up to $C^4$ across $a_R$ **only on `omt`
@@ -154,13 +183,18 @@ density projection.
 ## 3. Module changes and targeted MTO cleanups
 
 ```text
+../libmuffintin/crates/
+├── mt-dft/src/{hartree,xc_field}.rs  P4: retain unmasked XC FFT alongside raw_electrostatic
+└── mt-python/src/{regional,potential_blocks}.rs  P4: versioned raw_components in export_interstitial
+
 src/pymuffintin/
-├── regional.py              reuse periodic_density.nearest_sites; P4 clamped degree-5 spline
+├── regional.py              reuse periodic_density.nearest_sites; P5 clamped degree-5 spline
 └── mto/
     ├── scf.py               full_potential/bdmk settings; unified radial call; drop redundant
     │                        initial eigensolve; cache PeriodicUswGeometry & NmtoParallel once
     │                        per SCF run; replace object.__new__ shared-window reconstruction
-    │                        with packed k-major arrays; single timing context; record Delta N_proj
+    │                        with packed k-major arrays; single timing context; record Delta N_proj;
+    │                        P4: V_0 = V_masked(0) / Theta_0 and interstitial_projection annotation
     ├── potential.py         split regional export sampling from pure-array OMT fit + radial solve;
     │                        collapse triplicate 7-entry jet task loops into one solver routine
     ├── shell.py             BoundaryJets.kink_radii alias; retain (A, B) on FreeContinuation
@@ -173,13 +207,14 @@ src/pymuffintin/
     │                        radial splines and _free_radial_ratio per (site, l) instead of per m
     ├── full_potential.py    consume occupation-free evaluator; accumulate MPI partials per rank
     │                        instead of (n_tasks, n_k, N, N); share uniform grid helper with
-    │                        density.py; keep `if not shells:` branch in P3; log anti-Hermitian norm
+    │                        density.py; keep `if not shells:` branch in P3; log anti-Hermitian norm;
+    │                        P4: inverse-FFT raw_components in sample_potential_fields
     ├── density.py           delete unused 170-line NmtoBasisEvaluator (and its 3rd _nearest_sites);
     │                        precompute symmetry permutation/phase/rotation tables once per run;
-    │                        P4: single clamped degree-5 B-spline for u(r), drop shell_interpolant
-    ├── omt.py               vectorize pair-image/point loops; P4: constrained degree-5 B-spline
+    │                        P5: single clamped degree-5 B-spline for u(r), drop shell_interpolant
+    ├── omt.py               vectorize pair-image/point loops; P5: constrained degree-5 B-spline
     │                        in fit_omt_shells + delete legacy fit_omt
-    └── _radial_spline.py    P4: ~60-line SciPy BSpline helper (ODE-clamped interp + Hermite nullspace)
+    └── _radial_spline.py    P5: ~60-line SciPy BSpline helper (ODE-clamped interp + Hermite nullspace)
 ```
 
 ## 4. Milestones (commit order)
@@ -190,7 +225,8 @@ src/pymuffintin/
 | P1 | Add `full_potential` and optional `bdmk` validation to `NmtoScfSettings` / Input-V3 TOML; hoist `NmtoParallel` and timing context in `scf.py`; update `recipe_annotations` | Focused `tests/test_nmto_scf_input.py` checks pass; invalid combinations fail before allocation |
 | P2 | Split regional field sampling from pure-array reference/radial solve in `potential.py`; collapse triplicate radial/jet loops; unify spherical harmonics, Bessels, and Gaunt tables; vectorize `omt.py` image loops; add `BoundaryJets.kink_radii` | `G-FPNMTO-R1` holds on $V_0$, `BoundaryJets`, radial samples, and `OmtShellReference` |
 | P3 | Make `PeriodicNmtoBasisEvaluator` occupation-free; delete dead `NmtoBasisEvaluator`; remove redundant initial eigensolve; cache `PeriodicUswGeometry` and symmetry tables across iterations; optimize `reference_values`, `(site, l)` grouping, packed MPI arrays, and per-rank `full_potential.py` reduction; batch `PeriodicUswSample.evaluate` across energies; record $\Delta N_{\mathrm{proj}}$ and anti-Hermitian norm | `G-FPNMTO-R1` passes end-to-end on single-step and SCF fixtures (1-rank vs 1-rank, 2-rank vs 2-rank) |
-| P4 | Add `mto/_radial_spline.py`; upgrade `fit_omt_shells` (with interior-stencil $V_{\mathrm{sph}}^{(1,2)}(a_R)$), single ODE-clamped $u(r)$ spline + analytic $u_0(r)$ in `density.py`/`shell.py`, and clamped spline in `regional.py`; delete legacy `fit_omt` | `G-FPNMTO-S1` passes on named analytic shell fit, `"schroedinger"` active-shell $C^4$ continuity across $a_R$ and $s_R$, and single-step `regional-fft` OMT convergence |
+| P4 | Export unmasked `raw_components` (`raw_electrostatic + raw_xc`) from `libmuffintin`; switch `spherical-mt` $V_0$ to $\tilde{V}_{\mathrm{masked}}(\mathbf{0})/\Theta_0$ and `sample_potential_fields` to `raw_components`; record `nmto.recipe.interstitial_projection = "raw"` | `G-FPNMTO-I1` passes exact interstitial-mean check, complete-vs-blocked parity, and frozen-potential reciprocal-cutoff band-convergence comparison |
+| P5 | Add `mto/_radial_spline.py`; upgrade `fit_omt_shells` (with interior-stencil $V_{\mathrm{sph}}^{(1,2)}(a_R)$), single ODE-clamped $u(r)$ spline + analytic $u_0(r)$ in `density.py`/`shell.py`, and clamped spline in `regional.py`; delete legacy `fit_omt` | `G-FPNMTO-S1` passes on named analytic shell fit, `"schroedinger"` active-shell $C^4$ continuity across $a_R$ and $s_R$, and single-step `regional-fft` OMT convergence |
 
 ## 5. Acceptance gates and diagnostics
 
@@ -206,7 +242,22 @@ G-FPNMTO-R1  class=R (after P3, before P4)
                     and jets; |Delta N_rep| <= 1e-10 e/cell; pre-symmetrization
                     ||Delta H_k - Delta H_k^H||_F recorded
 
-G-FPNMTO-S1  class=A (after P4)
+G-FPNMTO-I1  class=A (after P4, before P5)
+             Q1: V_0 = V_masked(0) / Theta_0 on a constant-interstitial test field,
+                 plus complete-build vs MPI-blocked raw_components parity in libmuffintin
+             ref: exact interstitial constant C; complete-build raw_components
+             bound: |V_0 - C| <= 1e-14 Ha; max |raw_complete - raw_blocked| <= 1e-11 Ha
+             Q2: frozen-potential target band replay (4+4 valence/conduction window,
+                 fixed physical density and radial wells) across a 3-point field
+                 G-cutoff ladder (G_1 < G_2 < G_ref) on diamond comparing raw vs masked
+                 interstitial reconstruction
+             ref: respective G_ref band eigenvalues (and raw vs masked agreement at G_ref)
+             bound: max_band |eps_raw(G_1) - eps_raw(G_ref)|
+                    <= 0.5 * max_band |eps_masked(G_1) - eps_masked(G_ref)|;
+                    max_band |eps_raw(G_2) - eps_raw(G_ref)| <= 0.5 meV;
+                    max_band |eps_raw(G_ref) - eps_masked(G_ref)| <= 1.0 meV
+
+G-FPNMTO-S1  class=A (after P5)
              Q1: max abs error and endpoint residuals of constrained degree-5 B-spline
                  shell fit on v_test(r) = (1 - x)^3 (1 + 3x + 6x^2) exp(-r),
                  x = (r - a)/(s - a), over 17 exponential knots on [a, s] = [1.0, 1.5] bohr
@@ -221,10 +272,10 @@ G-FPNMTO-S1  class=A (after P4)
                   and analytic u_0)
              bound: |Delta n| <= 1e-13 bohr^-3; |Delta(dn/dr)| <= 1e-10 bohr^-4;
                     |Delta(d^2n/dr^2)| <= 1e-8 bohr^-5
-             Q3: single-step OMT total energy difference between P4 degree-5 spline
-                 and dense-knot (4x shell knots) P3 piecewise-linear reference on the
+             Q3: single-step OMT total energy difference between P5 degree-5 spline
+                 and dense-knot (4x shell knots) P4 piecewise-linear reference on the
                  P0 intersecting-shell fixture
-             ref: 4x-knot P3 OMT single-step total energy
+             ref: 4x-knot P4 OMT single-step total energy
              bound: |Delta E_tot| <= 1e-4 Ha/atom
 ```
 
@@ -239,7 +290,8 @@ Diagnostics (at most two before `DIGIT / HANDOFF`):
 
 - No new kinetic-energy operator or overlap replacement ($S_{\mathbf{k}} = S_{\mathbf{k}}^{\mathrm{ref}}$
   is unchanged).
-- No Chebyshev octree, Gaussian compensation, or Rust binding changes in this
-  workstream.
+- No Chebyshev octree or Gaussian compensation changes in this workstream; the
+  only `libmuffintin` change is the additive `P4` unmasked `raw_components`
+  interstitial export (leaving LAPW's masked `components` untouched).
 - Run focused MTO and MPI tests per `AGENTS.md`, never full `pytest tests/ -q`
   after localized milestones.

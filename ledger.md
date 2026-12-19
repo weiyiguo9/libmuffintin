@@ -2857,3 +2857,34 @@ Revised both `proposed` plans and `gates.md` in place:
 - note: pymuffintin-fp-nmto = pymuffintin c6536149, libmuffintin f79d2cee; C^4 scoped to active-shell omt; absorbs dead NmtoBasisEvaluator/fit_omt removal, USW caching, and harmonic/Bessel/Gaunt dedup
 - state: pymuffintin-mt-bdmk = proposed (revised per evt-0085 Fable review): SoA 1st-kind Chebyshev Box-DMK + ZeroCellMean (f_R, g_R) closure + LDA radial-window XC SCF; starts after pymuffintin-fp-nmto P4
 - note: pymuffintin-mt-bdmk = separable near field in D0; mandatory Ewald + alpha_R invariance in G-BDMK-2; schroedinger active-shell OMT in D3a, KH/spherical-mt local radial split in D3b
+
+## 2026-12-20 · evt-0086 · add post-P3 unmasked interstitial potential export and true interstitial-mean V_0 milestone · actor: user, agy
+
+Per user decision resolving the masked interstitial $V_0$ and Gibbs
+ringing question left open in `evt-0085`, inserted a dedicated
+behavior-changing milestone `P4` into `plans/pymuffintin-fp-nmto/plan.v1.md`
+(strictly after class-R `P3` and before `pymuffintin-mt-bdmk` `D3`,
+shifting the degree $5$ radial B-spline upgrade to `P5`):
+
+- `libmuffintin`: keep step-masked `components` intact for LAPW, expose
+  `raw_electrostatic` (`hartree.rs:77-81`) plus an unmasked FFT of the
+  full-grid XC potential prior to step multiplication (`xc_field.rs:493`,
+  both complete and MPI-blocked paths) as a versioned `raw_components`
+  entry in `RegionalPotential.export_interstitial()`.
+- `pymuffintin`: switch `spherical-mt` $V_0$ to the true interstitial
+  volume average $\tilde{V}_{\mathrm{masked}}(\mathbf{0})/\Theta_0$ with
+  $\Theta_0 = 1 - \sum_R \frac{4\pi}{3}a_R^3/\Omega$, reconstruct
+  `sample_potential_fields` from `raw_components` to eliminate sphere
+  Gibbs ringing in $\Delta H_{\mathbf{k}}$ and OMT fitting, and record
+  `nmto.recipe.interstitial_projection = "raw"`.
+- Registered `G-FPNMTO-I1` in `gates.md` (exact constant-interstitial
+  mean, complete-vs-blocked parity, and 3-cutoff frozen-potential diamond
+  band convergence comparing `raw` against `masked`) and updated
+  `G-BDMK-3` in `plans/pymuffintin-mt-bdmk/plan.v1.md` to reference
+  post-`P5` `regional-fft` (`interstitial_projection = "raw"`) with the
+  natural interstitial-mean / physical-fit $V_0$.
+
+- state: pymuffintin-fp-nmto = proposed (updated per evt-0086): P0–P3 class-R decoupling/cleanup, P4 unmasked raw_components + V_0 = V_masked(0)/Theta_0, P5 single clamped degree-5 spline; awaiting authorization
+- note: pymuffintin-fp-nmto = pymuffintin c6536149, libmuffintin f79d2cee; P4 adds additive raw_components export without touching LAPW masked fields, gated by G-FPNMTO-I1
+- state: pymuffintin-mt-bdmk = proposed (updated per evt-0086): SoA 1st-kind Chebyshev Box-DMK + ZeroCellMean (f_R, g_R) closure + LDA radial-window XC SCF; D3 references post-P5 raw regional-fft
+- note: pymuffintin-mt-bdmk = natural interstitial-mean / physical-LS V_0 aligned with P4 raw regional-fft in G-BDMK-3

@@ -2,12 +2,12 @@
 
 - Workstream ID: `pymuffintin-mt-bdmk`
 - Plan version: 1
-- Approval: proposed (revised after Claude Fable peer review; awaiting user authorization; starts after `pymuffintin-fp-nmto` P4)
+- Approval: proposed (revised after Claude Fable peer review; awaiting user authorization; `D0–D2` may run after `pymuffintin-fp-nmto` `P3`, `D3` requires `P4–P5`)
 - Supersedes: none
 - Repository: `weiyiguo9/pymuffintin` (`main` at `c65361493bb14d0d54525005c623ee9d9a3dfb86`), paired with `weiyiguo9/libmuffintin` (`main` at `f79d2ceeb3f24bbd2961af637466254523938d76`)
 - Status source: false; state lives in `STATUS.md` and `ledger.md`
 
-Status: proposed, 2026-12-20 (revised in place per `evt-0085` peer review).
+Status: proposed, 2026-12-20 (revised in place per `evt-0085` and `evt-0086`).
 Companion to `plans/pymuffintin-fp-nmto/plan.v1.md`. Upgrades
 `src/pymuffintin/coulomb/` (and its callers in `tests/test_*dmk*.py`,
 `benchmarks/benchmark_dmk_crossover.py`, `experiment/*dmk*.py`, and `README.md`)
@@ -192,7 +192,7 @@ src/pymuffintin/
 | D0 | Upgrade `coulomb/` (and `tests/`, `benchmarks/`, `experiment/` callers) to struct-of-arrays Morton tree, 1st-kind Chebyshev `LeafField`, level-batched translations, separable Chebyshev near-field tables, and `tolerance`-matched proxy order | Adapted `tests/test_*dmk*.py` pass at solver `tolerance = 1e-8` (and `1e-10` with matched proxy/PW order) against analytic/Ewald references |
 | D1 | Add `project_adaptive_density` with level-batched `PeriodicNmtoBasisEvaluator` sampling, IBZ symmetrization, `max_level` cap, union-tree $L^2$ algebra, and sibling coarsening; bound `tensor.py` cache | `G-BDMK-1` passes on frozen `"schroedinger"` active-shell OMT valence density |
 | D2 | Implement overlappable $(f_R, g_R)$ decomposition ($p_R = 0$), `ZeroCellMean` potential gauge shift, and `coulomb`/`madelung` electrostatic energy closure in `mto/mt_bdmk.py` | `G-BDMK-2` passes both mandatory Ewald reference check and $\alpha_R \to 2\alpha_R$ invariance |
-| D3 | Expose batch `evaluate_xc_points` (`lda-pw92`) in `mt-python`; wire radial-window XC overlay, extended-mesh core solve, matched $V_0$ OMT reference sampling, $\Delta H_{\mathbf{k}}$, and union-tree Pulay SCF (`D3a`: `"schroedinger"` active-shell OMT; `D3b`: KH and `spherical-mt` local radial split) | `G-BDMK-3` passes frozen-potential band replay and cubic-cell SCF total-energy comparison against `regional-fft` |
+| D3 | Expose batch `evaluate_xc_points` (`lda-pw92`) in `mt-python`; wire radial-window XC overlay, extended-mesh core solve, natural physical $V_0$ (interstitial volume mean $|I|^{-1}\int_I V$ for `spherical-mt` or least-squares fit to physical $V$ for `omt`, matching `pymuffintin-fp-nmto` `P4`), $\Delta H_{\mathbf{k}}$, and union-tree Pulay SCF (`D3a`: `"schroedinger"` active-shell OMT; `D3b`: KH and `spherical-mt` local radial split) | `G-BDMK-3` passes frozen-potential band replay and cubic-cell SCF total-energy comparison against post-`P5` `regional-fft` (`interstitial_projection = "raw"`) |
 | D4 | Short plane-wave translations / `PeriodicDMK` FFI (`v0.4-emto-nmto`) for high-accuracy and triclinic cells; adaptive-grid ISDF-THC pair-density prototype via `providers.Orbitals` | Wall-time scaling and pair-density ISDF rank/error study recorded |
 
 ## 4. Acceptance gates and diagnostics
@@ -220,15 +220,17 @@ G-BDMK-2  class=A (after D2, run at tree/DMK tolerance = 1e-10)
           ref: baseline alpha_R values
           bound: max |Delta V_es| <= 1e-8 Ha; |Delta E_es| <= 1e-8 Ha/atom
 
-G-BDMK-3  class=A (after D3; LDA-PW92, matched V_0 projection and ZeroCellMean gauge)
-          Prereq study: verify regional-fft reference convergence wrt G-cutoff and
-                        angular order to <= 0.3 meV on bands and total energy/atom
+G-BDMK-3  class=A (after D3 and pymuffintin-fp-nmto P4-P5; LDA-PW92, ZeroCellMean gauge)
+          Prereq study: verify post-P5 regional-fft (interstitial_projection="raw")
+                        convergence wrt G-cutoff and angular order to <= 0.3 meV on
+                        bands and total energy/atom
           Q1: frozen-potential target valence/conduction band eigenvalues (4+4 window)
               using identical ReferenceState and H_ref, S_ref
           Q2: converged cubic-cell FP-NMTO SCF total energy per atom (D3a:
-              "schroedinger" active-shell OMT; D3b: KH active-shell OMT)
-          ref: converged regional-fft route at matched basis, k-mesh, temperature,
-               and LDA-PW92
+              "schroedinger" active-shell OMT; D3b: KH active-shell OMT and
+              spherical-mt with natural interstitial-mean V_0 = |I|^-1 int_I V)
+          ref: converged post-P5 regional-fft (interstitial_projection="raw") at
+               matched basis, k-mesh, temperature, and LDA-PW92
           bound: Q1 max band difference <= 1.0 meV (3.67e-5 Ha);
                  Q2 |Delta E_tot| <= 1.0 meV/atom (3.67e-5 Ha/atom)
 ```

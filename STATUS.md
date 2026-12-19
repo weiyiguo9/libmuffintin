@@ -5,7 +5,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 `ledger.md` and the live `main` worktree are authoritative.
 
 - Code baseline: `main` at `f79d2ceeb3f24bbd2961af637466254523938d76` (2026-12-20)
-- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0026 (Mac), evt-0085 (Mac)
+- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0026 (Mac), evt-0086 (Mac)
 
 | Workstream | State | Plan | Notes |
 |---|---|---|---|
@@ -19,8 +19,8 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 | `kr-hf` | open | none | 1.2 Ha total-energy gap in the VV sector as reported 2026-09-05; box and omega axes untested |
 | `mt-xc-angular` | published to both main branches; G-MT-XC-1 closed (evd-0026) | `plans/mt-xc-angular/plan.v2.md`, implementation and one focused verification authorized 2026-10-21 | libmuffintin 31609e5; pymuffintin a266b0a; rebuild/install still needed; historical diamond and SPEX validation deferred |
 | `nmto-periodic-mpi` | integrated and published; focused serial/source/MPI checks passed; material study not run | none | evd-0024; pymuffintin 0c7bf7a and libmuffintin 5f5dc92; SPEX/diamond band comparison remains separate |
-| `pymuffintin-fp-nmto` | proposed (revised per evt-0085 Fable review): in-place MTO decoupling/cleanup (P0–P3) + single clamped degree-5 spline & analytic u_0 (P4); awaiting authorization | `plans/pymuffintin-fp-nmto/plan.v1.md`, proposed | pymuffintin c6536149, libmuffintin f79d2cee; C^4 scoped to active-shell omt; absorbs dead NmtoBasisEvaluator/fit_omt removal, USW caching, and harmonic/Bessel/Gaunt dedup |
-| `pymuffintin-mt-bdmk` | proposed (revised per evt-0085 Fable review): SoA 1st-kind Chebyshev Box-DMK + ZeroCellMean (f_R, g_R) closure + LDA radial-window XC SCF; starts after pymuffintin-fp-nmto P4 | `plans/pymuffintin-mt-bdmk/plan.v1.md`, proposed | separable near field in D0; mandatory Ewald + alpha_R invariance in G-BDMK-2; schroedinger active-shell OMT in D3a, KH/spherical-mt local radial split in D3b |
+| `pymuffintin-fp-nmto` | proposed (updated per evt-0086): P0–P3 class-R decoupling/cleanup, P4 unmasked raw_components + V_0 = V_masked(0)/Theta_0, P5 single clamped degree-5 spline; awaiting authorization | `plans/pymuffintin-fp-nmto/plan.v1.md`, proposed | pymuffintin c6536149, libmuffintin f79d2cee; P4 adds additive raw_components export without touching LAPW masked fields, gated by G-FPNMTO-I1 |
+| `pymuffintin-mt-bdmk` | proposed (updated per evt-0086): SoA 1st-kind Chebyshev Box-DMK + ZeroCellMean (f_R, g_R) closure + LDA radial-window XC SCF; D3 references post-P5 raw regional-fft | `plans/pymuffintin-mt-bdmk/plan.v1.md`, proposed | natural interstitial-mean / physical-LS V_0 aligned with P4 raw regional-fft in G-BDMK-3 |
 | `v0.1-lapw-foundation` | closed | `plans/v0.1-lapw-foundation/plan.v1.md`, accepted | superseded by v0.2 |
 | `v0.2-isdf-thc` | closed (M-L implementation closed 2026-09-08; cross-code acceptance deferred) | `plans/v0.2-isdf-thc/plan.v1.md`, accepted | deferred: span metric, Dy bcc demo, magnetic+SOC 4c cross-code; successor hf-thc-scf |
 | `v0.3-mto-family` | draft, not authorized | `plans/v0.3-mto-family/plan.v1.md`, draft |  |
