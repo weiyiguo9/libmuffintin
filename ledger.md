@@ -3947,3 +3947,55 @@ analysis, not as a gate diagnostic.
 
 - state: pymuffintin-mt-bdmk = held: D1b not landed (6f2f65b, unpushed); G-BDMK-1v2 FAIL evd-0034 on the leaf budget (8352 > 4096); budget attainability analysis pending (Codex mt-bdmk); no new gate proposed
 - note: pymuffintin-mt-bdmk = plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030); G-BDMK-1v2 aborted start evt-0108, FAIL evd-0034 (inner region near nuclei, not the sphere surfaces)
+
+## 2026-12-20 · evt-0116 · G-FPNMTO-F1 revised before its first run; P6 trial space fixed at degree seven · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+Pre-run revision: `G-FPNMTO-F1` has not been executed. Its ID and its
+three bounds are unchanged; its definitions follow a change of the `P6`
+trial space, and the line left pending in evt-0114 is filled.
+
+Reason: the first `P6` implementation (local `2131563`, full native-mesh
+quintic space) reproduced equivalent sites to 1.2e-5 Ha (primitive) and
+3.2e-5 Ha (conventional), but its minimiser carries an endpoint layer at
+$s$. On the conventional cell the tail is still −0.209 Ha one panel
+(0.024 bohr) before $s$, with peak slope 13.5 Ha/bohr and curvature
+1198 Ha/bohr² in that panel; on the primitive cell 12.3 and 419. An
+$L^2$ fit with endpoint pins on a fine mesh has no smooth limit: a
+mismatch $A$ resolved in a layer $\delta$ costs $A^2\delta$ but gives a
+slope $A/\delta$.
+
+Decision, the lead's as reviewer on the implementer's recommendation;
+the user is informed and can overrule before landing: each active shell
+carries one degree-seven polynomial, the Hermite lift from the pins plus
+two free bubble modes, independent of the native mesh. Measured cost on
+the two captured fields: continuous RMS +6.10 % (primitive) and +8.16 %
+(conventional) against the native-mesh fit; peak curvature 145 and
+81 Ha/bohr².
+
+Revised definitions (trial-space note, "Consequences for G-FPNMTO-F1"):
+- Q1: reference is one independent degree-seven Legendre polynomial with
+  an independent $V_0$, the same six endpoint equations and the exterior
+  volume term, solved by constrained QR; the target's radial part gains
+  $`8x^3(1-x)^3(2x-1)^2`$ Ha so that it is not exactly representable;
+  bound unchanged, 1e-10 Ha over the whole tail.
+- Q2: field, cells, and bounds unchanged (1e-10 Ha within a cell, 1e-9 Ha
+  between cells); two free coefficients per active site.
+- Q3 (replaces the pending line of evt-0114): on each of the two tracked
+  first-step inputs, the production rule against all integration orders
+  doubled jointly, exact $j_0$ angular mean at both, no Lebedev order.
+  Production orders for degree seven: concentric Gram GL9, bipolar
+  GL9 × GL5, whole-shell radial GL11, raw lens (29, 12, 24) primitive and
+  (25, 10, 20) conventional, MT lens (12, 7), MT norm GL7. Bound
+  unchanged, 1e-7 Ha per input.
+- The runner is `tests/check_nmto_f1.py` (registered as
+  `tests/check_nmto_p6.py`, planned).
+
+plan.v3 is revised in place before the first F1 run, with a Status line
+naming this event: §2.1 trial space, §2.2 orders, §2.3 deletions and
+annotations, §4 definitions. `gates.md` carries the revised row.
+Evidence: `evidence/2026-12-20-fp-nmto-p6-design/trial-space.md` and
+`records.md` (unscored first-step records of `2131563` against
+`a11aac7`), with the diagnostic script and output.
+
+- state: pymuffintin-fp-nmto = in progress: P6 being reworked to the fixed degree-seven shell space (Codex fp-nmto, local branch); G-FPNMTO-F1 unrun (revised before its first run, evt-0116); landing waits for F1 and for the user's confirmation of the trial space
+- note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised in place evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105 (runner retired in P6); fix c71c4fc/a11aac7 evt-0110; root fix decided evt-0113 (hard-sphere interior question open); closed gates not rerun
