@@ -4370,3 +4370,123 @@ ADR-0008 B1 carries a dated factual line on this landing; the item stays
 open.
 
 - state: pymuffintin-mt-bdmk = D1b landed unaccepted on main 1e02beb (evt-0124); G-BDMK-1v2 FAIL evd-0034; no replacement gate; route and criteria open (ADR-0008 B1–B7); G-BDMK-2, D3, G-BDMK-3 unstarted
+
+## 2026-12-20 · evt-0125 · user decision: route 丙 first for ADR-0008 B2; B2 corrected by dated notes; step 1 diagnostics started · actor: user, claude-fable-5-2, claude-opus-5-5
+
+The user decided the route for ADR-0008 B2. Their sentence (2026-12-20),
+verbatim, as relayed into the lead session:
+
+> 到herdr里找到那个fable 进程 让它在Claudecode内部开个opus子代理 告诉它我们准备先做丙
+
+The decision in it is "我们准备先做丙": route 丙 (smoothness restored at
+the source) goes first. The relay added a scope, recorded here as the
+relaying session's paraphrase and not the user's words: improve, at the
+NMTO source, the smoothness of the two spherical seams $a_R$ and $s_R$;
+the nuclear cusp stays with local octree refinement for now, because
+refining the sphere surfaces costs more; this is not a restoration of
+the full v&d interstitial interpolation; do not presuppose that $C^4$ is
+enough.
+
+B2 is not closed by this. 甲 and 乙 are not ruled out (B2 already says a
+choice between them follows 丙), and B1, B3, B4, B6, and B7 stay open.
+B5 carries the relayed interim arrangement for the cusp as a dated line
+and is not closed either. No gate is proposed or changed; G-BDMK-1v2
+stays FAIL (evd-0034).
+
+Review. A read-only Opus subagent of the lead reviewed the code and
+notes; by the lead's report it changed no file and ran nothing, and its
+text is not filed here. It proposed that the first step of 丙 be a
+derivation separating which derivative jumps at each seam are
+representation artefacts and which belong to the model, and it reported
+five places where ADR-0008 B2 is inaccurate or unsupported. Each was
+checked against the sources for this entry and is supported:
+
+- (a) The B2 jump numbers (−0.99/−0.64/−0.85 e/bohr⁶ at 1.4 bohr,
+  −0.19/−0.07/−0.14 at 1.75 bohr) are evd-0035's, whose input was
+  pymuffintin `a11aac7`, before the continuous shell fit. The fixture now
+  on `main` was regenerated on the continuous fit (evt-0124): V0
+  0.18169 → 0.17620 Ha (`evidence/2026-12-20-fp-nmto-f1/records.md`),
+  and the $`v'''(s^-)`$ scale estimate 2.1e3 → 6.3e3 Ha/bohr³
+  (smooth-joins.md §4). No jump has been measured on the current
+  fixture. B2 compares the older field's third-order term (2.3e-7) with
+  the newer field's fifth-order estimate.
+- (b) The $a_R$ numbers come from the jump formula itself:
+  `join_and_radial.py` evaluates
+  $`2\sum_i(\epsilon_i-\epsilon_{\mathrm{ref}})J_iL_i`$ and contracts it
+  with the density matrix; it does not differentiate the evaluator on
+  each side. The $s_R$ numbers are formula values too (analytic third
+  derivative of the free continuation minus the interpolant's own). The
+  confirmation in evt-0119 is algebraic. The one comparison with logged
+  output is indirect (analysis-fix.md §2c): the local model with the
+  $a_R$ jump predicts −4.56e-7 and −4.57e-7 against −4.33e-7 and
+  −4.34e-7 logged on two leaves and +1.31e-8 against +4.20e-7 on a
+  third, which cuts several spheres.
+- (c) "丙…即 v&d 的思路" is inaccurate. v&d as ADR-0003 describes it
+  (§1, §3.2) rebuilds the interstitial density from values and the first
+  three radial derivatives on the spheres; 丙 changes the orbital
+  representation inside the same three-node NMTO. smooth-joins.md says
+  it needs no separate density decomposition and no four-energy v&d
+  basis.
+- (d) B2 calls $`n_{\mathrm{own}}`$ the atom's own part of the density.
+  In smooth-joins.md §4 it is the cross term
+  $`\mathrm{Re}\sum_k w_k\,\psi_{\mathrm{own},k}P_k\psi_k^\dagger`$ of
+  the continued own partial wave with the full orbital; it is not in
+  general the total density and can be small or cancel.
+- (e) "丙 alone probably does not reach 1e-7" was argued only at $s_R$.
+  For the fifth-order terms at $a_R$, the three-node NMTO's own kink
+  included, smooth-joins.md §2 and §4 give the formula and a
+  conditional illustration ("if the new fifth jump were 1–10", 3e-10
+  to 3e-9) and state that the old third jump does not determine the
+  coefficient. There is no estimate of its size.
+
+The user's answer to the review (2026-12-20), verbatim:
+
+> 我同意 Opus 的大方向，但有两点值得修正。
+>
+> 1. 不必直接升级到九次样条。 现有五次样条左右各两个导数约束。如果保留左端两个，右端增加到四个，七次样条在自由度上就够了。甚至可以考虑保留五次样条，在末端增加两个简单内节点，维持 C^4 连续性。数值稳定性另论。
+>
+> 2. 丙的收益不是非黑即白。 2.75\times10^{-10} 是平面穿过叶盒中心、法向与坐标轴对齐时的五阶误差传递因子，不是普适误差上界。即使部分球面仍需细分，减少其他球面叶盒也有实际收益。原始推导 [/Users/zerozaki07/tmp/libmuffintin-harness/evidence/2026-12-20-nmto-smooth-joins/smooth-joins.md:131]
+>
+> 我最赞同的是先区分三个来源：
+>
+> * 表示缺陷：有限 Fourier 截断、径向插值。
+> * 基组本身的限制：三节点 NMTO 的五阶扭折。
+> * 参考势模型的限制：OMT 势尾的三阶导数。
+>
+> 先把这三者的贡献分开，才能判断究竟该改表示、增加能量节点，还是改善势尾。
+>
+> 我们的目标应该是降低给定精度下的叶盒数量，而不是追求形式上的最高连续阶数。
+
+Checked against smooth-joins.md: line 131 opens the §4 subsection whose
+first sentence states the factor for "a centred, axis-normal planar cut"
+in a 0.4213 bohr box, and the section ends "neither a maximum-error
+bound nor a leaf-count forecast". On point 1, §3 lists the degree-nine
+interpolant as "a concrete option" and itself says a degree-seven space
+with two left and four right conditions "counts correctly" but needs a
+stability argument; the quintic with two added end knots is not in the
+note. Neither option has been checked numerically.
+
+Step 1 of 丙 has started as two design diagnostics, with no change to
+production code, no gate, and nothing pushed:
+
+- Lead thread #7, branch `nmto-seams` in
+  `/Users/zerozaki07/tmp/pymuffintin-fp-nmto` from pymuffintin `main`
+  `1e02beb`: a draft `doc/02` deriving the jumps of orders 3 to 5 at
+  both seams and assigning each term to one of the user's three sources,
+  a measurement of the jumps on the current fixture, and the two
+  interpolation options the user named. Packet `/tmp/nmto-lead/C1/`.
+- Lead thread #8, branch `bdmk-seam-leaves` in
+  `/Users/zerozaki07/tmp/pymuffintin-mt-bdmk` from the same commit: a
+  geometry-aware model from jumps to leaf error, validated on single
+  leaves, and a leaf-count table per scenario (which sources are
+  removed). Packet `/tmp/nmto-lead/C1-leaves/`.
+
+Seen when this entry was written: both branches exist at `1e02beb` with
+no commits of their own, and both packet directories are empty.
+
+ADR-0008 carries the decision, the correction notes, and the user's
+answer as dated lines under B2 and one dated line under B5; the rest of
+the file is not rewritten.
+
+- state: pymuffintin-mt-bdmk = D1b landed unaccepted on main 1e02beb (evt-0124); G-BDMK-1v2 FAIL evd-0034; no replacement gate; route: user chose 丙 first (seam smoothness at the NMTO source, evt-0125), ADR-0008 B2 not closed (甲, 乙 not ruled out); 丙 step 1 design diagnostics running (seam-jump sources on nmto-seams, jump-to-leaf model on bdmk-seam-leaves; no production change, no gate, unpushed); nuclear cusp left to local octree refinement for now (relayed); B1, B3, B4, B6, B7 open; G-BDMK-2, D3, G-BDMK-3 unstarted
+- note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 (evt-0110) superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123); route 丙 step 1 design diagnostic on branch nmto-seams from 1e02beb (seam-jump derivation and measurement; no production change, no gate, unpushed; evt-0125)
