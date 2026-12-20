@@ -4624,3 +4624,126 @@ item is closed; what to change first is the user's decision.
 
 - state: pymuffintin-mt-bdmk = D1b landed unaccepted on main 1e02beb (evt-0124); G-BDMK-1v2 FAIL evd-0034; no replacement gate; route: user chose 丙 first (evt-0125), ADR-0008 B2 not closed (甲, 乙 not ruled out); 丙 step 1 design diagnostics complete (evt-0126; doc/02 on main 471ee96; model-level, no src change, no gate); next step (what to change first) awaits the user; nuclear cusp left to local octree refinement for now (relayed); B1, B3, B4, B6, B7 open; G-BDMK-2, D3, G-BDMK-3 unstarted
 - note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 (evt-0110) superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123); route 丙 step 1 diagnostics complete, doc/02 on main 471ee96, docs only (evt-0126); ADR-0008 A4 and A5 added, both undecided
+
+## 2026-12-21 · evt-0127 · route 丙 step 1 addendum: first-moment replacement at a_R in the leaf model (post hoc design diagnostic) · actor: lead thread #8, claude-fable-5-2
+
+Addendum to evt-0126 from the leaf-model thread. It is post hoc: the
+packet was written after the 16-case table of `C1c` had been read, so
+it is not a preregistered test. It is a design diagnostic and not a
+gate: no production change, no new density sampling, no commit or push
+on the pymuffintin side (worktree at `1e02beb`, doc/02 read from
+`471ee96`). G-BDMK-1v2 stays FAIL (evd-0034); no replacement gate
+exists. ADR-0008 B2 stays open and this entry decides nothing.
+
+Evidence: `evidence/2026-12-20-nmto-seams/C1d/` (`README.md`,
+`moment.py`, `moment.log`, five CSV tables), copied byte for byte from
+`/tmp/nmto-lead/C1d/`. Same model as evt-0126: eight-carbon cell,
+frozen coefficients, the 563 representative incidences of `C1c` (224
+at $a_R$, 339 at $s_R$), both marking policies with their stopping
+scales, base 3,200 plus nuclear 896.
+
+It supplies the count evt-0126 said was missing ("No count was made for
+removing the Fourier split alone"). Modeled leaf counts, peak policy /
+global-L2 policy, $s_R$ unchanged in every row:
+
+```text
+   current (C1c 0000)                                     15,072 / 12,832
+M  first-moment replacement of the Fourier term at a_R     8,128 /  6,784
+I  ideal removal of the Fourier split, radial kept         8,128 /  6,784
+   Fourier and radial residual removed (C1c 1000)          9,472 / 10,144
+S  control: every jump at a_R removed                      8,128 /  6,784
+```
+
+M, I, and S split the same orbits in the same order under both policies
+(`marks.csv`). By my reading of the two tables, S is the row 1010 that
+evt-0126 already listed ("both a_R terms removed", 8,128 / 6,784) with
+the small basis term removed as well; the new counts are M and I.
+
+Under either policy no surface split is incremental to the fifth-order
+term that remains at $a_R$. On the 4,096-leaf start that term alone has
+peak 1.189e-7 e/bohr³ and relative L2 4.671e-8 (peak scale 1.859e-7,
+L2 target 1e-7); the $s_R$ seam alone has 5.696e-7 and 1.498e-7. The
+packet calls this a counterfactual comparison, not a classification by
+box intersection: $a_R$ still adds error in the boxes both spheres cut
+(for one level-4 orbit 2.296e-7 against 2.092e-7 with $s_R$ alone).
+Splits in M: 96 level-3 and 480 level-4 boxes (peak), 96 and 288
+(global L2), no surface split from level 5 to 6, no balance-only
+leaves; seven leaves per split, +4,032 and +2,688.
+
+Why row 1000 is a poor proxy for M (the packet's words): at order five
+at $a_R$ the negative radial residual cancels much of the positive
+potential term, and row 1000 removes it. Sampled signed ranges over the
+224 hard incidences, in e/bohr⁸: I (radial + basis + potential)
++585.086 to +894.130; the first-moment replacement alone +1.211 to
++1.871; M +586.297 to +896.002; basis + potential, as in row 1000,
+about +1,654 to +2,523. The replacement substitutes for the whole old
+Fourier contribution. The radial/potential partition depends on the
+inner-well convention; their sum is kept in M and I. The two counts of
+row 1000 each hinge on an orbit within 5% of a threshold (0.99915 of
+the peak scale; 1.04395 of the L2 target before the last split); no new
+row does, which the packet says is not an error bar for the model.
+
+`C1c/README.md` calls removing the representation term at $a_R$ "the
+largest single reduction"; that holds among its 16 cases. In the same
+model the narrower replacement M removes 6,944 / 6,048 leaves against
+5,600 / 2,688 for row 1000 (the latter two by subtraction).
+
+The policies are independent: the 6,784-leaf tree has peak 2.296e-7,
+above the peak scale.
+
+Local order diagnostics at $s_R$ on the four orbits M splits: one order
+of $s_R$ removed on that box only, signed residuals recombined before
+the maximum; not tree policies. Peaks in 1e-7 e/bohr³ as M / without
+order 3 / without order 4 / without order 5:
+
+```text
+L3 (0,0,5)   96 boxes, both policies   5.696 / 6.904 / 7.122 / 2.592
+L4 (0,1,2)  192 boxes, peak only       2.296 / 3.257 / 1.654 / 2.369
+L4 (0,1,3)  192 boxes, both policies   3.608 / 4.496 / 1.806 / 3.491
+L4 (0,2,2)   96 boxes, both policies   2.488 / 3.447 / 1.583 / 2.380
+```
+
+Removing order four brings the three level-4 orbits below the peak
+scale and raises the level-3 orbit; removing order five alone brings
+none below; removing order three raises all four. The packet adds that
+this does not show a global removal of order four would create no new
+marks elsewhere. For the global-L2 policy (greedy order (0,0,5),
+(0,2,2), (0,1,3); relative L2 1.5695 → 1.3991 → 1.2172 → 0.9214 in
+1e-7) the net squared-error reduction is shared +1.1% to order 5 at
+$a_R$ and −12.0% / +10.3% / +100.6% to orders 3 / 4 / 5 at $s_R$, each
+cross term halved between its two components; the orders interfere,
+hence a negative share and one above 100%. The packet's own summary:
+"Order five at s is the largest isolated term, but not the only
+driver."
+
+Forecast on the seven saved validation leaves: model against model on
+the saved probes, not new direct measurements. Current model → M, peaks
+in 1e-7 e/bohr³: the four leaves cut by $a_R$ go 5.312 → 0.753 (old
+35), 5.642 → 1.075 (old 36), 3.517 → 0.390, and 0.0820 → 0.000672; the
+three cut only by $s_R$ keep 1.424, 0.1082, and 0.0216, by
+construction, since the forecast keeps their $s_R$ amplitudes. The
+packet expects "little change" there if the frozen approximation
+holds. None of the seven represents an orbit that M still splits, so
+they can test the local benefit and not the count.
+
+Limits stated in the packet: frozen coefficients; the real first-moment
+change also moves the boundary matrix, its energy derivative, slopes,
+and NMTO coefficients, and only a consistent calculation settles it;
+the 15 interior quintic knots, smooth remainders, and angular variation
+are not in the estimate; the model underpredicted both norms on old
+leaf 36 by a factor 1.40; "the C1c comparison" did not validate the
+level-3 outer cap or the post-fix density; the small difference between
+M and I does not show that their recalculated basis matrices would be
+interchangeable. The base tree and the peak scale are carried over as
+in evt-0126.
+
+Housekeeping: a verified full copy of `/tmp/nmto-lead/` (601 files,
+including the arrays not filed here and `P6/records/`) was made on
+2026-12-21 at `/Users/zerozaki07/tmp/nmto-lead-archive/`, local and
+outside any repository; the evidence README now says so in place of
+"only under `/tmp/nmto-lead/`".
+
+ADR-0008 carries one dated line under B2. No item is closed; 甲 and 乙
+are not ruled out; what to change first is still the user's decision.
+
+- state: pymuffintin-mt-bdmk = D1b landed unaccepted on main 1e02beb (evt-0124); G-BDMK-1v2 FAIL evd-0034; no replacement gate; route: user chose 丙 first (evt-0125), ADR-0008 B2 not closed (甲, 乙 not ruled out); 丙 step 1 design diagnostics complete (evt-0126; post hoc first-moment addendum evt-0127; doc/02 on main 471ee96; model-level, no src change, no gate); next step (what to change first) awaits the user; nuclear cusp left to local octree refinement for now (relayed); B1, B3, B4, B6, B7 open; G-BDMK-2, D3, G-BDMK-3 unstarted
