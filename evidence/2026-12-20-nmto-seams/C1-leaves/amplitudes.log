@@ -1,0 +1,23 @@
+zsh /tmp/nmto-lead/C1-leaves/run.zsh amplitudes.py > /tmp/nmto-lead/C1-leaves/amplitudes.log 2>&1
+1e02bebca7b5a8cfb2d91446685bf8510458d8eb
+f6db3d7500b6e884275b2227bbbf02662ef8b5c28f559b08d900b00a0c306631  tests/data/bdmk/diamond.npz
+Sun Dec 20 13:52:32 UTC 2026
++/tmp/nmto-lead/C1-leaves/run.zsh:17> [[ amplitudes.py = validate.py || amplitudes.py = norm.py || amplitudes.py = amplitudes.py ]]
++/tmp/nmto-lead/C1-leaves/run.zsh:18> mpiexec -n 4 /opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/C1-leaves/amplitudes.py
+/private/tmp/nmto-lead/C1/seams.py d945d487c988ef3a8f3817e83ddc0a3658c3c0921c2275e7b9a464437ffa02d8
+/private/tmp/nmto-lead/C1/potential.npz e7ea6740e0661eca2f32257370338002c66b740e877c75296b844558eb62c15f
+L3: 1 candidate cut orbits, 1 incidences
+L4: 22 candidate cut orbits, 38 incidences
+L5: 95 candidate cut orbits, 116 incidences
+L6: 374 candidate cut orbits, 408 incidences
+incidences 563 ranks 4
+1.4 J3,J4,J5,repr3,repr4,repr5,basis5,potential5
+ min [-9.84673868e-01  3.33478976e+00  5.58832277e+02 -9.84673868e-01
+  3.33478976e+00 -1.65783722e+03 -1.61430566e-01  1.65375401e+03] max [-6.36996649e-01  4.94594544e+00  8.65008027e+02 -6.36996649e-01
+  4.94594544e+00 -1.09481469e+03 -1.07041704e-01  2.52300668e+03]
+1.75 J3,J4,J5,repr3,repr4,repr5,basis5,potential5
+ min [-3.03774025e-01 -2.48906468e+01 -3.30876523e+03 -3.03774025e-01
+ -2.48906468e+01  1.29950800e+02  0.00000000e+00 -3.44332747e+03] max [-1.21874924e-01 -9.20673559e+00 -1.25090218e+03 -1.21874924e-01
+ -9.20673559e+00  1.51010633e+02  0.00000000e+00 -1.38085298e+03]
++/tmp/nmto-lead/C1-leaves/run.zsh:22> date -u
+Sun Dec 20 13:52:46 UTC 2026

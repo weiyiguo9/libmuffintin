@@ -1,0 +1,21 @@
+cd /Users/zerozaki07/tmp/pymuffintin-fp-nmto
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PYTHONPATH="$PWD/src:$PWD/tests:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+unalias python python3 2>/dev/null || :
+/opt/homebrew/bin/python3 -S -u -c 'import numpy as np; d=np.load("tests/data/bdmk/diamond.npz"); print({k:d[k] for k in ["channels","k_cartesian","k_weights","energies","interstitial_energies","muffin_tin_radii","potential_sphere_radii","lattice_radius","g_cutoff","reference_energy","site_fractional"]});print("mesh endpoints",d["radial.0.0.mesh_radii"][[0,704,720]].tolist(),d["radial.0.0.continuation.radii"][[0,-1]].tolist());print("small",np.max(np.abs(d["radial.0.0.small"]))); print("ops",len(np.unique(d["symmetry_operation_indices"])))'
+{'channels': array([[ 0,  0],
+       [ 1, -1],
+       [ 1,  0],
+       [ 1,  1]]), 'k_cartesian': array([[0.23302542, 0.23302542, 0.23302542]]), 'k_weights': array([1.]), 'energies': array([-0.35,  0.25,  0.85]), 'interstitial_energies': array([-0.52619949,  0.07380051,  0.67380051]), 'muffin_tin_radii': array([1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4, 1.4]), 'potential_sphere_radii': array([1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75]), 'lattice_radius': array(12.), 'g_cutoff': array(9.), 'reference_energy': array(-1.), 'site_fractional': array([[0.  , 0.  , 0.  ],
+       [0.  , 0.5 , 0.5 ],
+       [0.5 , 0.  , 0.5 ],
+       [0.5 , 0.5 , 0.  ],
+       [0.25, 0.25, 0.25],
+       [0.25, 0.75, 0.75],
+       [0.75, 0.25, 0.75],
+       [0.75, 0.75, 0.25]])}
+mesh endpoints [7.622325019029023e-05, 1.4, 1.7500000000000013] [1.4, 1.7500000000000013]
+small 0.0
+ops 192

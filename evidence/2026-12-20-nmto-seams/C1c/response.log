@@ -1,0 +1,67 @@
+zsh /tmp/nmto-lead/C1c/study.zsh response.py > /tmp/nmto-lead/C1c/response.log 2>&1
++/tmp/nmto-lead/C1c/study.zsh:7> unalias python python3
++/tmp/nmto-lead/C1c/study.zsh:7> :
++/tmp/nmto-lead/C1c/study.zsh:8> export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
++/tmp/nmto-lead/C1c/study.zsh:9> export PYTHONPATH=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk/tests:/Users/zerozaki07/tmp/pymuffintin-mt-bdmk/src:/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv/lib/python3.14/site-packages:/tmp/nmto-lead/C1-leaves
++/tmp/nmto-lead/C1c/study.zsh:10> export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
++/tmp/nmto-lead/C1c/study.zsh:11> brew --prefix tblis
++/tmp/nmto-lead/C1c/study.zsh:11> export TBLIS_DIR=/opt/homebrew/opt/tblis
++/tmp/nmto-lead/C1c/study.zsh:12> git rev-parse HEAD
+1e02bebca7b5a8cfb2d91446685bf8510458d8eb
++/tmp/nmto-lead/C1c/study.zsh:13> date -u
+Sun Dec 20 14:03:00 UTC 2026
++/tmp/nmto-lead/C1c/study.zsh:14> /opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/C1c/response.py
+0001 peak start: peak, relative L2 6.249571985088224e-07 3.5600821973519434e-07
+  total=15072, /8=1884 net direct by L3/4/5=[672, 10304, 0] balance=0 final L3/4/5/6=[32, 2304, 12224, 512] peak=1.62847e-07 rel_L2=7.26383e-08
+0001 L2 start: peak, relative L2 6.249571985088224e-07 3.5600821973519434e-07
+  total=12832, /8=1604 net direct by L3/4/5=[0, 8064, 0] balance=672 final L3/4/5/6=[32, 2624, 9664, 512] peak=3.191e-07 rel_L2=9.26131e-08
+0010 peak start: peak, relative L2 5.695738206041398e-07 2.6637947837982487e-07
+  total=14848, /8=1856 net direct by L3/4/5=[672, 10080, 0] balance=0 final L3/4/5/6=[32, 2336, 11968, 512] peak=1.81911e-07 rel_L2=6.61903e-08
+0010 L2 start: peak, relative L2 5.695738206041398e-07 2.6637947837982487e-07
+  total=12832, /8=1604 net direct by L3/4/5=[0, 8064, 0] balance=672 final L3/4/5/6=[32, 2624, 9664, 512] peak=2.49956e-07 rel_L2=8.70731e-08
+0011 peak start: peak, relative L2 4.739816594158745e-07 2.5927964702569953e-07
+  total=15072, /8=1884 net direct by L3/4/5=[672, 10304, 0] balance=0 final L3/4/5/6=[32, 2304, 12224, 512] peak=1.62847e-07 rel_L2=7.04786e-08
+0011 L2 start: peak, relative L2 4.739816594158745e-07 2.5927964702569953e-07
+  total=12832, /8=1604 net direct by L3/4/5=[0, 8064, 0] balance=672 final L3/4/5/6=[32, 2624, 9664, 512] peak=2.49559e-07 rel_L2=8.857e-08
+0100 peak start: peak, relative L2 8.962575381100133e-07 3.8878738239917604e-07
+  total=16416, /8=2052 net direct by L3/4/5=[672, 11648, 0] balance=0 final L3/4/5/6=[32, 2112, 13760, 512] peak=1.74599e-07 rel_L2=6.96904e-08
+0100 L2 start: peak, relative L2 8.962575381100133e-07 3.8878738239917604e-07
+  total=15072, /8=1884 net direct by L3/4/5=[0, 10080, 0] balance=896 final L3/4/5/6=[0, 2592, 11968, 512] peak=3.19803e-07 rel_L2=8.14165e-08
+0101 peak start: peak, relative L2 6.249571765757945e-07 3.284900242073343e-07
+  total=15072, /8=1884 net direct by L3/4/5=[0, 10304, 0] balance=672 final L3/4/5/6=[32, 2304, 12224, 512] peak=1.31694e-07 rel_L2=3.57473e-08
+0101 L2 start: peak, relative L2 6.249571765757945e-07 3.284900242073343e-07
+  total=11488, /8=1436 net direct by L3/4/5=[0, 6720, 0] balance=672 final L3/4/5/6=[32, 2816, 8128, 512] peak=3.19402e-07 rel_L2=5.87885e-08
+0110 peak start: peak, relative L2 8.962575381100133e-07 3.0276398196188917e-07
+  total=16192, /8=2024 net direct by L3/4/5=[672, 11424, 0] balance=0 final L3/4/5/6=[32, 2144, 13504, 512] peak=1.74599e-07 rel_L2=6.86636e-08
+0110 L2 start: peak, relative L2 8.962575381100133e-07 3.0276398196188917e-07
+  total=13728, /8=1716 net direct by L3/4/5=[672, 8736, 0] balance=224 final L3/4/5/6=[0, 2784, 10432, 512] peak=2.91378e-07 rel_L2=9.75896e-08
+0111 peak start: peak, relative L2 4.1590211595318254e-07 2.2002804089813124e-07
+  total=14848, /8=1856 net direct by L3/4/5=[0, 10080, 0] balance=672 final L3/4/5/6=[32, 2336, 11968, 512] peak=1.74479e-07 rel_L2=3.1173e-08
+0111 L2 start: peak, relative L2 4.1590211595318254e-07 2.2002804089813124e-07
+  total=10144, /8=1268 net direct by L3/4/5=[0, 5376, 0] balance=672 final L3/4/5/6=[32, 3008, 6592, 512] peak=2.91378e-07 rel_L2=7.83291e-08
+1000 peak start: peak, relative L2 5.695738206041398e-07 1.9948606767510855e-07
+  total=9472, /8=1184 net direct by L3/4/5=[672, 4704, 0] balance=0 final L3/4/5/6=[32, 3104, 5824, 512] peak=1.85736e-07 rel_L2=1.05961e-07
+1000 L2 start: peak, relative L2 5.695738206041398e-07 1.9948606767510855e-07
+  total=10144, /8=1268 net direct by L3/4/5=[672, 5376, 0] balance=0 final L3/4/5/6=[32, 3008, 6592, 512] peak=2.66687e-07 rel_L2=9.27187e-08
+1001 peak start: peak, relative L2 3.7994109630679063e-07 1.8983066209996627e-07
+  total=9472, /8=1184 net direct by L3/4/5=[672, 4704, 0] balance=0 final L3/4/5/6=[32, 3104, 5824, 512] peak=1.83883e-07 rel_L2=1.07939e-07
+1001 L2 start: peak, relative L2 3.7994109630679063e-07 1.8983066209996627e-07
+  total=10144, /8=1268 net direct by L3/4/5=[0, 5376, 0] balance=672 final L3/4/5/6=[32, 3008, 6592, 512] peak=1.62847e-07 rel_L2=9.57935e-08
+1010 peak start: peak, relative L2 5.695738206041398e-07 1.4981317532324322e-07
+  total=8128, /8=1016 net direct by L3/4/5=[672, 3360, 0] balance=0 final L3/4/5/6=[32, 3296, 4288, 512] peak=1.47801e-07 rel_L2=7.71717e-08
+1010 L2 start: peak, relative L2 5.695738206041398e-07 1.4981317532324322e-07
+  total=6784, /8=848 net direct by L3/4/5=[672, 2016, 0] balance=0 final L3/4/5/6=[32, 3488, 2752, 512] peak=2.0924e-07 rel_L2=8.04779e-08
+1011 peak start: peak, relative L2 3.7994007280479406e-07 1.366792570024576e-07
+  total=8128, /8=1016 net direct by L3/4/5=[672, 3360, 0] balance=0 final L3/4/5/6=[32, 3296, 4288, 512] peak=1.62847e-07 rel_L2=7.98224e-08
+1011 L2 start: peak, relative L2 3.7994007280479406e-07 1.366792570024576e-07
+  total=6784, /8=848 net direct by L3/4/5=[0, 2016, 0] balance=672 final L3/4/5/6=[32, 3488, 2752, 512] peak=2.45284e-07 rel_L2=8.58416e-08
+1110 peak start: peak, relative L2 8.962575381100133e-07 2.0804895368527634e-07
+  total=10816, /8=1352 net direct by L3/4/5=[672, 6048, 0] balance=0 final L3/4/5/6=[32, 2912, 7360, 512] peak=1.74599e-07 rel_L2=6.42763e-08
+1110 L2 start: peak, relative L2 8.962575381100133e-07 2.0804895368527634e-07
+  total=7680, /8=960 net direct by L3/4/5=[672, 2688, 0] balance=224 final L3/4/5/6=[0, 3648, 3520, 512] peak=3.32381e-07 rel_L2=9.97197e-08
+1111 peak start: peak, relative L2 2.1642341387497123e-11 8.497875386583636e-12
+  total=4096, /8=512 net direct by L3/4/5=[0, 0, 0] balance=0 final L3/4/5/6=[128, 3008, 448, 512] peak=2.16423e-11 rel_L2=8.49788e-12
+1111 L2 start: peak, relative L2 2.1642341387497123e-11 8.497875386583636e-12
+  total=4096, /8=512 net direct by L3/4/5=[0, 0, 0] balance=0 final L3/4/5/6=[128, 3008, 448, 512] peak=2.16423e-11 rel_L2=8.49788e-12
++/tmp/nmto-lead/C1c/study.zsh:15> date -u
+Sun Dec 20 14:03:09 UTC 2026

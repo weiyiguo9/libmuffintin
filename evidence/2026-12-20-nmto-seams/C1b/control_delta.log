@@ -1,0 +1,49 @@
+cd /Users/zerozaki07/tmp/pymuffintin-fp-nmto
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PYTHONPATH="$PWD/src:$PWD/tests:/tmp/nmto-lead/C1:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+unalias python python3 2>/dev/null || :
+/opt/homebrew/bin/python3 -S -u -c 'import numpy as np; from scipy.interpolate import make_interp_spline; a=np.load("/tmp/nmto-lead/C1b/control.npz"); c=np.load("/tmp/nmto-lead/C1/outer_third.npy"); bc=lambda d:[(1,d[...,0]),(2,d[...,1])]; r=a["r"]; f=a["free_jet"]; q=make_interp_spline(r,a["ode_poly"],axis=-1,k=5,bc_type=(bc(a["accurate_left"]),bc(a["right"]))); d=f[3]-q(r[-1],nu=3); print("new normalized ideal third for site 0",d[0]);print("C1",c[:2,1]);print("ratio on all sites",d/c[:,1].reshape(8,2,3));print("end values and slope", f[:2,0]); print("C1 control s-wave",c[:,1,0]);print("coef",np.load("/tmp/nmto-lead/C1/potential.npz")["tail_at_a"][0]);print("full discrepancy (l=0 e1)",(a["raw"]-a["ode_poly"])[0,0,0])'
+new normalized ideal third for site 0 [[ 0.05957455  0.02992594 -0.01786775]
+ [ 0.07690759  0.04827335 -0.00409161]]
+C1 [[ 0.05957455  0.02992594 -0.01786775]
+ [ 0.07690759  0.04827335 -0.00409161]]
+ratio on all sites [[[1.00000003 1.00000003 0.99999999]
+  [1.00000001 0.99999998 0.99999998]]
+
+ [[1.00000001 1.         1.        ]
+  [1.         0.99999998 0.99999997]]
+
+ [[1.         1.         1.        ]
+  [1.         1.00000003 0.99999992]]
+
+ [[0.99999999 1.00000004 1.        ]
+  [1.         1.00000003 0.99999994]]
+
+ [[1.00000002 0.99999999 1.        ]
+  [1.         1.         0.99999995]]
+
+ [[0.99999999 1.         0.99999999]
+  [1.         1.         0.99999998]]
+
+ [[1.         0.99999999 1.        ]
+  [0.99999999 1.         0.99999995]]
+
+ [[1.         1.00000001 1.        ]
+  [1.         1.         0.99999997]]]
+end values and slope [[[ 0.79621095  0.47785401 -0.04724023]
+  [ 0.97970021  0.6750974   0.10306661]]
+
+ [[-0.32049168 -1.20861779 -2.45030248]
+  [ 0.23875899 -0.66648693 -2.08279932]]]
+C1 control s-wave [0.05957455 0.07690759 0.0595699  0.07690164 0.0595699  0.07690164
+ 0.0595699  0.07690164 0.05956818 0.07689964 0.05956819 0.07689964
+ 0.05956819 0.07689964 0.05956819 0.07689964]
+coef [-6.87324371e-01  1.48793803e+00 -3.52584178e+00  3.71374838e+03
+ -2.16145593e+05  5.82606630e+06 -8.14431370e+07  4.85139630e+08]
+full discrepancy (l=0 e1) [-5.84703751e-05 -5.54049510e-05 -5.16129179e-05 -4.71786374e-05
+ -4.27263100e-05 -3.89528700e-05 -3.62895526e-05 -3.47126314e-05
+ -3.37148646e-05 -3.24361071e-05 -2.99327399e-05 -2.55390387e-05
+ -1.92373486e-05 -1.19059701e-05 -5.25113163e-06 -1.14723827e-06
+  0.00000000e+00]

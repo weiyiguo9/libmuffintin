@@ -1,0 +1,30 @@
+zsh /tmp/nmto-lead/C1-leaves/run.zsh counts.py > /tmp/nmto-lead/C1-leaves/counts.log 2>&1
+1e02bebca7b5a8cfb2d91446685bf8510458d8eb
+f6db3d7500b6e884275b2227bbbf02662ef8b5c28f559b08d900b00a0c306631  tests/data/bdmk/diamond.npz
+Sun Dec 20 13:53:55 UTC 2026
++/tmp/nmto-lead/C1-leaves/run.zsh:17> [[ counts.py = validate.py || counts.py = norm.py || counts.py = amplitudes.py ]]
++/tmp/nmto-lead/C1-leaves/run.zsh:20> /opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/C1-leaves/counts.py
+peak scale, density norm, L2 budget 1.858944162802111e-07 2.46786037643852 2.4678603764385195e-07
+base, nuclear increments 3200 896
+S0 peak start: peak, relative L2 6.249571960560166e-07 3.6120657022893944e-07
+  total=15072, /8=1884 net direct by L3/4/5=[672, 10304, 0] balance=0 final L3/4/5/6=[32, 2304, 12224, 512] peak=1.44612e-07 rel_L2=6.77694e-08
+S0 L2 start: peak, relative L2 6.249571960560166e-07 3.6120657022893944e-07
+  total=12832, /8=1604 net direct by L3/4/5=[0, 8064, 0] balance=672 final L3/4/5/6=[32, 2624, 9664, 512] peak=3.195e-07 rel_L2=9.1181e-08
+S1 peak start: peak, relative L2 8.962575381100133e-07 2.4619608220053706e-07
+  total=12832, /8=1604 net direct by L3/4/5=[672, 8064, 0] balance=0 final L3/4/5/6=[32, 2624, 9664, 512] peak=1.74599e-07 rel_L2=8.34454e-08
+S1 L2 start: peak, relative L2 8.962575381100133e-07 2.4619608220053706e-07
+  total=12384, /8=1548 net direct by L3/4/5=[672, 7392, 0] balance=224 final L3/4/5/6=[0, 2976, 8896, 512] peak=1.87763e-07 rel_L2=8.50504e-08
+S2 peak start: peak, relative L2 8.962575381100133e-07 2.4620062594954036e-07
+  total=12832, /8=1604 net direct by L3/4/5=[672, 8064, 0] balance=0 final L3/4/5/6=[32, 2624, 9664, 512] peak=1.74599e-07 rel_L2=8.34478e-08
+S2 L2 start: peak, relative L2 8.962575381100133e-07 2.4620062594954036e-07
+  total=12384, /8=1548 net direct by L3/4/5=[672, 7392, 0] balance=224 final L3/4/5/6=[0, 2976, 8896, 512] peak=1.87763e-07 rel_L2=8.50528e-08
+S3 peak start: peak, relative L2 3.350891769175957e-07 1.316506783726417e-07
+  total=6112, /8=764 net direct by L3/4/5=[0, 1344, 0] balance=672 final L3/4/5/6=[32, 3584, 1984, 512] peak=1.74628e-07 rel_L2=9.00454e-08
+S3 L2 start: peak, relative L2 3.350891769175957e-07 1.316506783726417e-07
+  total=6112, /8=764 net direct by L3/4/5=[0, 1344, 0] balance=672 final L3/4/5/6=[32, 3584, 1984, 512] peak=1.74628e-07 rel_L2=9.00454e-08
+S4 peak start: peak, relative L2 0.0 0.0
+  total=4096, /8=512 net direct by L3/4/5=[0, 0, 0] balance=0 final L3/4/5/6=[128, 3008, 448, 512] peak=0 rel_L2=0
+S4 L2 start: peak, relative L2 0.0 0.0
+  total=4096, /8=512 net direct by L3/4/5=[0, 0, 0] balance=0 final L3/4/5/6=[128, 3008, 448, 512] peak=0 rel_L2=0
++/tmp/nmto-lead/C1-leaves/run.zsh:22> date -u
+Sun Dec 20 13:54:04 UTC 2026

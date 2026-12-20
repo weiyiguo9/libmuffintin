@@ -1,0 +1,20 @@
+cd /Users/zerozaki07/tmp/pymuffintin-fp-nmto
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PYTHONPATH="$PWD/src:$PWD/tests:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+unalias python python3 2>/dev/null || :
+/opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/C1/last_panel.py
+s-h, h, d[(u0'''-u_spline''')]/du(s-h) 1.7257630767076193 0.02423692329238203 2090487.2634190056
+l 0 normalized last-sample discrepancy [-1.14723827e-06 -7.03498550e-07  3.15796285e-08] normalized |last Taylor term| [1.17989551e-19 2.26886738e-21 1.62682688e-19]
+transfer [-2.39828699 -1.47065476  0.06601681]
+l 1 normalized last-sample discrepancy [-1.40223031e-06 -9.78664736e-07 -1.78701405e-07] normalized |last Taylor term| [1.94702754e-19 6.90480413e-20 1.18163018e-19]
+transfer [-2.93134461 -2.04588616 -0.37357301]
+max absolute normalized last-sample discrepancy 1.4022303115740453e-06
+rows bond / antibond / generic; columns actual, ideal shell, free, last-node only, actual - ideal - last-node
+[[-3.03774024e-01  1.64691619e-02  3.28537402e-06 -6.72030194e-01
+   3.51787008e-01]
+ [-1.21874924e-01  6.55968411e-03  1.26707331e-06 -2.68710676e-01
+   1.40276068e-01]
+ [-2.24377148e-01  1.21760378e-02  2.40014864e-06 -4.96850643e-01
+   2.60297458e-01]]

@@ -1,0 +1,19 @@
+cd /Users/zerozaki07/tmp/pymuffintin-fp-nmto
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PYTHONPATH="$PWD/src:$PWD/tests:/tmp/nmto-lead/C1:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+unalias python python3 2>/dev/null || :
+/opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/C1b/transfer.py
+max abs deltas site/direction/chart center/point/phase
+0 0.0 0.9999999999999999 1.7763568394002505e-15 2.0
+C1 method (stored, ideal, free, last-node)
+[[-2.46355929e-01  1.64691619e-02  3.28537402e-06 -6.72030194e-01]
+ [-9.85028277e-02  6.55968411e-03  1.26707331e-06 -2.68710676e-01]
+ [-1.82137468e-01  1.21760378e-02  2.40014864e-06 -4.96850643e-01]]
+max abs orbital and jump differences 2.2767496477798518e-15 1.2587548730943745
+direct production orbit (stored, ideal, free, last-node)
+[[-3.03774024e-01  2.02978365e-02  4.06360808e-06 -8.28661793e-01]
+ [-1.21874924e-01  8.11012784e-03  1.57269650e-06 -3.32469740e-01]
+ [-2.24377148e-01  1.49947325e-02  2.96317198e-06 -6.12076673e-01]]
+C1 original measured jump [-0.30377402 -0.12187492 -0.22437715]

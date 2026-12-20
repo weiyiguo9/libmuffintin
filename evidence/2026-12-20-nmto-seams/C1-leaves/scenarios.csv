@@ -1,0 +1,6 @@
+scenario,rep_a3,rep_a4,rep_a5,rep_s3,rep_s4,rep_s5,basis5,potential_a5,potential_s5
+S0,1,1,1,1,1,1,1,1,1
+S1,0,0,0,0,0,0,1,1,1
+S2,0,0,0,0,0,0,0,1,1
+S3,0,0,0,0,0,0,1,1,0
+S4,0,0,0,0,0,0,0,0,0

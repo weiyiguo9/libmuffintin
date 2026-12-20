@@ -1,0 +1,84 @@
+cd /Users/zerozaki07/tmp/pymuffintin-fp-nmto
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PYTHONPATH="$PWD/src:$PWD/tests:/tmp/nmto-lead/C1:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+unalias python python3 2>/dev/null || :
+/opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/C1b/origin.py
+radii [1.4        1.41966185 1.43959983 1.45981783 1.48031977 1.50110964
+ 1.52219149 1.54356942 1.56524758 1.5872302  1.60952154 1.63212595
+ 1.65504782 1.6782916  1.70186183 1.72576308 1.75      ]
+penultimate rV vs true midpoint relative to V0 (site 0) [-0.0054662  -0.00160361] delta -0.0038625918882952146
+max midpoint |delta V| over sites by interval [0.00118061 0.00183166 0.00089123 0.0005755  0.00177259 0.00220352
+ 0.00168601 0.0003459  0.00141803 0.00300626 0.00374243 0.00305658
+ 0.00074965 0.0026452  0.00537993 0.00386259]
+terminal free curvature minus clamp max 1.3322676295501878e-15
+endpoint continuation minus native value/slope (max abs normalized)
+[2.68535194e-15 3.99680289e-15]
+normalized by u0(a); rows are site 0 l=0,1; columns are energies
+archive - inverse native map max last-interior, max whole shell 8.909539772616881e-15 8.304468224196171e-14
+[[-1.44328993e-15 -4.32986980e-15 -8.88004947e-15]
+ [ 7.77156117e-16 -2.33146835e-15 -7.60502772e-15]]
+RV midpoint at RK4 fixed max last-interior, max whole shell 1.488272087679654e-06 7.572736938987745e-05
+[[-1.21900028e-06 -7.50379509e-07  2.64063128e-08]
+ [-1.48827209e-06 -1.04084500e-06 -1.95705909e-07]]
+RK4 on polynomial max last-interior, max whole shell 8.604177526017054e-08 6.581279139439289e-07
+[[7.17620142e-08 4.68809633e-08 5.17332458e-09]
+ [8.60417753e-08 6.21802645e-08 1.70045115e-08]]
+RK4 on linear RV max last-interior, max whole shell 2.3185142694615024e-10 1.0569177755215264e-08
+[[ 7.42776951e-11 -9.97124605e-12 -2.93197272e-11]
+ [ 2.31851427e-10 -9.87655513e-11 -8.19787571e-11]]
+linear RV at accurate integration max last-interior, max whole shell 1.4024621638464296e-06 7.507981065368874e-05
+[[-1.14731255e-06 -7.03488575e-07  3.16089571e-08]
+ [-1.40246216e-06 -9.78565967e-07 -1.78619419e-07]]
+all sample mismatch max last-interior, max whole shell 1.4022303116423274e-06 7.506924147293592e-05
+[[-1.14723827e-06 -7.03498550e-07  3.15796285e-08]
+ [-1.40223031e-06 -9.78664735e-07 -1.78701405e-07]]
+last-panel endpoint state inferred from stored last pair and native forward map
+max abs normalized inferred vs supplied slope 3.623767952376511e-13
+C1 fit recovered from seven-degree Taylor data at a; V0 0.1761994917093716
+signed density contributions to radial residual; rows bond, antibond, generic; m=3,4,5
+archive - inverse native map 
+ [[-1.07641505e-09 -1.93342311e-07 -1.17588830e-05]
+ [-4.66841027e-10 -8.08156731e-08 -4.42766013e-06]
+ [-7.93473526e-10 -1.40458732e-07 -8.20322001e-06]]
+RV midpoint at RK4 fixed 
+ [[-3.62807256e-01 -4.06099665e+01 -2.04266659e+03]
+ [-1.45545633e-01 -1.53494447e+01 -6.90635184e+02]
+ [-2.67983180e-01 -2.94020619e+01 -1.42562907e+03]]
+RK4 on polynomial 
+ [[3.87404728e-02 6.46856568e+00 3.73142702e+02]
+ [1.55625961e-02 2.49775473e+00 1.29196079e+02]
+ [2.86150517e-02 4.71429793e+00 2.62334884e+02]]
+RK4 on linear RV 
+ [[-3.39343030e-05 -7.92043247e-03 -4.89607845e-01]
+ [-1.27216070e-05 -2.94380989e-03 -1.62413038e-01]
+ [-2.38887470e-05 -5.60277638e-03 -3.33046098e-01]]
+linear RV at accurate integration 
+ [[-3.24032849e-01 -3.41334804e+01 -1.66903428e+03]
+ [-1.29970315e-01 -1.28487462e+01 -5.61276692e+02]
+ [-2.39344240e-01 -2.46821612e+01 -1.16296114e+03]]
+all sample mismatch 
+ [[-3.24066784e-01 -3.41414010e+01 -1.66952390e+03]
+ [-1.29983037e-01 -1.28516901e+01 -5.61439109e+02]
+ [-2.39368129e-01 -2.46877641e+01 -1.16329419e+03]]
+left slope/curvature 
+ [[-5.07685647e-06 -1.33624077e-03 -1.03687363e-01]
+ [-2.01428156e-06 -5.17189051e-04 -3.69079924e-02]
+ [-3.75124205e-06 -9.79215244e-04 -7.39424497e-02]]
+right curvature 
+ [[-3.22563111e-13 -5.09781172e-11 -2.90605152e-09]
+ [-1.02041584e-13 -1.54099866e-11 -7.77650016e-10]
+ [-2.25285422e-13 -3.50861568e-11 -1.92628655e-09]]
+ideal interpolation residual 
+ [[2.02978365e-02 9.25209048e+00 1.80418983e+03]
+ [8.11012785e-03 3.64547168e+00 6.91426817e+02]
+ [1.49947325e-02 6.80182042e+00 1.31401535e+03]]
+C1 radial column
+ [[-3.03774025e-01 -2.48906468e+01  1.34562239e+02]
+ [-1.21874924e-01 -9.20673559e+00  1.29950800e+02]
+ [-2.24377148e-01 -1.78869229e+01  1.50647218e+02]]
+sum minus C1 radial
+ [[2.42954656e-10 5.16164533e-09 5.99084842e-07]
+ [1.00176825e-10 1.73924875e-09 2.41109234e-07]
+ [1.79339182e-10 3.28779493e-09 4.23424240e-07]]

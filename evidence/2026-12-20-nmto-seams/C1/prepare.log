@@ -1,0 +1,14 @@
+cd /Users/zerozaki07/tmp/pymuffintin-fp-nmto
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PYTHONPATH="$PWD/src:$PWD/tests:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+unalias python python3 2>/dev/null || :
+/opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/C1/prepare.py
+fixture /Users/zerozaki07/tmp/pymuffintin-fp-nmto/tests/data/bdmk/diamond.npz f6db3d7500b6e884275b2227bbbf02662ef8b5c28f559b08d900b00a0c306631
+native /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages/libmuffintin/_native.abi3.so b441dac0196833ca7cf46d8de650bef49785cc072b6ca83a32d9955b67db86f2
+Traceback (most recent call last):
+  File "/tmp/nmto-lead/C1/prepare.py", line 23, in <module>
+    ref, radials, _, samples = potential.sample_nmto_radials(
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: too many values to unpack (expected 4, got 5)

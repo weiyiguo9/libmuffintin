@@ -1,0 +1,11 @@
+cd /Users/zerozaki07/tmp/pymuffintin-fp-nmto
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PYTHONPATH="$PWD/src:$PWD/tests:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+unalias python python3 2>/dev/null || :
+/opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/C1/condition.py
+mesh 721 7.622325019029023e-05 1.4 1.7500000000000013 end spacings 1.0704928694397884e-06 0.02423692329238203
+degree 5 extra [] right 2 ncoef 725 reduced kappa_inf 7.5140027e+00, scaled full kappa_inf 2.6509494e+02, checkerboard residual 2.50e-259
+degree 7 extra [] right 4 ncoef 727 reduced kappa_inf 6.1407737e+180, scaled full kappa_inf 2.6995893e+183, checkerboard residual 1.57e-79
+degree 5 extra [1.7138124517616242, 1.7378815383538102] right 4 ncoef 727 reduced kappa_inf 9.7725188e+00, scaled full kappa_inf 8.1904937e+03, checkerboard residual 2.40e-259

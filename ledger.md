@@ -4490,3 +4490,137 @@ the file is not rewritten.
 
 - state: pymuffintin-mt-bdmk = D1b landed unaccepted on main 1e02beb (evt-0124); G-BDMK-1v2 FAIL evd-0034; no replacement gate; route: user chose 丙 first (seam smoothness at the NMTO source, evt-0125), ADR-0008 B2 not closed (甲, 乙 not ruled out); 丙 step 1 design diagnostics running (seam-jump sources on nmto-seams, jump-to-leaf model on bdmk-seam-leaves; no production change, no gate, unpushed); nuclear cusp left to local octree refinement for now (relayed); B1, B3, B4, B6, B7 open; G-BDMK-2, D3, G-BDMK-3 unstarted
 - note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 (evt-0110) superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123); route 丙 step 1 design diagnostic on branch nmto-seams from 1e02beb (seam-jump derivation and measurement; no production change, no gate, unpushed; evt-0125)
+
+## 2026-12-20 · evt-0126 · route 丙 step 1 complete: seam jumps by source, leaf model, tail fits (design diagnostics); doc/02 on pymuffintin main 471ee96 · actor: lead threads #7 and #8, claude-fable-5-2
+
+Closes the step 1 diagnostics that evt-0125 recorded as started. No
+`src/` change, no gate, and no acceptance claim anywhere in this step.
+G-BDMK-1v2 stays FAIL (evd-0034); no replacement gate exists.
+
+pymuffintin `origin/main` moved `1e02beb..471ee96`
+(`471ee963a73b07dc3d763c57840c86a4fcf90ca9`), one commit,
+`docs(mto): derive periodic NMTO seam jumps and trace radial errors`,
+adding `doc/02_periodic_nmto_seams.md` (442 lines) and nothing else;
+head and diff were checked for this entry.
+
+Evidence: `evidence/2026-12-20-nmto-seams/` (`C1`, `C1b`, `C1-leaves`,
+`C1c`), copied from `/tmp/nmto-lead/`; its README lists the arrays not
+filed. All numbers are design diagnostics by additive attribution at
+frozen coefficients on the frozen eight-carbon first step of `main`
+`1e02beb` (fixture on the continuous fit); the tail fits use the two
+first-step fields captured at P6. None predicts a recomputed basis,
+bands, charge, or tree.
+
+Sources of the seam jumps (site 0, sampled ranges over 172 directions,
+in e/bohr^(3+m) at order m; `C1/README.md`):
+- $a_R$: order 3 −(0.637–0.985) and order 4 +(3.335–4.946), entirely
+  the finite Fourier split. Order 5 total +(559–865) = Fourier
+  −(25.58–29.12) + radial residual −(1069–1629) + three-node basis
+  −(0.107–0.161) + potential +(1654–2523); the potential/radial split
+  there depends on the inner-well convention, and only the total is
+  measured.
+- $s_R$: order 3 −(0.122–0.304) and order 4 −(9.207–24.89), entirely
+  the radial representation. Order 5 total −(1251–3309) = radial
+  +(130.0–151.0) + potential −(1381–3443).
+- $`v'''(s^-)`$ 6268.39–6268.88 and $`v'''(a^+)`$ 3713.08–3713.75
+  Ha/bohr³ by direct differentiation of the fitted polynomial.
+- Third jumps on the three rays of evd-0035, now on the current
+  fixture: −0.984674, −0.636997, −0.853533 at $a_R$ and −0.303774,
+  −0.121875, −0.224377 at $s_R$. This fills the gap noted in evt-0125
+  (a).
+
+Origin of the $s_R$ radial term (`C1b/README.md`): the native radial
+integrator (libmuffintin `03e4fc1`, one RK4 step per panel) interpolates
+$rV$ linearly at the midpoint stages. Against the degree-seven
+polynomial well this changes the normalised wave by 1.40e-6 at the
+penultimate sample and by up to 7.51e-5 over the shell; RK4 truncation
+on the same potential is 2.32e-10 and 1.06e-8. It is a discretisation
+choice, not a solver defect or inconsistent endpoint data. On the bond
+ray the sample discrepancy alone gives (−0.3241, −34.14, −1669.5) at
+orders 3 to 5 against measured radial totals (−0.3038, −24.89, +134.6).
+`C1b` also supersedes the auxiliary last-panel numbers of
+`C1/README.md` (a Bloch-phase error in `last_panel.py`); the seam
+measurements stand.
+
+The whole shell is rough at order five: the 15 interior spline knots
+carry fifth-derivative jumps with median magnitudes 448 / 234 / 380
+(bond / antibond / generic), and the knot next to each seam exceeds the
+seam (−1520 against 865 at $a_R$, 3972 against −3309 at $s_R$, bond
+ray).
+
+Interpolation options the user named (evt-0125): the septic with two
+left and four right end conditions is unisolvent but has interior
+condition number about 6.14e180 on the 721-point mesh; the quintic with
+two added interior knots has 9.77 (7.51 today). Clamping four
+derivatives on the stored samples raises the largest interior fifth
+jump from 3,972 to 89,609; with accurate samples from 1,921 to 2,458.
+
+Leaf model (`C1-leaves/README.md`, `C1c/response.md`): degree-11
+transfer factors for every real spherical cut. Relative to the centred
+axis-normal plane the order-5 peak factor at level 4 has median 0.268
+($a_R$) and 0.138 ($s_R$) and maximum 0.659 and 0.441; order 4 reaches
+1.488 times the planar value at level 4 and about 2 at levels 5 and 6.
+On seven leaves fixed in advance, model/direct is 0.714–1.049 (peak)
+and 0.714–1.013 (L2); pointwise agreement can be far worse (17-fold low
+at one sampled maximum). The leaf-35 outlier of evd-0035 was a wrong
+witness coordinate: 12% high once corrected, not 32 times low. That
+replaces the reading of the indirect comparison quoted in evt-0125 (b).
+
+Modeled leaf counts for the eight-carbon cell (peak policy / global-L2
+policy; base 3,200 and nuclear 896 included):
+
+```text
+geometric design                                    23,136
+current jumps                                       15,072 / 12,832
+representation at a_R removed                        9,472 / 10,144
+representation at s_R alone removed                 16,416 / 15,072
+potential term at s_R alone removed                 15,072 / 12,832
+both representations removed                        12,832 / 12,384
+both representations and the s_R potential term      6,112 /  6,112
+both a_R terms removed                               8,128 /  6,784
+everything removed                                   4,096 /  4,096
+```
+
+"Representation" is the Fourier split plus the radial residual through
+order five. No count was made for removing the Fourier split alone; at
+frozen coefficients the first-moment fix removes orders 3 and 4 and
+leaves a fifth jump of +(586–896) at $a_R$. Removing the three-node
+basis term after both representations changes no count (S1 against
+S2). Several counts hinge on one orbit within 5% of the threshold; the
+model omits the interior shell knots, nuclear leakage, and smooth
+errors; the base tree and the peak scale 1.859e-7 are carried over from
+the evd-0034 run on the older input; 4,096 is a floor of the model, not
+evidence about the real density.
+
+Smoother tail, fit only (`C1c/fit.md`), primitive / conventional:
+pinning the third derivative at both ends with two free modes (degree
+nine) costs +2.434% / +2.207% continuous RMS, leaves fourth-derivative
+jumps of 2.1e5 to 5.6e5 Ha/bohr⁴, and raises the leaf-sized
+interpolation error of the well by 39% / 46%. On the eight-carbon map
+its estimated sixth-order potential term exceeds the old peak scale on
+25.9% of level-4 cut boxes (`C1c/README.md`; not validated on a changed
+density). Zero free modes (degree seven, Hermite only) cost +21.451% /
++16.315% RMS and lower that interpolation error from 1.2495 / 0.7154 to
+0.0672 / 0.0506 mHa. Three or four free modes recover the RMS and are
+rougher.
+
+Found by code reading only, not measured: for scalar Koelling–Harmon
+channels `periodic_density.py::_evaluate_basis` subtracts the
+continuation for the large component only, so the small radial and
+tangential shell components are carried to $s_R$ and dropped there and
+can jump in value. The two-carbon inputs are scalar-relativistic and
+the eight-carbon one is Schrödinger (source read at `471ee96`; doc/02
+§3.1).
+
+ADR-0008 carries dated lines under A2 (tail smoothness against octree
+cost), B2 (the result in plain words), and B4 (model-driven marking
+against pure geometry), and two new open items appended at the end: A4
+(the scalar-relativistic small components at $s_R$) and A5 (the native
+integrator's linear midpoint rule for $rV$: a libmuffintin change that
+needs consistent energy-derivative stages and boundary data, and on
+which any tighter end clamp at $s_R$ depends). Both default to
+unchanged. The summary table predates them and is not rewritten. No
+item is closed; what to change first is the user's decision.
+
+- state: pymuffintin-mt-bdmk = D1b landed unaccepted on main 1e02beb (evt-0124); G-BDMK-1v2 FAIL evd-0034; no replacement gate; route: user chose 丙 first (evt-0125), ADR-0008 B2 not closed (甲, 乙 not ruled out); 丙 step 1 design diagnostics complete (evt-0126; doc/02 on main 471ee96; model-level, no src change, no gate); next step (what to change first) awaits the user; nuclear cusp left to local octree refinement for now (relayed); B1, B3, B4, B6, B7 open; G-BDMK-2, D3, G-BDMK-3 unstarted
+- note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 (evt-0110) superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123); route 丙 step 1 diagnostics complete, doc/02 on main 471ee96, docs only (evt-0126); ADR-0008 A4 and A5 added, both undecided

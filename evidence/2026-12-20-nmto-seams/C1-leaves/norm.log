@@ -1,0 +1,9 @@
+zsh /tmp/nmto-lead/C1-leaves/run.zsh norm.py > /tmp/nmto-lead/C1-leaves/norm.log 2>&1
+1e02bebca7b5a8cfb2d91446685bf8510458d8eb
+f6db3d7500b6e884275b2227bbbf02662ef8b5c28f559b08d900b00a0c306631  tests/data/bdmk/diamond.npz
+Sun Dec 20 13:50:58 UTC 2026
++/tmp/nmto-lead/C1-leaves/run.zsh:17> [[ norm.py = validate.py || norm.py = norm.py ]]
++/tmp/nmto-lead/C1-leaves/run.zsh:18> mpiexec -n 4 /opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/C1-leaves/norm.py
+points, retained, operations, masked density L2 2048 2043 192 2.46786037643852
++/tmp/nmto-lead/C1-leaves/run.zsh:22> date -u
+Sun Dec 20 13:51:30 UTC 2026

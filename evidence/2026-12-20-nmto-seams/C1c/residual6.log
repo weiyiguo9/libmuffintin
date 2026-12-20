@@ -1,0 +1,60 @@
+zsh /tmp/nmto-lead/C1c/study.zsh residual6.py > /tmp/nmto-lead/C1c/residual6.log 2>&1
++/tmp/nmto-lead/C1c/study.zsh:7> unalias python python3
++/tmp/nmto-lead/C1c/study.zsh:7> :
++/tmp/nmto-lead/C1c/study.zsh:8> export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
++/tmp/nmto-lead/C1c/study.zsh:9> export PYTHONPATH=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk/tests:/Users/zerozaki07/tmp/pymuffintin-mt-bdmk/src:/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv/lib/python3.14/site-packages:/tmp/nmto-lead/C1-leaves
++/tmp/nmto-lead/C1c/study.zsh:10> export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
++/tmp/nmto-lead/C1c/study.zsh:11> brew --prefix tblis
++/tmp/nmto-lead/C1c/study.zsh:11> export TBLIS_DIR=/opt/homebrew/opt/tblis
++/tmp/nmto-lead/C1c/study.zsh:12> git rev-parse HEAD
+1e02bebca7b5a8cfb2d91446685bf8510458d8eb
++/tmp/nmto-lead/C1c/study.zsh:13> date -u
+Sun Dec 20 14:05:42 UTC 2026
++/tmp/nmto-lead/C1c/study.zsh:14> /opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/C1c/residual6.py
+Historical scale 1.858944162802111e-07 mean original d3 [ 3710.65836272 -6268.47106981]
+R 1.4 frozen effective cross range 0.11141917723224916 0.1699837626554478
+R 1.75 frozen effective cross range 0.055071363028517 0.1373272456636058
+outer-c3 signed mean d4 [-524492.31766629  177927.69289381]
+ R 1.75 J6 envelope [39194.88227273 97737.27996955]
+ L 4 s peak median/90/max [3.59875419e-08 1.11346264e-07 1.28816780e-07] pct > scale 0.0
+ L 4 joint peak median/90/max [5.76058696e-08 1.30206906e-07 1.53817670e-07] pct > scale 0.0
+ L 5 s peak median/90/max [7.30549744e-10 1.77399056e-09 2.43884154e-09] pct > scale 0.0
+ L 5 joint peak median/90/max [7.30549744e-10 1.89619345e-09 2.92650131e-09] pct > scale 0.0
+both-c3-2 signed mean d4 [215369.84664245 336902.0636803 ]
+ R 1.4 J6 envelope [ 95985.32445415 146437.50757924]
+ R 1.75 J6 envelope [ 74214.62341598 185063.3298544 ]
+ L 4 a peak median/90/max [1.04813813e-07 2.39522635e-07 2.48439845e-07] pct > scale 10.714285714285714
+ L 4 s peak median/90/max [6.81415970e-08 2.10831634e-07 2.43911661e-07] pct > scale 24.418604651162788
+ L 4 joint peak median/90/max [1.21346517e-07 2.91251250e-07 2.98058561e-07] pct > scale 25.925925925925924
+ L 5 a peak median/90/max [1.27930066e-09 6.22840230e-09 6.79490946e-09] pct > scale 0.0
+ L 5 joint peak median/90/max [1.61655679e-09 4.72651059e-09 6.79490946e-09] pct > scale 0.0
+ L 5 s peak median/90/max [1.38327942e-09 3.35901102e-09 4.61789131e-09] pct > scale 0.0
+both-c3-0 signed mean d4 [24110.28109567 26293.33466352]
+ R 1.4 J6 envelope [10745.39073007 16393.42519729]
+ R 1.75 J6 envelope [ 5792.03911394 14443.16491461]
+ L 4 a peak median/90/max [1.17337248e-08 2.68141439e-08 2.78124101e-08] pct > scale 0.0
+ L 4 s peak median/90/max [5.31807314e-09 1.64542379e-08 1.90359503e-08] pct > scale 0.0
+ L 4 joint peak median/90/max [1.17337248e-08 2.65317979e-08 2.78124100e-08] pct > scale 0.0
+ L 5 a peak median/90/max [1.43215492e-10 6.97258844e-10 7.60678339e-10] pct > scale 0.0
+ L 5 joint peak median/90/max [1.28108338e-10 3.77637841e-10 7.60678339e-10] pct > scale 0.0
+ L 5 s peak median/90/max [1.07957275e-10 2.62152151e-10 3.60400765e-10] pct > scale 0.0
+both-c3-3 signed mean d4 [-233068.6668121   772202.73235955]
+ R 1.4 J6 envelope [-158471.55576724 -103873.27637929]
+ R 1.75 J6 envelope [170105.02802154 424177.89731539]
+ L 4 a peak median/90/max [1.13427279e-07 2.59206301e-07 2.68856315e-07] pct > scale 10.714285714285714
+ L 4 s peak median/90/max [1.56185233e-07 4.83240625e-07 5.59062325e-07] pct > scale 48.837209302325576
+ L 4 joint peak median/90/max [2.50008355e-07 6.06956492e-07 6.67564651e-07] pct > scale 55.55555555555556
+ L 5 a peak median/90/max [1.38443196e-09 6.74024449e-09 7.35330648e-09] pct > scale 0.0
+ L 5 joint peak median/90/max [3.01074147e-09 7.60015142e-09 1.27009589e-08] pct > scale 0.0
+ L 5 s peak median/90/max [3.17057170e-09 7.69908458e-09 1.05845249e-08] pct > scale 0.0
+both-c3-4 signed mean d4 [ 996581.5036109  1942697.13801193]
+ R 1.4 J6 envelope [444153.16470882 677610.69510642]
+ R 1.75 J6 envelope [ 427947.91736766 1067140.98848699]
+ L 4 a peak median/90/max [4.85005257e-07 1.10834377e-06 1.14960640e-06] pct > scale 85.71428571428571
+ L 4 s peak median/90/max [3.92928687e-07 1.21573019e-06 1.40648140e-06] pct > scale 63.95348837209303
+ L 4 joint peak median/90/max [6.28967622e-07 1.62172037e-06 1.67945721e-06] pct > scale 82.71604938271605
+ L 5 a peak median/90/max [5.91971158e-09 2.88207037e-08 3.14421039e-08] pct > scale 0.0
+ L 5 joint peak median/90/max [9.32164150e-09 2.52892551e-08 3.19528997e-08] pct > scale 0.0
+ L 5 s peak median/90/max [7.97648120e-09 1.93692523e-08 2.66284039e-08] pct > scale 0.0
++/tmp/nmto-lead/C1c/study.zsh:15> date -u
+Sun Dec 20 14:05:44 UTC 2026
