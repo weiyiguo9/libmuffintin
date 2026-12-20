@@ -4135,3 +4135,61 @@ pass, and its result does not replace evd-0036.
 
 - state: pymuffintin-fp-nmto = in progress: P6 G-FPNMTO-F1 PASS evd-0036 on landing candidate da5b8bf (fp-nmto-p6, unpushed); landing waits for the user's confirmation of the trial space (two free modes) and their answer on the fixed interior; a changed trial space is a new subject for F1
 - note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised in place evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105 (runner retired in P6, C4 wording noted evt-0117); fix c71c4fc/a11aac7 evt-0110; F1 PASS evd-0036; closed gates not rerun
+
+## 2026-12-20 · evt-0119 · analysis: smooth joins in the periodic NMTO representation (fp-nmto, mt-bdmk) · actor: user, codex, claude-fable-5-2, claude-opus-5-5
+
+No gate, no decision, no state change. Evidence:
+`evidence/2026-12-20-nmto-smooth-joins/smooth-joins.md`, an algebraic
+analysis by the fp-nmto implementer traced on `fp-nmto-p6` `da5b8bf`; no
+solver, probe, tree, or gate was run, and the join numbers it quotes are
+the mt-bdmk implementer's from evd-0035.
+
+Trigger: after evd-0035 the user remarked, verbatim:
+
+> 看来之前讨论的那个v&d的条件对dmk还是逃不掉啊....
+
+referring to the Nohara–Andersen value-and-derivative matching that
+ADR-0003 set aside in favour of an adaptive grid with DMK. The lead asked
+whether the smoothness can be restored in the representation itself.
+
+Findings:
+- The third-derivative jump at the hard sphere of evd-0035,
+  $`2\sum_i(\epsilon_i - \epsilon_{\mathrm{ref}})J_iL_i`$, is confirmed
+  and persists at every finite reciprocal cutoff.
+- Carrying the first energy moment of the surface source in real space
+  (the reference layer plus its energy derivative, or two negative
+  references) moves the first generic jump at $a$ to fifth order;
+  clamping the radial interpolant with the third and fourth derivatives
+  of its continuation does the same at $s$. This covers the three-node
+  Schrödinger OMT case only: not shell-less hard spheres, not the
+  scalar-relativistic match, not the nuclear cusp.
+- Caveat that decides its value for the tree: with fourth-order
+  continuity the next term at $s$ is $`[n^{(5)}] = -4\,v'''(s^-)\,n_{\mathrm{own}}`$,
+  and the shell potential's one-sided third derivative at $s$ is large,
+  a scale estimate of about 6.3e3 Ha/bohr³ for the P6 two-mode tail and
+  about 2.1e3 on main `a11aac7`. With the degree-11 transfer factor
+  2.75e-10 per unit fifth jump on a 0.42 bohr box, the estimated centre
+  error is 2.8e-7 to 1.7e-6 e/bohr³ for illustrative own densities of
+  0.04 to 0.25 (the scale of the total densities at $s$, not a measured
+  own density), the same size as today's third-order term at $s$ (about
+  2.3e-7). Formal $C^4$ continuity alone is therefore not expected to
+  remove the refinement at the potential sphere; that also depends on
+  how the shell potential ends.
+- Effort, as the implementer estimates it: the hard-sphere change is
+  medium to large with the highest integration risk (boundary matrices,
+  their energy derivatives, the reference Hamiltonian and overlap,
+  caches); the outer clamp is medium. Proposed as a separate fp-nmto
+  stage if taken, not a P6 amendment; R1 and I1v2 stay closed.
+
+The lead's reading, recorded as the lead's: the user's remark holds in
+the sense that the function given to the tree must be matched across
+the sphere surfaces to high order, and ADR-0003's argument (§6.1, the
+2026-08-24 revision, reason (b)) that a fast adaptive solver makes such
+analytic constructions unnecessary was too optimistic; what the
+adaptive grid removes is the band-limit requirement, not the matching.
+
+Proposed, not applied: an amendment of ADR-0003 to that effect. It is
+the user's to approve; ADR-0003 is unchanged.
+
+State unchanged: fp-nmto P6 passed F1 (evd-0036) and waits for the user
+(evt-0118); mt-bdmk waits for the user's choice of route (evt-0117).
