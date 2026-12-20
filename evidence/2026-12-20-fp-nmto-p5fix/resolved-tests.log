@@ -1,0 +1,66 @@
++zsh:4> set -eo pipefail
++zsh:5> unalias python
++zsh:5> :
++zsh:6> unalias python3
++zsh:6> :
++zsh:7> export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
++zsh:8> export PATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/bin:/Users/zerozaki07/.local/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/Library/Apple/usr/bin:/Library/TeX/texbin:/opt/homebrew/Caskroom/codex/0.179.0/codex-path:/Users/zerozaki07/.codex/tmp/arg0-macos/codex-arg0HzdqnL:/Users/zerozaki07/.juliaup/bin:/Users/zerozaki07/.cargo/bin:/opt/homebrew/sbin:/Users/zerozaki07/.antigravity/antigravity/bin:/Users/zerozaki07/.local/bin:/Users/zerozaki07/bin:/opt/homebrew/bin:/Applications/iTerm.app/Contents/Resources/utilities:/usr/local/sbin
++zsh:9> packet=/tmp/nmto-lead/P5fix 
++zsh:10> export PYTHONPATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto/src:/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages
++zsh:11> export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
++zsh:12> export PYTHONDONTWRITEBYTECODE=1
++zsh:13> brew --prefix tblis
++zsh:13> export TBLIS_DIR=/opt/homebrew/opt/tblis
++zsh:14> PYTHONPATH=/Users/zerozaki07/tmp/pymuffintin-fp-nmto/src:/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages:/tmp/nmto-lead/P5fix:/Users/zerozaki07/tmp/pymuffintin-fp-nmto/tests /opt/homebrew/bin/python3 -S -m pytest -q -s -p dense_observer tests/test_omt.py::test_dense_radial_fit_keeps_all_supported_controls
+matrix (340, 16) sigma 0.020080314016653496 1.5213522106772588 constant_gain 1.0217445421209075 max_site_gain 12.456454085663967 max_gain 12.456454085663967 flagged []
+knots 17 kept (15,) peak_abs_error 1.918106775841699e-09 r_peak 1.4449462890625 V0 2.07388176235926e-12
+.matrix (140, 6) sigma 0.040821823794493256 1.502290943364295 constant_gain 1.0430961117490438 max_site_gain 11.79099358482395 max_gain 11.79099358482395 flagged []
+knots 7 kept (5,) peak_abs_error 6.854671256509293e-07 r_peak 1.359619140625 V0 5.001139571488773e-10
+F
+=================================== FAILURES ===================================
+____________ test_dense_radial_fit_keeps_all_supported_controls[7] _____________
+
+knot_count = 7
+
+    @pytest.mark.parametrize("knot_count", [17, 7])
+    def test_dense_radial_fit_keeps_all_supported_controls(knot_count: int) -> None:
+        knots = np.geomspace(1.0, 1.5, knot_count)
+        # Integrate r² dr off the knots, including one exterior panel for V0.
+        nodes, weights = np.polynomial.legendre.leggauss(20)
+        edges = np.r_[knots, 2.0]
+        half = np.diff(edges)[:, None] / 2
+        radii = (edges[:-1, None] + half * (1 + nodes)).ravel()
+        fit = fit_omt_shells(
+            lattice=6.0 * np.eye(3), centers=np.zeros((1, 3)), hard_radii=np.ones(1),
+            potential_radii=np.array([1.5]), shell_knots=(knots,),
+            hard_sphere_jets=np.exp(-1.0) * np.array([[1.0, -1.0, 1.0]]),
+            interstitial_points=radii[:, None] * [1.0, 0.0, 0.0],
+            interstitial_values=np.where(radii < 1.5, _analytic_tail(radii), 0.0),
+            interstitial_weights=radii**2 * (half * weights).ravel(),
+        )
+        assert fit.diagnostics.free_controls_per_site == (knot_count - 2,)
+        grid = np.linspace(1.0, 1.5, 4097)[1:-1]
+>       np.testing.assert_allclose(
+            fit.shell_potential(0, grid), _analytic_tail(grid), rtol=0, atol=1e-8
+        )
+E       AssertionError: 
+E       Not equal to tolerance rtol=0, atol=1e-08
+E       
+E       Mismatched elements: 3909 / 4095 (95.5%)
+E       First 5 mismatches are at indices:
+E        [60]: 0.3651384955048275 (ACTUAL), 0.3651384850698636 (DESIRED)
+E        [61]: 0.3650933412334731 (ACTUAL), 0.36509333032507524 (DESIRED)
+E        [62]: 0.3650481736827259 (ACTUAL), 0.3650481622898709 (DESIRED)
+E        [63]: 0.36500299256882185 (ACTUAL), 0.36500298068050335 (DESIRED)
+E        [64]: 0.3649577976085855 (ACTUAL), 0.3649577852138171 (DESIRED)
+E       Max absolute difference among violations: 6.85467126e-07
+E       Max relative difference among violations: 0.00087577
+E        ACTUAL: array([3.678345e-01, 3.677896e-01, 3.677447e-01, ..., 8.770459e-10,
+E              2.599301e-10, 3.249933e-11], shape=(4095,))
+E        DESIRED: array([3.678345e-01, 3.677896e-01, 3.677447e-01, ..., 8.760401e-10,
+E              2.596309e-10, 3.246178e-11], shape=(4095,))
+
+tests/test_omt.py:104: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_omt.py::test_dense_radial_fit_keeps_all_supported_controls[7]
+1 failed, 1 passed in 0.15s

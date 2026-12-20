@@ -1,0 +1,162 @@
+From 1e53dfdb57f82aad02dd28ecd518bf6f9570818b Mon Sep 17 00:00:00 2001
+From: weiyiguo9 <108939248+weiyiguo9@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 09:45:39 +0900
+Subject: [PATCH 1/2] test(mto): check dense weighted shell control retention
+
+Collocation alone does not test the coefficient gain of a resolved
+least-squares fit. Sample the same analytic tail off the knots with
+20 Gauss points per panel, radial volume weights and an exterior
+panel for the background.
+
+Both fits retained all controls: 15 on 17 knots and 5 on 7 knots.
+The 17-knot fit also met the 1e-8 Ha pointwise error bound. The
+coarser mesh tests support, not interpolation accuracy.
+---
+ tests/test_omt.py | 38 ++++++++++++++++++++++++++++++++------
+ 1 file changed, 32 insertions(+), 6 deletions(-)
+
+diff --git a/tests/test_omt.py b/tests/test_omt.py
+index 235e630..b5184a7 100644
+--- a/tests/test_omt.py
++++ b/tests/test_omt.py
+@@ -1,6 +1,7 @@
+ from types import SimpleNamespace
+ 
+ import numpy as np
++import pytest
+ from scipy.interpolate import BSpline
+ 
+ from pymuffintin.mto.omt import (
+@@ -56,31 +57,56 @@ def test_hermite_shell_with_no_observable_background_uses_interstitial_mean() ->
+     np.testing.assert_allclose(fit.shell_potential(0, np.array([1.0, 2.0])), [-0.65, 0.0])
+ 
+ 
++def _analytic_tail(r: np.ndarray) -> np.ndarray:
++    x = 2 * (r - 1)
++    return (1 - x)**3 * (1 + 3*x + 6*x**2) * np.exp(-r)
++
++
+ def test_resolved_analytic_shell_keeps_all_fifteen_controls() -> None:
+     # S1v2 Q1: the final observation fixes V0 and the other 15 fix the tail.
+     knots = np.geomspace(1.0, 1.5, 17)
+ 
+-    def exact(r):
+-        x = 2 * (r - 1)
+-        return (1 - x)**3 * (1 + 3*x + 6*x**2) * np.exp(-r)
+-
+     jet = np.exp(-1.0) * np.array([1.0, -1.0, 1.0])
+     fit = fit_omt_shells(
+         lattice=6.0 * np.eye(3), centers=np.zeros((1, 3)), hard_radii=np.ones(1),
+         potential_radii=np.array([1.5]), shell_knots=(knots,), hard_sphere_jets=jet[None],
+         interstitial_points=knots[1:, None] * [1.0, 0.0, 0.0],
+-        interstitial_values=exact(knots[1:]), interstitial_weights=np.ones(16),
++        interstitial_values=_analytic_tail(knots[1:]), interstitial_weights=np.ones(16),
+     )
+     assert fit.diagnostics.free_controls_per_site == (15,)
+     grid = np.linspace(1.0, 1.5, 4097)[1:-1]
+     spline = fit.shell_splines[0]
+-    np.testing.assert_allclose(spline(grid), exact(grid), rtol=0, atol=1e-8)
++    np.testing.assert_allclose(spline(grid), _analytic_tail(grid), rtol=0, atol=1e-8)
+     for order, bound in enumerate((1e-13, 1e-12, 1e-10)):
+         np.testing.assert_allclose(
+             spline([1.0, 1.5], nu=order), [jet[order], 0.0], rtol=0, atol=bound
+         )
+ 
+ 
++@pytest.mark.parametrize("knot_count", [17, 7])
++def test_dense_radial_fit_keeps_all_supported_controls(knot_count: int) -> None:
++    knots = np.geomspace(1.0, 1.5, knot_count)
++    # Integrate r² dr off the knots, including one exterior panel for V0.
++    nodes, weights = np.polynomial.legendre.leggauss(20)
++    edges = np.r_[knots, 2.0]
++    half = np.diff(edges)[:, None] / 2
++    radii = (edges[:-1, None] + half * (1 + nodes)).ravel()
++    fit = fit_omt_shells(
++        lattice=6.0 * np.eye(3), centers=np.zeros((1, 3)), hard_radii=np.ones(1),
++        potential_radii=np.array([1.5]), shell_knots=(knots,),
++        hard_sphere_jets=np.exp(-1.0) * np.array([[1.0, -1.0, 1.0]]),
++        interstitial_points=radii[:, None] * [1.0, 0.0, 0.0],
++        interstitial_values=np.where(radii < 1.5, _analytic_tail(radii), 0.0),
++        interstitial_weights=radii**2 * (half * weights).ravel(),
++    )
++    assert fit.diagnostics.free_controls_per_site == (knot_count - 2,)
++    if knot_count == 17:
++        grid = np.linspace(1.0, 1.5, 4097)[1:-1]
++        np.testing.assert_allclose(
++            fit.shell_potential(0, grid), _analytic_tail(grid), rtol=0, atol=1e-8
++        )
++
++
+ def test_radial_extension_uses_the_interior_jet_and_the_fitted_tail() -> None:
+     mesh = np.geomspace(0.25, 1.0, 17)
+     increment = np.log(4.0) / 16
+-- 
+2.39.5 (Apple Git-154)
+
+
+From 050eb7bb0cc7a4074d0fca7fb7386f9a58a4e3cc Mon Sep 17 00:00:00 2001
+From: weiyiguo9 <108939248+weiyiguo9@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 09:46:09 +0900
+Subject: [PATCH 2/2] fix(mto): select shell controls from the weighted design
+ alone
+
+Symmetry-equivalent radii can differ by a few ulps. Counting exact
+distances made the initial number of candidate knots depend on those
+last bits. Start from the full mesh instead: the joint SVD already
+rejects unsupported directions, and the gain limit of 15 still rejects
+poorly sampled but formally independent controls.
+
+All 12 selected tests passed. Both diamond inputs visited the same
+control counts and gains as before removal of the radius cap.
+---
+ README.md                  | 7 ++++---
+ src/pymuffintin/mto/omt.py | 4 +---
+ 2 files changed, 5 insertions(+), 6 deletions(-)
+
+diff --git a/README.md b/README.md
+index 1e9498f..ad70e54 100644
+--- a/README.md
++++ b/README.md
+@@ -349,9 +349,10 @@ v_R^{(j)}(s_R) = 0,\qquad j=0,1,2.
+ ```
+ 
+ The native shell mesh supplies candidate knots, not a required number
+-of fit parameters. `fit_omt_shells` limits each site's free controls to
+-the number of distinct interior radii with positive weight. It fits the
+-remaining controls jointly with $V_0$, including all overlapping images.
++of fit parameters. `fit_omt_shells` starts with all interior knots and
++fits the free controls jointly with $V_0$, including all overlapping
++images. The weighted design determines which controls are supported,
++without counting floating-point distances as distinct observations.
+ For a design $A$ and diagonal row weights $W$, the map from sampled
+ right-hand sides to controls is
+ 
+diff --git a/src/pymuffintin/mto/omt.py b/src/pymuffintin/mto/omt.py
+index a276922..ee44522 100644
+--- a/src/pymuffintin/mto/omt.py
++++ b/src/pymuffintin/mto/omt.py
+@@ -360,20 +360,18 @@ def fit_omt_shells(
+     # Keep the joint SVD small without changing the least-squares objective.
+     used = np.arange(len(all_values)) < exterior
+     samples = []
+-    candidates = [nodes[[0, -1]] if len(nodes) > 1 else nodes for nodes in knots]
+     for site, indices, displacements in sphere_images(
+         np.concatenate(points), cell, sites, hard, outer
+     ):
+         used[indices] = True
+         nodes = knots[site]
+         distances = np.clip(np.linalg.norm(displacements, axis=1), nodes[0], nodes[-1])
+-        interior = (distances > nodes[0]) & (distances < nodes[-1]) & (all_weights[indices] > 0)
+-        candidates[site] = _thin_knots(nodes, len(np.unique(distances[interior])))
+         samples.append((site, indices, distances))
+     compact = np.cumsum(used) - 1
+     targets = all_values[used]
+     root_weights = square_root_weights[used]
+     anchored = False
++    candidates = list(knots)
+     while True:
+         free_counts = tuple(max(len(nodes) - 2, 0) for nodes in candidates)
+         offsets = np.cumsum((1, *free_counts))
+-- 
+2.39.5 (Apple Git-154)
+

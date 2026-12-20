@@ -1,0 +1,9 @@
+ README.md                        |  36 ++++++++--
+ src/pymuffintin/mto/omt.py       | 146 +++++++++++++++++++++++++++++----------
+ src/pymuffintin/mto/potential.py |   8 ++-
+ src/pymuffintin/mto/scf.py       |   1 +
+ tests/nmto_cubic.py              |  51 ++++++++++++++
+ tests/test_nmto_diamond.py       |  57 +++++++++++++++
+ tests/test_nmto_scf_input.py     |   2 +
+ tests/test_omt.py                |  96 +++++++++++++++++++++++++
+ 8 files changed, 356 insertions(+), 41 deletions(-)

@@ -3734,3 +3734,73 @@ Evidence: `evidence/2026-12-20-fp-nmto-p5-regression/` (`report.md`,
 
 - state: pymuffintin-fp-nmto = in progress (reopened, evt-0109): P5 on main 8335e95 has a known defect in fit_omt_shells for under-sampled shells (8-C cubic N_rep 17.07 of 32); fix in progress (Codex fp-nmto), not pushed
 - note: pymuffintin-fp-nmto = R1 PASS evd-0027; I1 FAIL evd-0028 → I1v2 PASS evd-0031; S1 not run → S1v2 FAIL evd-0032 (diagnostic evd-0033) accepted evt-0105; plan.v2; closed evt-0106, reopened evt-0109 on the P5 cubic-cell charge regression
+
+## 2026-12-20 · evt-0110 · fp-nmto fit_omt_shells fix landed; Galerkin follow-up pending user decision · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+The defect recorded in evt-0109 is fixed on pymuffintin `main`,
+`8335e95..a11aac7`: `c71c4fc` `fix(mto)!: limit quintic shell controls to
+resolved data` and `a11aac7` `test(mto): cover first-step diamond charge
+and reference ranks`. libmuffintin is unchanged at `03e4fc1`.
+
+Rule: free shell controls start from every native interior knot and are
+halved per site until every control is identifiable in the joint
+weighted SVD and its sample-to-control gain, the absolute row sum of the
+weighted pseudoinverse, is at most 15; the floor is the two-endpoint
+Hermite quintic. The bound is twice the inverse of the 2/15 alternating
+quintic knot response, not a cutoff chosen from the diamond spectrum.
+The checkpoint annotation is `nmto.recipe.shell_control_policy =
+weighted-svd-gain15` for active shells (`none` otherwise).
+`OmtFitDiagnostics` gains `free_controls_per_site`,
+`smallest_singular_value`, `largest_singular_value`, and
+`interstitial_mean_anchor` (breaking for direct construction).
+
+Eight-carbon first corrected step: N_rep 17.0727121383 → 32.1875371450
+for N_occ 32 (before normalization); fit rank 84/121 → 17/17 with controls
+(1,1,1,1,3,3,3,3); anti-Hermitian norm 33.0085367052 → 0.0267696453 Ha;
+occupied bands in [−0.3591080057, 0.2165154369] Ha. Margins: the resolved
+radial fits measure gain 12.456454 (17 knots) and 11.790994 (7 knots) with
+every control retained; the lowest rejected gain at any visited level is
+17.851022 (primitive C-1 at five controls). Primitive OMT fixture:
+controls (5,5) → (2,5), bands move by at most 0.2715418 mHa, N_rep
+7.4828172925 → 7.4780196399, first-step energy +0.69268569 mHa/atom. The
+closed gates are not rerun; evd-0027, evd-0031, evd-0032, and evd-0033
+stay as recorded.
+
+Tests, per the lead, on the landing commits: 31 serial and 7 on each of
+two MPI ranks; that log is not in the packet, whose `tests.log` is the
+pre-commit tree (29 serial, 7 per rank) and `review-tests.log` the
+follow-up (12 passed). The regression test asserts
+|N_rep − N_occ| < 1 e/cell and the 16 occupied bands inside the
+energy-node range extended by 0.5 Ha at each end, [−0.85, 1.35] Ha, on
+the eight-carbon first step; it is a test, not a registered gate. Of the
+two, the charge assertion separates the defective state: the `8335e95`
+occupied bands (0.867–1.199 Ha, evt-0109 evidence) lie inside that range.
+
+Known limitation (the lead, as reviewer): the fit uses the FFT grid as
+the quadrature of its objective, so on the tracked coarse fixtures the
+tails follow which directions the grid samples at each radius. On the
+primitive cell the two symmetry-equivalent sites differ at a knot by up to
+0.499572 Ha at `P4` `308638e`, 0.220768 at `P5` `8335e95`, and 0.415240
+after the fix, with maximum residual 0.998064 Ha. The gain bound limits
+amplification and does not address this. A Galerkin shell-quadrature form
+of the same objective is estimated in `galerkin.md`; whether to schedule
+it is the user's decision and is open.
+
+Evidence: `evidence/2026-12-20-fp-nmto-p5fix/` (packet README as
+`report.md`, `measurements.md`, `review.md`, `galerkin.md`, patches,
+observers, logs).
+
+- state: pymuffintin-fp-nmto = fit_omt_shells fix landed on main a11aac7 (evt-0110); Galerkin shell-quadrature follow-up pending user decision
+- note: pymuffintin-fp-nmto = R1 PASS evd-0027; I1 FAIL evd-0028 → I1v2 PASS evd-0031; S1 not run → S1v2 FAIL evd-0032 (diagnostic evd-0033) accepted evt-0105; plan.v2; closed evt-0106, reopened evt-0109, fix c71c4fc/a11aac7 (weighted-svd-gain15) evt-0110; closed gates not rerun
+
+## 2026-12-20 · evt-0111 · mt-bdmk unblocked: D1b rebases on a11aac7 for one G-BDMK-1v2 run · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+With the evt-0110 fix on `main`, mt-bdmk is no longer waiting. Codex
+mt-bdmk is rebasing `D1b` onto `a11aac7`, regenerating the frozen
+eight-carbon fixture on that code, and will run `G-BDMK-1v2` once. The
+plan.v2 prerequisite (`main` at `8335e95` or later) covers `a11aac7`;
+the gate's quantity, reference, and bounds are unchanged, and the aborted
+start of evt-0108 has no verdict.
+
+- state: pymuffintin-mt-bdmk = in progress: D1b rebasing onto a11aac7 (Codex mt-bdmk), fixture regeneration, then one G-BDMK-1v2 run
+- note: pymuffintin-mt-bdmk = plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030) superseded by G-BDMK-1v2; G-BDMK-1v2 unrun (aborted start evt-0108); leaf budget 4096 may still bind
