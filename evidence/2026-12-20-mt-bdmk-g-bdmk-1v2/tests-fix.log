@@ -1,0 +1,38 @@
+
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
+export PYTHONPATH="$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export TBLIS_DIR="$(brew --prefix tblis)"
+export PYTHONDONTWRITEBYTECODE=1
+/opt/homebrew/bin/python3 -S -u tests/bdmk_fixture.py
+radial.reference 1.134157916996628
+radial.solve 0.002466541016474366
+nmto.periodic_samples 0.008793542045168579
+nmto.matrices 0.0013499578926712275
+nmto.full_potential 29.443828042014502
+nmto.bands.corrected 0.002165124984458089
+nmto.density 25.436542458017357
+nmto.density.normalization 0.004009291995316744
+extended core mesh (8, 818) outer radius 6.7694752157198
+N_occ 32.0 regional N_rep 32.18753714498008
+occupied band range (Ha) -0.359108005686767 0.21651543688365762
+OMT free controls per site (1, 1, 1, 1, 3, 3, 3, 3)
+k weights [1.] operations 192
+/Users/zerozaki07/tmp/pymuffintin-mt-bdmk/tests/data/bdmk/diamond.npz 621590 bytes
+shasum -a 256 tests/data/bdmk/diamond.npz
+6bfe092f2d53fdf446da7a91fe0ad577f59fa5f896ccfb0cecf010d0148e9126  tests/data/bdmk/diamond.npz
+
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
+export PYTHONPATH="$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export TBLIS_DIR="$(brew --prefix tblis)"
+export PYTHONDONTWRITEBYTECODE=1
+/opt/homebrew/bin/python3 -S -m pytest -q -s tests/test_mt_bdmk_projection.py
+..
+2 passed in 2.23s

@@ -3873,3 +3873,77 @@ and evt-0105 are unchanged. Closed gates are not rerun.
 
 - state: pymuffintin-fp-nmto = in progress: P6 continuous constrained OMT fit in implementation (Codex fp-nmto, local branch); G-FPNMTO-F1 proposed (Q3 raised-set wording pending); trial space as is until the user answers on the hard-sphere interior (evt-0113)
 - note: pymuffintin-fp-nmto = plan.v3 (evt-0114); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105 (runner to be retired in P6); fix c71c4fc/a11aac7 evt-0110; root fix decided evt-0113; closed gates not rerun
+
+## 2026-12-20 · evd-0034 · pymuffintin-mt-bdmk G-BDMK-1v2 · pymuffintin mt-bdmk 6f2f65b (unpushed) / libmuffintin 03e4fc1
+
+```text
+DIGIT / FAIL (leaf budget)
+Q: as G-BDMK-1 (evd-0029), mt-bdmk plan.v2: adaptive first-kind Chebyshev tree
+   reconstruction (p = 12, absolute tail RMS tolerance 1e-7, max_level 6) of the frozen
+   conventional 8-C cubic diamond "schroedinger" active-shell OMT valence density
+   (a = 1.4, s = 1.75 bohr; energy nodes -0.35, 0.25, 0.85 Ha; first corrected density
+   matrices before scaling), fixture regenerated on main a11aac7; class: A
+ref: direct PeriodicNmtoBasisEvaluator.density on the fixed independent quadrature of the
+     origin-site Voronoi wedge (192 images, 29280 nodes); charge from the whole cell
+     including r < 0.2a; norm probes restricted to r >= 0.2a
+bound: relative L2 <= 1e-7; relative max <= 5e-7; |leaf charge - independent| <= 1e-7 e/cell;
+       leaves <= 4096; a balanced partition over 4096 leaves proves FAIL before it is sampled
+Delta: balanced refinement 64 -> 512 -> 3200 -> 8352 leaves (levels [0,0,0,128,3072] ->
+       [0,0,0,32,3200,5120]); leaf budget exceeded at 8352 > 4096 -> FAIL; the 8352-leaf
+       partition was not sampled; accuracy bounds never evaluated on a terminal tree
+independent charge: 32.013680927027 e/cell
+diagnostics only (last fully sampled tree, 3200 leaves; not terminal accuracy claims):
+  leaf charge 32.013681460938 e/cell, |dQ| 5.33911511e-07 e/cell
+  relative L2 2.92887472e-05, relative max 0.00247223133
+  zone r [0,0.28) bohr:    2400 points, L2 contribution 0.000286033, max |error| 0.12006 at r = 0.00258151121
+                           (inside r < 0.2a, outside the norm probes)
+  zone r [0.28,1.4) bohr: 11520 points, L2 contribution 2.9288e-05, max |error| 0.000919148 at r = 0.388708872
+  zone r [1.4,1.75) bohr:  9190 points, L2 contribution 1.98207e-07, max |error| 4.22499e-07 at r = 1.40075965
+  zone r [1.75,inf) bohr:  6170 points, L2 contribution 5.40641e-08, max |error| 2.42456e-07 at r = 1.75016294
+  top leaves: 529 and 0 (level 4, ijk [0,0,15] / [0,0,0]) at r = 0.3887 bohr, delta 9.19e-4;
+              35 at r = 1.3987 bohr, delta 4.20e-7; 36 and 565 at r = 1.3630 bohr, delta -4.33e-7 / -4.34e-7
+  against evd-0029 (P3 fixture, same probes): [0.28,1.4) max 9.72419e-4 -> 9.19148e-4;
+    [1.4,1.75) L2 1.91446e-5 -> 1.98207e-7 (x 1/97), max 3.69091e-5 -> 4.22499e-7 (x 1/87);
+    [1.75,inf) L2 1.40454e-6 -> 5.40641e-8 (x 1/26), max 6.82949e-6 -> 2.42456e-7 (x 1/28)
+max d: leaf count 8352 vs 4096
+timing: direct density 1252.11 s; projections 29.54, 261.41, 1394.88 s
+input admission (sanity-fix.md; not gate quantities): N_occ 32.0, regional N_rep 32.18753714498008
+  e/cell; occupied bands [-0.359108005686767, 0.21651543688365762] Ha; OMT controls
+  (1,1,1,1,3,3,3,3); max slope jumps 6.86256e-11 e/bohr^4 at 1.4 and 1.56079e-10 at 1.75 bohr
+pymuffintin: mt-bdmk HEAD 6f2f65b1f84c1456e3f469a1dcab8b83b4e6c238 (a79e626, 2ea3b82, 6f2f65b on
+  main a11aac7; not pushed); tests/check_bdmk_1.py byte-identical to the evd-0029 runner
+fixture: tests/data/bdmk/diamond.npz sha256 6bfe092f2d53fdf446da7a91fe0ad577f59fa5f896ccfb0cecf010d0148e9126, produced on a11aac7
+libmuffintin: 03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e (release, fft-fftw); venv /Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
+wheel sha256: 6daa5ef629a961b00568d0ae0a738dd1b50819d9bb13f7733f003a360356753f
+env: OMP/OPENBLAS/VECLIB/TBLIS/RAYON_NUM_THREADS=1; PYTHONPATH=$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages
+command (cwd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk):
+  /opt/homebrew/bin/python3 -S -u tests/check_bdmk_1.py
+log: evidence/2026-12-20-mt-bdmk-g-bdmk-1v2/gate-fix.log (sanity-fix.md, tests-fix.log, surfaces-fix.log alongside)
+scope: the one formal G-BDMK-1v2 run; the evt-0108 start was aborted unscored; no rerun, no
+       retuning; gate definition unchanged
+```
+
+## 2026-12-20 · evt-0115 · mt-bdmk D1b held on the G-BDMK-1v2 failure · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+G-BDMK-1v2 failed on the leaf budget (evd-0034). D1b is not landed and
+nothing is pushed. The sphere-surface errors fell (shell zone about
+1/90, outer zone about 1/27 against evd-0029), while the
+[0.28, 1.4) bohr maximum near each nucleus stayed at the same level
+(9.72e-4 then, 9.19e-4 now).
+
+The lead's assessment, recorded as the lead's: evd-0030 attributed the
+first failure to slope jumps at the sphere surfaces, and plan.v2 was
+registered on that basis with unchanged bounds. That attribution was
+incomplete. The surface defect was real and is gone, but the inner
+region near each nucleus alone drives the tree past the budget; the
+r = 0.39 bohr errors in the first run's diagnostics should have been
+weighed before re-registering.
+
+Codex mt-bdmk is analysing whether the 4096-leaf budget is attainable
+for this density at all. No new gate is proposed; G-BDMK-1v2 stays
+FAIL. Plan.v2 §3 gives a failure at most the two plan.v1 §4 diagnostics
+before DIGIT / HANDOFF to the user; this analysis is recorded as
+analysis, not as a gate diagnostic.
+
+- state: pymuffintin-mt-bdmk = held: D1b not landed (6f2f65b, unpushed); G-BDMK-1v2 FAIL evd-0034 on the leaf budget (8352 > 4096); budget attainability analysis pending (Codex mt-bdmk); no new gate proposed
+- note: pymuffintin-mt-bdmk = plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030); G-BDMK-1v2 aborted start evt-0108, FAIL evd-0034 (inner region near nuclei, not the sphere surfaces)

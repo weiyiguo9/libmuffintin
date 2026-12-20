@@ -1,0 +1,68 @@
+G-BDMK-1v2 class A — fixed before the single scored run (plan.v2, evt-0107)
+pymuffintin 6f2f65b1f84c1456e3f469a1dcab8b83b4e6c238 (mt-bdmk)
+fixture produced on a11aac7329a89db1c64d5629efba01f66454cf1b (post-P5 raw regional-fft, rank-limited fit)
+libmuffintin 03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e (release fft-fftw)
+wheel sha256 6daa5ef629a961b00568d0ae0a738dd1b50819d9bb13f7733f003a360356753f
+tests/data/bdmk/diamond.npz sha256 6bfe092f2d53fdf446da7a91fe0ad577f59fa5f896ccfb0cecf010d0148e9126
+Prior unscored start: gate-p5.log (evt-0108). Input admission is in sanity-fix.md.
+Unchanged tests/check_bdmk_1.py prints the original G-BDMK-1 label; this log is G-BDMK-1v2.
+
+Q: first-kind p=12, absolute tail RMS tolerance=1e-7, max_level=6.
+Frozen conventional 8-C cubic diamond, schroedinger, active OMT a=1.4, s=1.75 bohr,
+energy nodes -0.35, 0.25, 0.85 Ha. First corrected density matrices, before scaling.
+Tree sampling: raw_density and exact node-cube symmetry average, no rescaling.
+
+
+Fixed independent quadrature and probes: tests/check_bdmk_1.py quadrature()
+on x>=y>=|z| in the origin-site Voronoi cell; the 192 symmetry images tile the cell.
+Use direct PeriodicNmtoBasisEvaluator.density at each quadrature representative.
+Let q=L/4 and d=sqrt(3)*q. Inner spherical rule to d-s: gnomonic directions
+(1,u,+/-uv)/norm with 10x10 Gauss-Legendre on (0,1)^2 per sign. Radial GL12
+on [0,0.2a], GL16 on [0.2a,d-s]. Outer spherical and interstitial rule to
+x+y+z=1.5q or x+y=2q: 8x8 GL on face fans split at x=q, z=0 and the projected
+neighbor-shell intersections with r=a and the face. Radial GL10 per interval
+from d-s to the face, split at a, s, neighbor s-entry and x=q inside each ray.
+Volume weights include solid angle, r^2 dr and the wedge multiplicity 192.
+Charge reference: whole-cell direct quadrature, including r<0.2a. No occupation
+count or regional projection as reference. Norm probes: same independent rule
+restricted to r>=0.2a, including interstitial and overlap regions.
+Bounds: sqrt(sum w err^2 / sum w ref^2)<=1e-7; max|err|/max|ref|<=5e-7;
+|integrated leaf charge - independent quadrature|<=1e-7 e/cell; leaves<=4096.
+No tuning or rerun. If a balanced partition exceeds 4096 leaves, monotone
+refinement proves FAIL before evaluating that partition. In this case the
+preceding fully sampled tree's errors are diagnostics only, not terminal
+accuracy claims. Spatial breakdown is from these same fixed probes.
+
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
+export PYTHONPATH="$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export TBLIS_DIR="$(brew --prefix tblis)"
+export PYTHONDONTWRITEBYTECODE=1
+/opt/homebrew/bin/python3 -S -u tests/check_bdmk_1.py
+G-BDMK-1 class A: 29280 independent nodes, volume=306.3019485769
+Direct density, including the whole cell for charge
+direct charge=32.013680927027 e/cell, 1252.11 s
+leaves by level: [0, 0, 64], total=64
+projection elapsed: 29.54 s
+leaves by level: [0, 0, 0, 512], total=512
+projection elapsed: 261.41 s
+leaves by level: [0, 0, 0, 128, 3072], total=3200
+projection elapsed: 1394.88 s
+leaves by level: [0, 0, 0, 32, 3200, 5120], total=8352
+Leaf budget exceeded. Final leaf count >= 8352
+Diagnostics only: last fully sampled tree, 3200 leaves
+leaf charge=32.013681460938, independent=32.013680927027 e/cell
+relative L2=2.92887472e-05, relative max=0.00247223133, |dQ|=5.33911511e-07 e/cell
+r=[0,0.28) bohr: points=2400, L2 contribution=0.000286033, max |error|=0.12006 at r=0.00258151121, leaf=0 level=4 ijk=[0, 0, 0]
+r=[0.28,1.4) bohr: points=11520, L2 contribution=2.9288e-05, max |error|=0.000919148 at r=0.388708872, leaf=0 level=4 ijk=[0, 0, 0]
+r=[1.4,1.75) bohr: points=9190, L2 contribution=1.98207e-07, max |error|=4.22499e-07 at r=1.40075965, leaf=34 level=4 ijk=[2, 1, 0]
+r=[1.75,inf) bohr: points=6170, L2 contribution=5.40641e-08, max |error|=2.42456e-07 at r=1.75016294, leaf=38 level=4 ijk=[3, 1, 0]
+leaf=529 level=4 ijk=[0, 0, 15] peak r=0.388708872 bohr, point=[0.3886435808211892, 0.00507053009657098, -0.0050043762303321315], delta=0.000919148, relative L2 contribution=2.07093e-05
+leaf=0 level=4 ijk=[0, 0, 0] peak r=0.388708872 bohr, point=[0.3886435808211892, 0.00507053009657098, 0.0050043762303321315], delta=0.000919148, relative L2 contribution=2.07093e-05
+leaf=35 level=4 ijk=[2, 1, 1] peak r=1.39865452 bohr, point=[1.1093088152623594, 0.7202238199564395, 0.4549132512234013], delta=4.20194e-07, relative L2 contribution=1.02614e-07
+leaf=36 level=4 ijk=[3, 0, 0] peak r=1.36295363 bohr, point=[1.3628788257313715, 0.013528226873114613, 0.004569899411512545], delta=-4.33218e-07, relative L2 contribution=1.01868e-07
+leaf=565 level=4 ijk=[3, 0, 15] peak r=1.36295363 bohr, point=[1.3629221538849765, 0.009260695124900648, -0.00018029205449304988], delta=-4.34094e-07, relative L2 contribution=9.92664e-08
+DIGIT / FAIL
