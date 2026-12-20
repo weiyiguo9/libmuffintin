@@ -1,0 +1,8 @@
+ README.md                                 |  14 +++
+ src/pymuffintin/mto/mt_bdmk_projection.py |  39 +++++++
+ tests/bdmk_fixture.py                     | 177 ++++++++++++++++++++++++++++
+ tests/check_bdmk_1.py                     | 187 ++++++++++++++++++++++++++++++
+ tests/data/bdmk/README.md                 |  60 ++++++++++
+ tests/data/bdmk/diamond.npz               | Bin 0 -> 571733 bytes
+ tests/test_mt_bdmk_projection.py          |  56 +++++++++
+ 7 files changed, 533 insertions(+)

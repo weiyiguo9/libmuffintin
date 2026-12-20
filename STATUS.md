@@ -5,7 +5,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 `ledger.md` and the live `main` worktree are authoritative.
 
 - Code baseline: `main` at `03a62cf5228ba438ad48625a818090339e6f2154` (2026-12-20)
-- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0036 (Mac), evt-0123 (Mac)
+- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0036 (Mac), evt-0124 (Mac)
 
 | Workstream | State | Plan | Notes |
 |---|---|---|---|
@@ -20,7 +20,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 | `mt-xc-angular` | published to both main branches; G-MT-XC-1 closed (evd-0026) | `plans/mt-xc-angular/plan.v2.md`, implementation and one focused verification authorized 2026-10-21 | libmuffintin 31609e5; pymuffintin a266b0a; rebuild/install still needed; historical diamond and SPEX validation deferred |
 | `nmto-periodic-mpi` | integrated and published; focused serial/source/MPI checks passed; material study not run | none | evd-0024; pymuffintin 0c7bf7a and libmuffintin 5f5dc92; SPEX/diamond band comparison remains separate |
 | `pymuffintin-fp-nmto` | P6 landed on main da5b8bf (evt-0120; F1 PASS evd-0036); open with the user: whether the hard-sphere interior joins the fit (default unchanged: interior fixed) | `plans/pymuffintin-fp-nmto/plan.v3.md`, root fix decided by the user 2026-12-20 | plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 (evt-0110) superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123) |
-| `pymuffintin-mt-bdmk` | held: D1b unlanded (a79e626, 2ea3b82, 6f2f65b on a11aac7, unpushed, not rebased onto da5b8bf); G-BDMK-1v2 FAIL evd-0034; no replacement gate registered or run (evt-0121); open with the user: whether "合并" covers the unlanded octree code; G-BDMK-2, D3, G-BDMK-3 unstarted | `plans/pymuffintin-mt-bdmk/plan.v2.md`, rerun decided by the user 2026-12-20 | plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030); G-BDMK-1v2 FAIL evd-0034 (diagnostics evd-0035); C4 premise corrected by dated notes (evt-0117); ADR-0003 amendment proposed only (evt-0119); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123) |
+| `pymuffintin-mt-bdmk` | D1b landed unaccepted on main 1e02beb (evt-0124); G-BDMK-1v2 FAIL evd-0034; no replacement gate; route and criteria open (ADR-0008 B1–B7); G-BDMK-2, D3, G-BDMK-3 unstarted | `plans/pymuffintin-mt-bdmk/plan.v2.md`, rerun decided by the user 2026-12-20 | plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030); G-BDMK-1v2 FAIL evd-0034 (diagnostics evd-0035); C4 premise corrected by dated notes (evt-0117); ADR-0003 amendment proposed only (evt-0119); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123) |
 | `v0.1-lapw-foundation` | closed | `plans/v0.1-lapw-foundation/plan.v1.md`, accepted | superseded by v0.2 |
 | `v0.2-isdf-thc` | closed (M-L implementation closed 2026-09-08; cross-code acceptance deferred) | `plans/v0.2-isdf-thc/plan.v1.md`, accepted | deferred: span metric, Dy bcc demo, magnetic+SOC 4c cross-code; successor hf-thc-scf |
 | `v0.3-mto-family` | draft, not authorized | `plans/v0.3-mto-family/plan.v1.md`, draft |  |

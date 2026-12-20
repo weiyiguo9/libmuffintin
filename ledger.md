@@ -4307,3 +4307,66 @@ the ledger counts them (evt-0114, evt-0117) and names only one
 
 - note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 (evt-0110) superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123)
 - note: pymuffintin-mt-bdmk = plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030); G-BDMK-1v2 FAIL evd-0034 (diagnostics evd-0035); C4 premise corrected by dated notes (evt-0117); ADR-0003 amendment proposed only (evt-0119); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123)
+
+## 2026-12-20 · evt-0124 · mt-bdmk D1b landed on main unaccepted (user decision) · actor: user, codex, claude-fable-5-2, claude-opus-5-5
+
+The user's words (2026-12-20), verbatim:
+
+> 八叉树也推送
+
+They answer the question evt-0121 left open: whether "合并" (evt-0120)
+covered the unlanded octree code. The same message asked for the list of
+pending decisions (evt-0123).
+
+Landing: pymuffintin `main` `da5b8bf..1e02beb`, a fast-forward push of
+one commit, `1e02bebca7b5a8cfb2d91446685bf8510458d8eb`
+(`feat(mto): add unaccepted octree projection of periodic nmto density`);
+remote head verified. The three D1b commits `a79e626`, `2ea3b82`, and
+`6f2f65b` (on `a11aac7`) were rebased onto `da5b8bf` and folded into it.
+
+Difference from the D1b reviewed before the G-BDMK-1v2 run: none in the
+projection algorithm, the evaluator contract, the density matrices, the
+serialisation, or the checker's bounds and scoring. The fixture generator
+no longer reads the sampled-control diagnostic that P6 removed.
+
+Fixture regenerated on the new `main` with the same eight-carbon input:
+`tests/data/bdmk/diamond.npz` sha256
+`f6db3d7500b6e884275b2227bbbf02662ef8b5c28f559b08d900b00a0c306631`
+(checked on `1e02beb`), replacing
+`6bfe092f2d53fdf446da7a91fe0ad577f59fa5f896ccfb0cecf010d0148e9126`
+(evd-0034); 67.01 s; occupied charge 31.999999999999996 e/cell;
+represented charge before scaling 32.18803439274972 e/cell; occupied
+bands −0.3592153202 to 0.2163644793 Ha; OMT constant 0.1761994917 Ha;
+weighted RMS 0.1091435383 Ha; libmuffintin `03e4fc1`. These agree with
+the conventional-cell first-step records of evd-0036 (V0 0.176199492 Ha,
+RMS 0.109143538 Ha, N_rep 32.18803439 e/cell).
+
+Checks actually run, none of them a gate:
+- On the reviewed local commit `fc553e6`: 37 focused serial tests passed
+  (the first invocation passed 36 and failed one hydrogen-checkpoint case
+  on an input file missing from the temporary test layout; after staging
+  that file the case was rerun alone and passed), and the 5 MPI tests
+  passed on each of two ranks.
+- `fc553e6` became `1e02beb` by a wording-only amend: README, data README,
+  and docstrings now state the status without naming who asked and
+  without the stage name, and the commit body was reworded. Checked here:
+  6 files, 25 insertions and 18 deletions, all prose; the fixture is
+  byte-identical.
+- On `1e02beb` only `tests/test_mt_bdmk_projection.py` was rerun: 2
+  passed. This is the lead's report; there is no log for it in the
+  packet.
+
+No gate was run. G-BDMK-1v2 stays FAIL (evd-0034); no replacement gate
+exists. The landed README, data README, and docstrings state that the
+projection is unaccepted and that the gate has not been rerun on the
+current fixture.
+
+Evidence: `evidence/2026-12-20-mt-bdmk-d1b-land/`, copied from
+`/tmp/nmto-lead/D1b-land/`. That review packet describes `fc553e6`,
+before the wording amend; its `stage.patch` is the patch of `fc553e6` and
+is not copied.
+
+ADR-0008 B1 carries a dated factual line on this landing; the item stays
+open.
+
+- state: pymuffintin-mt-bdmk = D1b landed unaccepted on main 1e02beb (evt-0124); G-BDMK-1v2 FAIL evd-0034; no replacement gate; route and criteria open (ADR-0008 B1–B7); G-BDMK-2, D3, G-BDMK-3 unstarted

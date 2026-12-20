@@ -1,0 +1,132 @@
+
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
+export PYTHONPATH="$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export TBLIS_DIR="$(brew --prefix tblis)"
+export PYTHONDONTWRITEBYTECODE=1
+/usr/bin/time -p /opt/homebrew/bin/python3 -S -u tests/bdmk_fixture.py
+radial.reference 0.5186206670477986
+radial.solve 0.00244508299510926
+nmto.periodic_samples 0.008769124979153275
+nmto.matrices 0.004265791038051248
+nmto.full_potential 28.410658917040564
+nmto.bands.corrected 0.001543666934594512
+nmto.density 23.118315165978856
+nmto.density.normalization 0.0038147090235725045
+extended core mesh (8, 818) outer radius 6.7694752157198
+N_occ 31.999999999999996 regional N_rep 32.18803439274972
+occupied band range (Ha) -0.3592153202359263 0.21636447934497557
+OMT free modes per active shell 2
+OMT constant (Ha) 0.1761994917093716 weighted RMS (Ha) 0.10914353830381349
+k weights [1.] operations 192
+/Users/zerozaki07/tmp/pymuffintin-mt-bdmk/tests/data/bdmk/diamond.npz 571733 bytes
+real 67.01
+user 63.10
+sys 2.86
+shasum -a 256 tests/data/bdmk/diamond.npz
+f6db3d7500b6e884275b2227bbbf02662ef8b5c28f559b08d900b00a0c306631  tests/data/bdmk/diamond.npz
++zsh:5> stage=+zsh:5> mktemp -d /tmp/bdmk-land-tests.XXXXXXXX
++zsh:5> stage=/tmp/bdmk-land-tests.W7R9tJLc 
++zsh:6> mkdir -p /tmp/bdmk-land-tests.W7R9tJLc/pymuffintin/tests /tmp/bdmk-land-tests.W7R9tJLc/libmuffintin/python/tests/fixtures
++zsh:7> cp tests/test_mto_hydrogen_checkpoint.py tests/test_nmto_mpi.py /tmp/bdmk-land-tests.W7R9tJLc/pymuffintin/tests/
++zsh:8> cp ../libmuffintin-03e4fc1/python/tests/fixtures/hydrogen_checkpoint.toml /tmp/bdmk-land-tests.W7R9tJLc/libmuffintin/python/tests/fixtures/
++zsh:9> unalias python
++zsh:9> :
++zsh:10> unalias python3
++zsh:10> :
++zsh:11> export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
++zsh:12> export PYTHONPATH=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk/src:/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv/lib/python3.14/site-packages
++zsh:13> export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
++zsh:14> brew --prefix tblis
++zsh:14> export TBLIS_DIR=/opt/homebrew/opt/tblis
++zsh:15> export PYTHONDONTWRITEBYTECODE=1
++zsh:16> /opt/homebrew/bin/python3 -S -m pytest -q -s -p no:cacheprovider tests/test_mt_bdmk.py tests/test_mt_bdmk_projection.py tests/test_mt_bdmk_xc.py tests/test_nmto_diamond.py tests/test_nmto_full_potential.py tests/test_nmto_scf_input.py tests/test_omt.py /tmp/bdmk-land-tests.W7R9tJLc/pymuffintin/tests/test_mto_hydrogen_checkpoint.py
+one center vs Ewald: potential=1.46161e-13 Ha, energy=4.88720e-12 coulomb=9.72300e-12 madelung=5.12923e-14 Ha/atom, pre_removal_charge=6.01506e-13 e/cell
+.overlap vs Ewald: potential=1.80123e-12 Ha, energy=9.75531e-12 coulomb=1.71434e-11 madelung=2.36700e-12 Ha/atom, pre_removal_charge=8.18549e-12 e/cell
+.overlap 2 alpha vs alpha: potential=7.82929e-13 Ha, energy=3.08598e-12 coulomb=6.24989e-12 madelung=7.81597e-14 Ha/atom, pre_removal_charge=8.22503e-12 e/cell
+...uniform 32^3 vs 48^3: max change=2.22045e-16 Ha
+smooth: E_xc=0.00000e+00 nV_xc=0.00000e+00 V_xc=1.11022e-16 Ha
+.radial x Lebedev (64,29) vs (96,41): max change=1.37668e-14 Ha
+without overlay: |errors|=[0.00234102 0.0031061 ] Ha
+R=1.2: E_xc=1.44844e-11 nV_xc=1.90132e-11 V_xc=1.53074e-09 Ha
+R=1.55: E_xc=1.04876e-11 nV_xc=1.36691e-11 V_xc=1.53074e-09 Ha
+radius change: E_xc=3.99680e-12 nV_xc=5.34417e-12 Ha
+..............................F
+=================================== FAILURES ===================================
+_ test_frozen_hydrogen_n2_s_nmto_agrees_with_gamma_lapw_within_2_millihartree __
+
+    def test_frozen_hydrogen_n2_s_nmto_agrees_with_gamma_lapw_within_2_millihartree() -> None:
+        physics = _checkpoint_physics()
+        energies = np.array([-0.18, -0.14, -0.10])
+        radial = physics.sample_frozen_scalar_radials("H-1", 0, energies)
+    
+        centers = 8.0 * np.array(list(product(range(-2, 3), repeat=3)), dtype=float)
+        radii = np.ones(len(centers))
+        slopes = []
+        slope_derivatives = []
+        for energy in energies:
+            _, slope, slope_derivative = usw_matrices_with_energy_derivative(
+                energy, centers, radii, (RealHarmonic(0, 0),)
+            )
+            slopes.append(cluster_bloch_sum(slope, centers, 1))
+            slope_derivatives.append(cluster_bloch_sum(slope_derivative, centers, 1))
+    
+        boundary = radial["boundary_radial"]
+        boundary_energy = radial["energy_derivative_boundary_radial"]
+        jets = BoundaryJets(
+            inverse_masses=np.full((len(energies), 1), 0.5),
+            energy_inverse_masses=np.zeros((len(energies), 1)),
+            kink_radii=np.ones(1),
+            values=boundary[:, 0, None],
+            radial_derivatives=boundary[:, 1, None],
+            energy_derivatives=boundary_energy[:, 0, None],
+            energy_radial_derivatives=boundary_energy[:, 1, None],
+        )
+        kinks = build_kink_mesh(
+            energies,
+            np.stack(slopes),
+            np.stack(slope_derivatives),
+            jets,
+            np.ones(1),
+        )
+        nmto_energy = float(build_nmto(kinks).lowdin.hamiltonian[0, 0].real)
+    
+>       product_input = physics.scalar_product_input(
+            FIXTURES / "hydrogen_nmto_input.toml", q=[0.0, 0.0, 0.0]
+        )
+E       ValueError: could not read input file "/private/tmp/bdmk-land-tests.W7R9tJLc/libmuffintin/python/tests/fixtures/hydrogen_nmto_input.toml": No such file or directory (os error 2)
+
+/tmp/bdmk-land-tests.W7R9tJLc/pymuffintin/tests/test_mto_hydrogen_checkpoint.py:105: ValueError
+=========================== short test summary info ============================
+FAILED ::test_frozen_hydrogen_n2_s_nmto_agrees_with_gamma_lapw_within_2_millihartree
+1 failed, 36 passed in 88.67s (0:01:28)
++zsh:5> stage=/tmp/bdmk-land-tests.W7R9tJLc 
++zsh:6> cp ../libmuffintin-03e4fc1/python/tests/fixtures/hydrogen_nmto_input.toml /tmp/bdmk-land-tests.W7R9tJLc/libmuffintin/python/tests/fixtures/
++zsh:7> unalias python
++zsh:7> :
++zsh:8> unalias python3
++zsh:8> :
++zsh:9> export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
++zsh:10> export PYTHONPATH=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk/src:/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv/lib/python3.14/site-packages
++zsh:11> export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
++zsh:12> brew --prefix tblis
++zsh:12> export TBLIS_DIR=/opt/homebrew/opt/tblis
++zsh:13> export PYTHONDONTWRITEBYTECODE=1
++zsh:14> /opt/homebrew/bin/python3 -S -m pytest -q -s -p no:cacheprovider /tmp/bdmk-land-tests.W7R9tJLc/pymuffintin/tests/test_mto_hydrogen_checkpoint.py::test_frozen_hydrogen_n2_s_nmto_agrees_with_gamma_lapw_within_2_millihartree
+.
+1 passed in 5.25s
++zsh:15> unalias python
++zsh:15> :
++zsh:16> unalias python3
++zsh:16> :
++zsh:17> mpiexec -n 2 /opt/homebrew/bin/python3 -S -m mpi4py -m pytest -q -s -p no:cacheprovider /tmp/bdmk-land-tests.W7R9tJLc/pymuffintin/tests/test_nmto_mpi.py
+.........
+5 passed in 1.61s
+.
+5 passed in 1.61s
++zsh:18> rm /tmp/bdmk-land-tests.W7R9tJLc/libmuffintin/python/tests/fixtures/hydrogen_nmto_input.toml
++zsh:19> rm /tmp/bdmk-land-tests.W7R9tJLc/pymuffintin/tests/test_mto_hydrogen_checkpoint.py /tmp/bdmk-land-tests.W7R9tJLc/pymuffintin/tests/test_nmto_mpi.py /tmp/bdmk-land-tests.W7R9tJLc/libmuffintin/python/tests/fixtures/hydrogen_checkpoint.toml
++zsh:20> rmdir /tmp/bdmk-land-tests.W7R9tJLc/pymuffintin/tests /tmp/bdmk-land-tests.W7R9tJLc/pymuffintin /tmp/bdmk-land-tests.W7R9tJLc/libmuffintin/python/tests/fixtures /tmp/bdmk-land-tests.W7R9tJLc/libmuffintin/python/tests /tmp/bdmk-land-tests.W7R9tJLc/libmuffintin/python /tmp/bdmk-land-tests.W7R9tJLc/libmuffintin /tmp/bdmk-land-tests.W7R9tJLc

@@ -1,0 +1,371 @@
+1:  a79e626 ! 1:  fc553e6 feat(mto): project frozen periodic nmto density on the octree
+    @@ Metadata
+     Author: weiyiguo9 <108939248+weiyiguo9@users.noreply.github.com>
+     
+      ## Commit message ##
+    -    feat(mto): project frozen periodic nmto density on the octree
+    +    feat(mto): add unaccepted octree projection of periodic nmto density
+     
+    -    - Start project_nmto_density in the evaluator's zero-origin periodic
+    -      cell. Sample raw_density with unweighted corrected density matrices
+    -      and pass the active operations to the tree, avoiding a second group
+    -      average or any represented-charge scaling.
+    -    - Freeze the first regional-fft solve for eight-site cubic carbon with
+    -      three energy nodes, schroedinger radials and OMT shells from 1.4 to
+    -      1.75 bohr. Retain radial inputs, the matrix solution, core tables and
+    -      a generator so later changes to the potential do not move the target.
+    -    - Check the independent direct density on a spherical quadrature
+    -      extending to diamond Voronoi faces. Include the inner ball for charge
+    -      and exclude r < 0.2a for the relative errors. Stop on proof of a leaf
+    -      budget overrun and label preceding-tree diagnostics separately.
+    -    - Tests: 2 passed in tests/test_mt_bdmk_projection.py. They exercise
+    -      frozen density replay, a restricted active group with repeated indices
+    -      and independent volume and spherical-cut integration.
+    +    - Sample the raw IBZ density on new leaf batches and apply the
+    +      active symmetry operations to node cubes. Use unweighted density
+    +      matrices from the corrected solve and retain the unscaled charge.
+    +    - Freeze the eight-carbon first step with the continuous OMT fit.
+    +      Store clamped radial data, analytic continuations and extended
+    +      cores. Report the two free shell modes instead of the retired
+    +      sampled control counts.
+    +    - G-BDMK-1v2 failed on the previous fixture: the next partition
+    +      required 8352 leaves against a budget of 4096. At the user's
+    +      instruction the projection lands unaccepted, without a gate rerun
+    +      on the regenerated P6 fixture. Keep the standalone bounds intact.
+    +    - Tests: 37 focused serial cases passed, including replay, symmetry,
+    +      quadrature geometry, electrostatics, XC and NMTO. The hydrogen
+    +      case passed after staging its missing input. All five MPI tests
+    +      passed on each of two ranks. These are not acceptance results.
+     
+      ## README.md ##
+     @@ README.md: from the grid is accepted only if `fractional_positions` proves that
+      the exact shift permutes sites within their crystallographic orbits.
+      `translation_correction` reports the largest fractional adjustment.
+      
+    ++**Periodic NMTO octree projection is unaccepted.** Its acceptance gate
+    ++`G-BDMK-1v2` failed on the previous fixture: refinement required at least
+    ++8,352 leaves against a budget of 4,096. At the user's request the code
+    ++lands without a gate rerun on the regenerated P6 fixture.
+    ++
+     +For periodic NMTO bands, pass the basis evaluator and the **unweighted**
+     +matrices from `nmto_density_matrices(bands, occupations)` after the
+     +corrected solve to `pymuffintin.mto.mt_bdmk_projection.project_nmto_density`.
+    @@ README.md: from the grid is accepted only if `fractional_positions` proves that
+     
+      ## src/pymuffintin/mto/mt_bdmk_projection.py (new) ##
+     @@
+    -+"""Project the corrected periodic NMTO valence density without charge scaling."""
+    ++"""Project the corrected periodic NMTO valence density without charge scaling.
+    ++
+    ++Unaccepted: G-BDMK-1v2 exceeded the 4096-leaf budget. The user requested
+    ++landing this projection without rerunning the gate on the P6 fixture.
+    ++"""
+     +
+     +from __future__ import annotations
+     +
+    @@ src/pymuffintin/mto/mt_bdmk_projection.py (new)
+     
+      ## tests/bdmk_fixture.py (new) ##
+     @@
+    -+"""Freeze or load the first corrected regional-fft solve of cubic OMT diamond."""
+    ++"""Freeze or load the first corrected regional-fft solve of cubic OMT diamond.
+    ++
+    ++G-BDMK-1v2 exceeded the leaf budget on the previous fixture. The user
+    ++requested landing the unaccepted projection without rerunning that gate
+    ++on this regenerated fixture.
+    ++"""
+     +
+     +from dataclasses import fields
+     +from pathlib import Path
+     +
+     +import numpy as np
+     +
+    -+from pymuffintin.mto import LowdinResult, NmtoResult, PeriodicNmtoBasisEvaluator, RealHarmonic
+    ++from pymuffintin.mto import (
+    ++    FreeContinuation, LowdinResult, NmtoResult, PeriodicNmtoBasisEvaluator, RealHarmonic,
+    ++    exponential_mesh,
+    ++)
+     +from pymuffintin.mto.density import ScalarRadialSamples
+     +from pymuffintin.mto.periodic import PeriodicUswGeometry
+     +from pymuffintin.symmetry import SymmetryDataset
+    @@ tests/bdmk_fixture.py (new)
+     +
+     +def load_diamond() -> tuple[PeriodicNmtoBasisEvaluator, np.ndarray]:
+     +    """Rebuild only the free envelopes. No native potential or band solve."""
+    -+    with np.load(ARCHIVE) as data:
+    ++    with np.load(ARCHIVE, allow_pickle=False) as data:
+     +        def unpack(prefix, cls):
+     +            result = {}
+     +            for item in fields(cls):
+    @@ tests/bdmk_fixture.py (new)
+     +
+     +        arrays = {key: data[key] for key in EVALUATOR_ARRAYS}
+     +        channels = tuple(RealHarmonic(l, m) for l, m in data["channels"].tolist())
+    -+        radials = {
+    -+            (site, l): ScalarRadialSamples(**unpack(f"radial.{site}.{l}.", ScalarRadialSamples))
+    -+            for site, l in data["radial_keys"].tolist()
+    -+        }
+    ++        radials = {}
+    ++        for site, l in data["radial_keys"].tolist():
+    ++            prefix = f"radial.{site}.{l}."
+    ++            radials[site, l] = ScalarRadialSamples(
+    ++                **unpack(prefix, ScalarRadialSamples),
+    ++                outer_derivatives=data[prefix + "outer_derivatives"],
+    ++                continuation=FreeContinuation(**unpack(prefix + "continuation.", FreeContinuation)),
+    ++            )
+     +        samples = []
+     +        results = []
+     +        for i, k in enumerate(arrays["k_cartesian"]):
+    @@ tests/bdmk_fixture.py (new)
+     +        return evaluator, data["density_matrices"]
+     +
+     +
+    -+def _problem():
+    -+    import libmuffintin as mt
+    -+    from pymuffintin.mto import NmtoScfInput, NmtoScfSettings
+    -+
+    -+    lattice = np.eye(3) * 6.740879853675
+    -+    fcc = np.array([[0., 0., 0.], [0., .5, .5], [.5, 0., .5], [.5, .5, 0.]])
+    -+    positions = np.concatenate((fcc, fcc + .25))
+    -+    ids = [f"C-{i + 1}" for i in range(8)]
+    -+    hard = np.full(8, 1.4)
+    -+    increment = np.log(1.25) / 16
+    -+    mesh = (1.4 * np.exp(-704 * increment), increment, 705)
+    -+    equations = ["schroedinger"] * 8
+    -+    structure = mt.Structure(
+    -+        lattice=lattice.tolist(), site_ids=ids, atomic_numbers=[6] * 8,
+    -+        fractional_positions=positions.tolist(), radial_equations=equations,
+    -+        radial_meshes=[mesh] * 8, linearization_energies=[[(0, -.3), (1, .1)]] * 8,
+    -+    )
+    -+    layout = mt.RegionalFieldLayout.from_g_cutoff(structure, g_cutoff=4., muffin_tin_l_max=2)
+    -+    controls = mt.FreeAtomControls(
+    -+        mesh_first=1e-6, mesh_log_increment=.01, mesh_point_count=1683,
+    -+        mixing=.3, potential_tolerance=2e-5, tail_tolerance=1e-7,
+    -+        max_iterations=120, angular_points=50,
+    -+    )
+    -+    start = mt.materialize_atomic_start(
+    -+        structure, layout, xc="lda-pw92", free_atom_controls=controls
+    -+    )
+    -+    density = mt.CheckpointPhysics(start.checkpoint).restart_density()
+    -+    core = mt.CoreStation([
+    -+        mt.CoreSite(i, name, [mt.CoreState(1, -1, 2.)]) for i, name in enumerate(ids)
+    ++def _solve_carbon_cores(problem, potential):
+    ++    """Keep the full 1s profiles from the same blocks used to assemble the SCF core."""
+    ++    plan = problem.native.prepare_core_radial_blocks(problem.core_station, potential)
+    ++    data = plan.export()
+    ++    # One occupied shell per site, all on the same extended carbon mesh.
+    ++    radii = np.stack([
+    ++        exponential_mesh(first, increment, count)
+    ++        for first, increment, count in zip(
+    ++            data["mesh_first"], data["mesh_increment"], data["mesh_count"], strict=True
+    ++        )
+     +    ])
+    -+    settings = NmtoScfSettings(
+    -+        electron_count=48., energy_mesh=(-.35, .25, .85),
+    -+        k_mesh=(2, 2, 2), k_shift=(.5, .5, .5), l_max=1, temperature=.02,
+    -+        reciprocal_cutoff=9., lattice_sum_radius=12., reference_energy=-1.,
+    -+        mixing_kind="linear", mixing_history=None, matrix_angular_order=4, xc_angular_order=17,
+    -+        full_potential="regional-fft", reference_potential="omt", potential_radius_scale=1.25,
+    -+    )
+    -+    return NmtoScfInput.from_python(
+    -+        native=mt, structure=structure, field_layout=layout, initial_density=density,
+    -+        core_station=core, lattice=lattice, site_ids=ids, atomic_numbers=[6] * 8,
+    -+        fractional_positions=positions, muffin_tin_radii=hard, potential_sphere_radii=hard * 1.25,
+    -+        g_vectors=density.export_interstitial()["g_vectors"], density_l_max=2,
+    -+        radial_equations=equations, settings=settings,
+    ++    p, q = np.empty_like(radii), np.empty_like(radii)
+    ++    scalars = np.empty((len(radii), 6))
+    ++    for site, _, n, kappa in data["tasks"]:
+    ++        start, stop = data["site_offsets"][site:site + 2]
+    ++        problem.native.solve_core_radial_block(
+    ++            data["potential_values"][start:stop], data["mesh_first"][site],
+    ++            data["mesh_increment"][site], n, kappa, data["nuclear_charges"][site],
+    ++            data["muffin_tin_radii"][site], p[site], q[site], scalars[site],
+    ++            data["speed_of_light"],
+    ++        )
+    ++    core = plan.assemble(
+    ++        scalars[:, 0], p.ravel(), q.ravel(), scalars[:, 1], scalars[:, 2],
+    ++        scalars[:, 3], scalars[:, 4:6],
+     +    )
+    ++    occupations = np.asarray(core.requested_charges())[:, None]
+    ++    return core, radii, occupations * (p**2 + q**2) / (4 * np.pi * radii**2)
+     +
+     +
+     +def freeze() -> None:
+     +    from unittest.mock import patch
+    -+    from pymuffintin.mto import scf
+     +
+    -+    problem = _problem()
+    ++    from nmto_cubic import cubic_diamond_input
+    ++    from pymuffintin.mto import potential as radial_solver, scf
+    ++    from pymuffintin.mto.omt import SHELL_FREE_MODES
+    ++
+    ++    problem = cubic_diamond_input()
+     +    geometries, weights, tables = scf._prepare_periodic_basis(problem, None)
+     +    potential = scf.build_nmto_potential(
+     +        problem.native, problem.initial_density, problem.settings.xc,
+     +        angular_order=problem.settings.xc_angular_order,
+     +    )
+    -+    core = scf.solve_nmto_core(problem.native, problem.core_station, potential)
+    ++    core, core_radii, core_density = _solve_carbon_cores(problem, potential)
+    ++
+    ++    # An InitVar is neither retained on the instance nor listed by fields().
+    ++    outer = {}
+    ++
+    ++    def capture_radial(**kwargs):
+    ++        radial = ScalarRadialSamples(**kwargs)
+    ++        outer[id(radial)] = kwargs["outer_derivatives"]
+    ++        return radial
+    ++
+     +    # Capture exactly what reaches the regional projector, before its
+     +    # represented-charge normalization. Leave the full iteration intact.
+    -+    with patch.object(
+    -+        scf, "assemble_nmto_regional_density", wraps=scf.assemble_nmto_regional_density
+    -+    ) as assemble:
+    ++    with (
+    ++        patch.object(radial_solver, "ScalarRadialSamples", capture_radial),
+    ++        patch.object(
+    ++            scf, "assemble_nmto_regional_density", wraps=scf.assemble_nmto_regional_density
+    ++        ) as assemble,
+    ++    ):
+     +        step = scf._solve_nmto_iteration(
+     +            problem, potential, core, geometries=geometries, k_weights=weights,
+     +            symmetry_tables=tables, timing=lambda phase, t: print(phase, t),
+    @@ tests/bdmk_fixture.py (new)
+     +        lattice_radius=geometries[0].lattice_radius, density_matrices=matrices,
+     +        radial_keys=list(evaluator.radial_samples), atomic_numbers=problem.atomic_numbers,
+     +        eigenvalues=step.bands.energies, occupations=step.occupations.values,
+    ++        core_radii=core_radii, core_density=core_density,
+     +    )
+     +
+     +    def pack(prefix, instance):
+     +        for item in fields(instance):
+    -+            if item.init and item.name != "lowdin":
+    ++            if item.init and item.name not in ("lowdin", "continuation"):
+     +                arrays[prefix + item.name] = getattr(instance, item.name)
+     +
+     +    pack("sym.", evaluator.symmetry)
+    @@ tests/bdmk_fixture.py (new)
+     +        pack(f"result.{i}.", result)
+     +        pack(f"lowdin.{i}.", result.lowdin)
+     +    for (site, l), radial in evaluator.radial_samples.items():
+    -+        pack(f"radial.{site}.{l}.", radial)
+    -+
+    -+    # Retain the same spherical core and nuclei for the later electrostatic gate.
+    -+    export = core.density().export_interstitial()
+    -+    offsets = export["mt_sample_offsets"]
+    -+    monopoles = np.flatnonzero(export["mt_channel_labels"][:, 1] == 0)
+    -+    arrays["core_density"] = np.stack([
+    -+        export["mt_components"][0, offsets[i]:offsets[i + 1]].real for i in monopoles
+    -+    ]) / np.sqrt(4 * np.pi)
+    -+    arrays["core_radii"] = export["mt_mesh_radii"].reshape(len(monopoles), -1)
+    ++        prefix = f"radial.{site}.{l}."
+    ++        pack(prefix, radial)
+    ++        arrays[prefix + "outer_derivatives"] = outer[id(radial)]
+    ++        pack(prefix + "continuation.", radial.continuation)
+    ++
+     +    points = np.array([[.21, .13, .11], [1.5, .1, .2], [3.1, .2, .3]])
+     +    arrays["replay_points"] = points
+     +    arrays["replay_raw_density"] = evaluator.raw_density(points, matrices)
+    -+    np.savez_compressed(ARCHIVE, **arrays)
+    ++    np.savez_compressed(ARCHIVE, allow_pickle=False, **arrays)
+    ++    print("extended core mesh", core_radii.shape, "outer radius", core_radii[0, -1])
+     +    print("N_occ", step.occupations.electron_count, "regional N_rep", step.represented_electrons)
+    ++    # The 16 spin-degenerate valence bands, excluding thermal tails.
+    ++    occupied = step.bands.energies[:, :16]
+    ++    print("occupied band range (Ha)", occupied.min(), occupied.max())
+    ++    print("OMT free modes per active shell", SHELL_FREE_MODES)
+    ++    print("OMT constant (Ha)", step.reference_constant, "weighted RMS (Ha)", step.reference_rms)
+     +    print("k weights", weights, "operations", len(evaluator.symmetry_operation_indices))
+     +    print(ARCHIVE, ARCHIVE.stat().st_size, "bytes")
+     +
+    @@ tests/bdmk_fixture.py (new)
+     
+      ## tests/check_bdmk_1.py (new) ##
+     @@
+    -+"""Standalone G-BDMK-1; never run the acceptance case at pytest collection."""
+    ++"""Standalone octree projection check, not a pytest acceptance test.
+    ++
+    ++G-BDMK-1v2 failed the leaf budget on the pre-P6 fixture. The user requested
+    ++landing the projection unaccepted, without a gate rerun on the P6 fixture.
+    ++"""
+     +
+     +from time import perf_counter
+     +from unittest.mock import patch
+    @@ tests/data/bdmk/README.md (new)
+     @@
+     +# Frozen cubic OMT valence density
+     +
+    ++**The octree projection is unaccepted.** Its acceptance gate
+    ++`G-BDMK-1v2` failed on the previous fixture: the next partition needed
+    ++8,352 leaves, exceeding the 4,096-leaf budget. The user requested
+    ++landing the code without rerunning the gate on this regenerated P6
+    ++fixture. Pytest checks replay and wiring, not acceptance.
+    ++
+     +[The generator and loader](../../bdmk_fixture.py) use the first corrected
+     +`regional-fft` band solve on the neutral atomic superposition, not a
+     +converged SCF density. Production revisions:
+     +
+    -+- pymuffintin `506cc2a1802821911e961fb96c604e934b63582f` (P3, masked
+    -+  interstitial potential)
+    ++- pymuffintin `da5b8bf222dbb6275baf5b2058c43a12f17a1121` (P6,
+    ++  raw interstitial potential and continuous constrained OMT fit)
+     +- libmuffintin `03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e` (release,
+     +  `fft-fftw`); wheel SHA-256
+     +  `6daa5ef629a961b00568d0ae0a738dd1b50819d9bb13f7733f003a360356753f`
+     +- `diamond.npz` SHA-256
+    -+  `9b2d86d05fd65cad50d15dbcd3c8e683e7291acafb62a2d8bec705e138788b48`
+    ++  `f6db3d7500b6e884275b2227bbbf02662ef8b5c28f559b08d900b00a0c306631`
+     +
+     +Run `python tests/bdmk_fixture.py` with the generator from this directory's
+    -+revision and the production sources above to regenerate. The eight carbon
+    -+sites occupy the conventional cubic cell of width 6.740879853675 bohr.
+    ++revision and the production sources above to regenerate. The generator
+    ++uses the [same input](../../nmto_cubic.py) as the first-step diamond test.
+    ++The eight carbon sites occupy a cubic cell of width 6.740879853675 bohr.
+     +All sites use `schroedinger`, a $1s$ core and active $s,p$ channels. There
+     +are 705 radial points through the 1.4 bohr hard radius and 16 more through
+     +the 1.75 bohr potential radius. The 12 bohr real-space cutoff includes
+    @@ tests/data/bdmk/README.md (new)
+     +irreducible point and 192 active spatial operations.
+     +
+     +The archive stores the unweighted density matrices handed to the regional
+    -+projector before charge normalization. It also holds the geometry, symmetry
+    -+and operation indices, radial spline inputs, NMTO matrix results, corrected
+    -+spectrum and occupations, nuclear charges and physical spherical core
+    -+densities. The free periodic envelopes are reconstructed from their geometry
+    -+and energies. Loading does not call the regional potential, radial or band
+    -+solvers and does not require the native extension.
+    ++projector before charge normalization. The [continuous shell fit](../../../doc/01_continuous_omt_fit.md)
+    ++uses one degree-seven polynomial with two free modes per active shell.
+    ++The corrected solve had 32 occupied valence electrons and the unscaled
+    ++regional projection represented 32.18803439. Neither count is the
+    ++independent quadrature reference for the tree.
+    ++
+    ++The radial inputs include the outer slope and curvature used to clamp
+    ++each quintic and the numeric fields of the analytic free continuation.
+    ++The archive also holds the geometry, active symmetry, NMTO matrix results,
+    ++corrected spectrum, occupations and nuclear charges. The same core solve
+    ++used in the iteration supplies the full 818-point radial meshes through
+    ++6.76947522 bohr and the occupied densities $2(P^2+Q^2)/(4\pi r^2)$,
+    ++including the spill beyond the hard sphere. Loading uses no pickle and
+    ++rebuilds the periodic envelopes from geometry and energies without the
+    ++native extension or a new potential, radial or band solve.
+     +
+     +[The standalone check](../../check_bdmk_1.py) uses the direct symmetry
+     +average on a spherical quadrature independent of the tree. From an atom,
+    @@ tests/data/bdmk/diamond.npz (new)
+     
+      ## tests/test_mt_bdmk_projection.py (new) ##
+     @@
+    -+"""Fixture replay, evaluator wiring and independent geometry, not G-BDMK-1."""
+    ++"""Unit tests for replay, evaluator wiring and geometry, not acceptance.
+    ++
+    ++G-BDMK-1v2 failed the leaf budget. The user requested landing the projection
+    ++unaccepted, with no gate rerun on the regenerated P6 fixture.
+    ++"""
+     +
+     +from dataclasses import replace
+     +
+2:  2ea3b82 < -:  ------- test(mto): regenerate the cubic omt fixture with post-p5 radials
+3:  6f2f65b < -:  ------- test(mto): share the fixed cubic diamond input for bdmk replay
