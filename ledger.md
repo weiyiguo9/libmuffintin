@@ -4193,3 +4193,49 @@ the user's to approve; ADR-0003 is unchanged.
 
 State unchanged: fp-nmto P6 passed F1 (evd-0036) and waits for the user
 (evt-0118); mt-bdmk waits for the user's choice of route (evt-0117).
+
+## 2026-12-20 · evt-0120 · fp-nmto P6 landed on main (user decision) · actor: user, codex, claude-fable-5-2, claude-opus-5-5
+
+The lead proposed to the user: (a) land P6, (b) regenerate the
+eight-atom fixture on the new `main`, (c) register a new octree gate
+with a 23,136-leaf budget, (d) run it once (about 3 h). The user's
+answer (2026-12-20), verbatim:
+
+> 合并 不测试了
+
+P6 landed on pymuffintin `main` as `a11aac7..da5b8bf`, a fast-forward
+push of the four commits unchanged: `2d13416`, `12a58a8`, `e09b003`,
+`da5b8bf`. Remote head verified at
+`da5b8bf222dbb6275baf5b2058c43a12f17a1121`. `da5b8bf` is the commit
+G-FPNMTO-F1 passed on (evd-0036). No test or gate was run between that
+pass and the push.
+
+The P5fix gain guard (`a11aac7`, evt-0110) is superseded by P6 and
+deleted in it.
+
+Open with the user, not decided: whether the hard-sphere interior should
+also take part in the least-squares fit (evt-0113). Current behaviour,
+unchanged: the interior is fixed, a departure from standard OMTA.
+
+- state: pymuffintin-fp-nmto = P6 landed on main da5b8bf (evt-0120; F1 PASS evd-0036); open with the user: whether the hard-sphere interior joins the fit (default unchanged: interior fixed)
+- note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 (evt-0110) superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120)
+
+## 2026-12-20 · evt-0121 · mt-bdmk after the user's "合并 不测试了": no replacement gate; D1b unlanded · actor: user, codex, claude-fable-5-2, claude-opus-5-5
+
+Following the same user words (evt-0120), the proposed replacement
+octree gate with a 23,136-leaf budget is not registered and not run; no
+gate ID is created for it. G-BDMK-1v2 stays FAIL (evd-0034); nothing
+supersedes it.
+
+D1b stays unlanded on its branch: `a79e626`, `2ea3b82`, `6f2f65b` on base
+`a11aac7`, unpushed. It is not rebased onto `da5b8bf`: P6 changed the
+OMT fit interface, so the fixture generator would need rework and the
+fixture regenerating before D1b could land.
+
+Open question put to the user, not a decision either way: whether
+"合并" was meant to cover this unlanded octree code. G-BDMK-2, D3, and
+G-BDMK-3 remain unstarted. The ADR-0003 amendment of evt-0119 is still
+only proposed; ADR-0003 is unchanged.
+
+- state: pymuffintin-mt-bdmk = held: D1b unlanded (a79e626, 2ea3b82, 6f2f65b on a11aac7, unpushed, not rebased onto da5b8bf); G-BDMK-1v2 FAIL evd-0034; no replacement gate registered or run (evt-0121); open with the user: whether "合并" covers the unlanded octree code; G-BDMK-2, D3, G-BDMK-3 unstarted
+- note: pymuffintin-mt-bdmk = plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030); G-BDMK-1v2 FAIL evd-0034 (diagnostics evd-0035); C4 premise corrected by dated notes (evt-0117); ADR-0003 amendment proposed only (evt-0119)
