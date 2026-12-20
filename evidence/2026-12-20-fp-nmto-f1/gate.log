@@ -1,0 +1,101 @@
+G-FPNMTO-F1 | class A | P6 | plan.v3 §4, evt-0116 | single formal run
+pymuffintin: da5b8bf222dbb6275baf5b2058c43a12f17a1121 (fp-nmto-p6, clean)
+libmuffintin: 03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e
+native: /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1/lib/python3.14/site-packages/libmuffintin/_native.abi3.so
+module SHA256: b441dac0196833ca7cf46d8de650bef49785cc072b6ca83a32d9955b67db86f2
+cwd: /Users/zerozaki07/tmp/pymuffintin-fp-nmto
+environment (zsh):
+set -eo pipefail
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PATH="$VIRTUAL_ENV/bin:$PATH"
+packet=/tmp/nmto-lead/P6
+export PYTHONPATH="$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+export TBLIS_DIR="$(brew --prefix tblis)"
+
+command: /opt/homebrew/bin/python3 -S tests/check_nmto_f1.py
+
+Preregistered quantities, references and bounds (harness plan.v3 §4):
+difference over the whole closed shell interval per site, from the
+degree-seven tail difference evaluated at both endpoints and all real
+interior stationary points (roots of the degree-six derivative). $V_0$ is
+reported separately. No
+fitted shifts, rescaling, site averaging, or forced equivalences.
+Nonfinite values, a failed solve, or a changed problem do not pass.
+
+G-FPNMTO-F1  class=A (after P6, one run on the P6 landing commit; push on PASS only)
+  Q1: independent radial projection. One site in a cubic box of side 6 bohr,
+      a = 1, s = 1.5 bohr, x = (r - a)/(s - a); the 17 geometric nodes are
+      evaluation points, not trial knots; target U = g(r) + h(r) K4(n) on the
+      shell with
+      g = C - 0.4 (1 - x)^3 (1 + 2x + x^3) + 8 x^3 (1 - x)^3 (2x - 1)^2 Ha
+      (degree eight, so not exactly representable; neither jet changes),
+      C = 0.2 Ha, h = 16 x^3 (1 - x)^3,
+      K4 = sum_i n_i^4 - 3/5; U = C outside the potential sphere; spherical
+      interior carrying the exact g(a), g'(a), g''(a) pins; V0 variable with
+      the exterior volume term. The field enters through its shell moments
+      and exact exterior integrals, not an FFT truncation of a compact
+      radial function.
+  ref: independent 1D solve: one degree-seven Legendre polynomial on [a, s]
+       with an independent scalar V0, the same six endpoint equations, and the
+       exterior volume term, solved by constrained QR / weighted least squares
+       (not the production Hermite lift or Gram), minimizing
+       4 pi int_a^s r^2 (g - V0 - v)^2 dr + (Omega - 4 pi s^3/3)(C - V0)^2
+       with 16-point GL (exact for this polynomial integrand)
+  bound: max over the whole tail [a, s] of |v - v_1D| <= 1e-10 Ha
+
+  Q2: symmetry and cell representation on one manufactured diamond field.
+      Conventional side A = 6.740879853675 bohr; fcc primitive rows
+      (A/2)(0,1,1) and cyclic permutations; sites 0 and (A/4)(1,1,1) and the
+      four fcc translations of the pair in the conventional cell; in both
+      cells a = 1.4, s = 1.75 bohr, 16 geometric shell panels, and the same
+      705-node interior mesh ending at a (log increment log(1.25)/16); no
+      site tying; the 16 panels are sampling only, and both cells fit two
+      free coefficients per active site. U_0 = 0.2 Ha and, for all
+      signed/permuted conventional
+      triples n with |n|^2 in {3, 8, 11, 16}, G = 2 pi n / A,
+      U_G = 0.02 exp(-|n|^2/10) (1/8) sum_{j=1..8} exp(-i G.R_j) Ha; the same
+      physical list in the primitive reciprocal basis; G and -G retained.
+      Interior target in both cells: the field's finite MT projection
+      M_{J,lm}(t) = 4 pi i^l sum_G U_G exp(i G.J) j_l(|G| t) Y*_lm(G^) through
+      l = 4 with complete multiplets (monopole only for G = 0), generated
+      independently at each centre and passed through the common interpolation
+      and jet stencil. Identical origin, angular conventions, raw bandwidth
+      envelope 4, and integration orders in both cells.
+  ref: exact diamond symmetry of the unique minimiser (an invariance check,
+       not an independent solver; a common biased projection could pass)
+  bound: largest pairwise site-tail difference within each cell <= 1e-10 Ha;
+         largest mapped primitive/conventional tail difference and
+         |Delta V0| <= 1e-9 Ha
+
+  Q3: quadrature stability on the two tracked first-step inputs,
+      tests/test_nmto_baseline.py:diamond_input("omt", ...) (2 C, KH, six
+      panels, 459 modes) and tests/nmto_cubic.py:cubic_diamond_input()
+      (8 C, Schroedinger, sixteen panels, 341 modes). First-step field built
+      once per input; raw coefficients, knots, pins, MT data, cut geometry,
+      solver, and NUFFT precision reused. The production rule against all
+      integration orders doubled jointly, with the exact j0 angular mean at
+      both and no Lebedev order. Production orders for degree seven:
+      concentric Gram GL9, bipolar GL9 x GL5, whole-shell radial GL11, raw
+      lens (GL r, GL z, azimuths) (29, 12, 24) primitive and (25, 10, 20)
+      conventional, MT lens (12, 7), MT norm GL7. No change to the FFT layout,
+      radial representation, XC, or matrix angular order; no SCF at the
+      doubled orders.
+  ref: the doubled-order result (a dependent convergence comparator, neither
+       exact nor independent)
+  bound: max(|Delta V0|, max_R ||Delta v_R||_inf) <= 1e-7 Ha for each input
+
+Runner output (stdout and stderr):
+G-FPNMTO-F1, class A; solver: /Users/zerozaki07/tmp/pymuffintin-fp-nmto/src/pymuffintin/mto/potential.py
+Q1: tail max 7.89052628125e-16 Ha (limit 1e-10); V_0=0.200068239477 Ha; independent V_0=0.200068239477 Ha
+Q2: primitive site max 1.47798440153e-15 Ha; conventional site max 2.9681118674e-15 Ha (limit 1e-10)
+Q2: mapped tail max 3.12510434197e-15 Ha; |delta V_0|=8.32667268469e-17 Ha (limit 1e-09); V_0 primitive=0.179187724018, conventional=0.179187724018 Ha
+Q3 primitive: tail max 5.14796538731e-14 Ha; |delta V_0|=6.66133814775e-16 Ha (limit 1e-07); V_0 production=0.414753294548, raised=0.414753294548 Ha
+Q3 primitive: scaled Gram condition production=1.76890795533, raised=1.76890795533; |delta interstitial integral|=0, max |delta shell moment|=1.7763568394e-15 Ha bohr^3; |delta target squared norm|=0 Ha^2 bohr^3
+Q3 conventional: tail max 8.56467674559e-14 Ha; |delta V_0|=1.38777878078e-16 Ha (limit 1e-07); V_0 production=0.176199491709, raised=0.176199491709 Ha
+Q3 conventional: scaled Gram condition production=1.76890795533, raised=1.76890795533; |delta interstitial integral|=0, max |delta shell moment|=1.11022302463e-15 Ha bohr^3; |delta target squared norm|=0 Ha^2 bohr^3
+Q1=True, Q2=True, Q3 primitive=True, Q3 conventional=True
+DIGIT / PASS

@@ -4073,3 +4073,65 @@ Either would be a new gate ID with bounds fixed before its run.
 
 - state: pymuffintin-mt-bdmk = held: waits for the user's choice between options A and B (evt-0117) and, in any case, for fp-nmto P6 to land, because the frozen fixture must be regenerated on it; G-BDMK-1v2 FAIL evd-0034 (diagnostics evd-0035); D1b not landed (6f2f65b, unpushed)
 - note: pymuffintin-mt-bdmk = plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030); G-BDMK-1v2 FAIL evd-0034 (diagnostics evd-0035), 4096 budget assessed unattainable (lead, evt-0117); C4 premise corrected by dated notes (evt-0117)
+
+## 2026-12-20 · evd-0036 · pymuffintin-fp-nmto G-FPNMTO-F1 · pymuffintin fp-nmto-p6 da5b8bf (unpushed) / libmuffintin 03e4fc1
+
+```text
+DIGIT / PASS
+Q: P6 continuous constrained OMT fit, one degree-seven polynomial per active shell (Hermite
+   lift plus two bubble modes), as preregistered in plan.v3 §4 (revised before the run,
+   evt-0116); the runner prints that text before the scores; class: A
+ref: Q1 independent degree-seven Legendre constrained QR / weighted least squares;
+     Q2 exact symmetry of the unique minimiser (invariance check, not an independent solver);
+     Q3 all integration orders doubled jointly (dependent comparator)
+bound and Delta (Ha):
+  Q1 whole-tail max |v - v_1D|                     7.89052628125e-16 <= 1e-10
+  Q2 site-tail max, primitive                      1.47798440153e-15 <= 1e-10
+  Q2 site-tail max, conventional                   2.96811186740e-15 <= 1e-10
+  Q2 mapped primitive/conventional tail max        3.12510434197e-15 <= 1e-9
+  Q2 |Delta V0| between cells                      8.32667268469e-17 <= 1e-9
+  Q3 primitive tail max / |Delta V0|               5.14796538731e-14 / 6.66133814775e-16 <= 1e-7
+  Q3 conventional tail max / |Delta V0|            8.56467674559e-14 / 1.38777878078e-16 <= 1e-7
+max d: 2.97e-5 (Q2 conventional site tails)
+unscored: scaled Gram condition 1.76890795533 at both orders in both Q3 cells; max shell-moment
+  change 1.7763568394e-15 (primitive) and 1.11022302463e-15 (conventional) Ha bohr^3;
+  interstitial-integral and target-norm changes 0; Q1 V0 0.200068239477 Ha (production and
+  independent); Q2 V0 0.179187724018 Ha in both cells; Q3 V0 0.414753294548 (primitive) and
+  0.176199491709 Ha (conventional) at both orders
+first-step records against a11aac7 (packet table; not scored): V0 0.414753295 / 0.176199492 Ha;
+  continuous RMS 0.214582857 / 0.109143538 Ha (+6.10 % / +8.16 % against the unlanded
+  native-knot space); peak slope 7.69462 / 4.12006 Ha/bohr; peak curvature 145.393 / 81.254
+  Ha/bohr^2; max site disparity 0.433142 -> 1.2772e-5 Ha (primitive) and 0.086069 ->
+  1.5567e-5 Ha (conventional); unnormalized N_rep 7.48446243 / 32.18803439 e/cell; max band
+  change 2.06927 / 0.40444 mHa; Delta E_tot -3.95702 / -0.53071 mHa/atom (primitive /
+  conventional)
+focused tests before the run: 30 serial, 7 per rank on two MPI ranks (final files before commit)
+pymuffintin: fp-nmto-p6 da5b8bf222dbb6275baf5b2058c43a12f17a1121, clean, on main a11aac7
+  (2d13416, 12a58a8, e09b003, da5b8bf); not pushed
+libmuffintin: 03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e; native module sha256
+  b441dac0196833ca7cf46d8de650bef49785cc072b6ca83a32d9955b67db86f2
+venv: /Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1; OMP/OPENBLAS/VECLIB/TBLIS/RAYON_NUM_THREADS=1;
+  PYTHONPATH=$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages
+command (cwd /Users/zerozaki07/tmp/pymuffintin-fp-nmto):
+  /opt/homebrew/bin/python3 -S tests/check_nmto_f1.py
+log: evidence/2026-12-20-fp-nmto-f1/gate.log (report.md, records.md, tests.log, stat.txt alongside)
+scope: the one formal F1 run on the landing candidate da5b8bf; the pass is closed for that
+       subject; it establishes the three registered properties of this fit and nothing
+       about material accuracy, SCF, or the octree
+```
+
+## 2026-12-20 · evt-0118 · fp-nmto P6 passes G-FPNMTO-F1; landing waits for the user · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+`G-FPNMTO-F1` passed in its one formal run on the landing candidate
+`fp-nmto-p6` `da5b8bf` (evd-0036). Nothing is pushed. Landing waits for
+the user's confirmation of the trial space (one degree-seven polynomial
+per active shell with two free modes, evt-0116) and for the user's answer
+on the fixed hard-sphere interior (evt-0113).
+
+The pass is closed for the subject `da5b8bf`. If the user changes the
+trial space, the changed code is a new subject and F1 runs again on it;
+that run is a new formal run on new code, not a rerun of this closed
+pass, and its result does not replace evd-0036.
+
+- state: pymuffintin-fp-nmto = in progress: P6 G-FPNMTO-F1 PASS evd-0036 on landing candidate da5b8bf (fp-nmto-p6, unpushed); landing waits for the user's confirmation of the trial space (two free modes) and their answer on the fixed interior; a changed trial space is a new subject for F1
+- note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised in place evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105 (runner retired in P6, C4 wording noted evt-0117); fix c71c4fc/a11aac7 evt-0110; F1 PASS evd-0036; closed gates not rerun

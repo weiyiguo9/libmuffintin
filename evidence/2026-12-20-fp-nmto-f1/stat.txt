@@ -1,0 +1,19 @@
+ README.md                             |  81 ++----
+ doc/01_continuous_omt_fit.md          | 429 ++++++++++++++++++++++++++++++++
+ src/pymuffintin/mto/__init__.py       |   2 +
+ src/pymuffintin/mto/_radial_spline.py |  14 --
+ src/pymuffintin/mto/full_potential.py | 136 +++++-----
+ src/pymuffintin/mto/omt.py            | 455 ++++++++++++++++++++++------------
+ src/pymuffintin/mto/omt_projection.py | 261 +++++++++++++++++++
+ src/pymuffintin/mto/potential.py      |  40 +--
+ src/pymuffintin/mto/scf.py            |  10 +-
+ tests/check_nmto_f1.py                | 290 ++++++++++++++++++++++
+ tests/check_nmto_s1.py                |  98 --------
+ tests/data/nmto/README.md             |  18 +-
+ tests/test_mto_hydrogen_checkpoint.py |  26 +-
+ tests/test_nmto_diamond.py            |  11 +-
+ tests/test_nmto_full_potential.py     |   9 +-
+ tests/test_nmto_mpi.py                |  21 +-
+ tests/test_nmto_scf_input.py          |   6 +-
+ tests/test_omt.py                     | 354 +++++++++++++-------------
+ 18 files changed, 1623 insertions(+), 638 deletions(-)
