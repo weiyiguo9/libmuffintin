@@ -3818,3 +3818,58 @@ in 81.04 s; `mpiexec -n 2` on `tests/test_nmto_mpi.py` and
 `tests/test_nmto_potential_mpi.py`, 7 passed on each rank in 6.06 s. The
 packet's `tests.log` (29 serial, pre-commit tree) and `review-tests.log`
 (12 passed) remain the review-stage runs. No state change.
+
+## 2026-12-20 · evt-0113 · user decision: root fix of the OMT shell fit · actor: user, claude-fable-5-2, claude-opus-5-5
+
+The lead reported that the OMT shell fit uses the coarse FFT grid as the
+quadrature of its least-squares objective, with the three consequences
+recorded in the evt-0110 limitation, and asked whether to do the root
+fix. The user's answer (2026-12-20), verbatim, in the form the user
+corrected it to ("早期的公式推导"):
+
+> 做 是需要根治的 这是早期的公式推导有问题导致的
+
+The lead's reading, recorded as the lead's: the early derivation posed
+the fit as a sum over grid samples instead of the continuous
+least-squares problem; a new stage re-derives it and corrects the
+documentation. This answers the open follow-up of evt-0110.
+
+Open: the lead has asked the user whether the remark also covers the
+fixed hard-sphere interior (standard OMTA varies the whole well). Until
+the user answers, the new stage keeps the current trial space.
+
+## 2026-12-20 · evt-0114 · fp-nmto plan.v3: stage P6 and gate G-FPNMTO-F1 registered · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+`plans/pymuffintin-fp-nmto/plan.v3.md` supersedes plan.v2 by adding stage
+`P6`, the continuous constrained OMT fit, and gate `G-FPNMTO-F1`. The
+reviewed design is `evidence/2026-12-20-fp-nmto-p6-design/design.md`
+(evidence rather than the plan directory, which holds only plan versions
+and reference data). The plan carries two review changes the note does
+not: the whole-shell raw moment uses the exact per-mode angular mean
+$`j_0(|\mathbf{G}| r)`$ instead of Lebedev points, and root-only
+assembly is acceptable in `P6`. The `P5fix` gain-15 selection, the
+sampled design, and the anchor are deleted; pymuffintin
+`doc/01_continuous_omt_fit.md` becomes the canonical derivation.
+
+`G-FPNMTO-F1` is registered as proposed, with bounds fixed before any
+run: Q1 independent radial projection, max over the closed shell of
+|v − v_1D| ≤ 1e-10 Ha against an independent 1D constrained
+piecewise-Legendre solve; Q2 within-cell site tails ≤ 1e-10 Ha and mapped
+primitive/conventional tails and |ΔV0| ≤ 1e-9 Ha, referenced to exact
+symmetry of the unique minimiser, not an independent solver; Q3
+max(|ΔV0|, max_R ‖Δv_R‖∞) ≤ 1e-7 Ha on each of the two tracked
+first-step inputs against one jointly raised integration, a dependent
+comparator. The Q3 raised-set line is marked pending wording: the
+implementer supplies it through the lead, and an event records it
+before the run; the inputs and the bound are fixed now. One run on the
+`P6` landing commit, pushed on PASS only. The implementer checked each
+criterion for well-posedness before registration (note §4), because
+three plan.v1 criteria were not. The unscored records are listed in
+plan.v3 §4.
+
+The S1v2 runner `tests/check_nmto_s1.py` calls the replaced fit API and
+will be retired with a history pointer to its recorded revision; evd-0032
+and evt-0105 are unchanged. Closed gates are not rerun.
+
+- state: pymuffintin-fp-nmto = in progress: P6 continuous constrained OMT fit in implementation (Codex fp-nmto, local branch); G-FPNMTO-F1 proposed (Q3 raised-set wording pending); trial space as is until the user answers on the hard-sphere interior (evt-0113)
+- note: pymuffintin-fp-nmto = plan.v3 (evt-0114); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105 (runner to be retired in P6); fix c71c4fc/a11aac7 evt-0110; root fix decided evt-0113; closed gates not rerun
