@@ -7,7 +7,7 @@
 - Repository: `weiyiguo9/pymuffintin` (`main` at `c65361493bb14d0d54525005c623ee9d9a3dfb86`), paired with `weiyiguo9/libmuffintin` (`main` at `f79d2ceeb3f24bbd2961af637466254523938d76`)
 - Status source: false; state lives in `STATUS.md` and `ledger.md`
 
-Status: implementation authorized 2026-12-20 (`evt-0087`); revised in place per `evt-0085` and `evt-0086` before authorization; `G-FPNMTO-R1` stop-iteration condition added in place before its first run per `evt-0091`.
+Status: implementation authorized 2026-12-20 (`evt-0087`); revised in place per `evt-0085` and `evt-0086` before authorization; `G-FPNMTO-R1` stop-iteration condition added in place before its first run per `evt-0091`; dated note on §2.3 item 1 per `evt-0117`.
 Splits the initial monolithic `P0–P7` draft into two focused workstreams: this
 in-place decoupling, MTO code cleanup, unmasked interstitial potential export,
 and radial regularity plan (`pymuffintin-fp-nmto`) and the end-to-end Chebyshev
@@ -139,6 +139,8 @@ $V_{\mathrm{sph},R}(a_R) \neq V_0$ produces an energy-independent jump
 $`\Delta(r u)''(a_R) = 2\bigl(V_0 - V_{\mathrm{sph},R}(a_R)\bigr)(r u)(a_R)`$
 that $\sum_n L_n = I$ does not cancel, leaving orbitals and densities only $C^1$
 at $a_R$.
+
+> Note (2026-12-20, evt-0117): the $C^4$ statement for active-shell `omt` sites, repeated in the `G-FPNMTO-S1` Q2 reference of §5, is corrected: at finite Fourier cutoff the *represented* `"schroedinger"` active-shell OMT density is generically $C^2$, not $C^4$, at both $a_R$ and $s_R$. At $a_R$ the reference layer and the node energies differ, leaving a third-derivative jump that a truncated Fourier correction cannot cancel; at $s_R$ the quintic's third derivative is unconstrained. On the eight-carbon fixture the symmetry-averaged third-derivative jumps are about −0.99, −0.64, −0.85 e/bohr⁶ at 1.4 bohr and −0.19, −0.07, −0.14 e/bohr⁶ at 1.75 bohr (bond, antibond, generic; evd-0035). The text above is kept as written.
 
 **2. Constrained degree-5 shell fit (`omt.py`):** Represent each active shell
 tail $v_R(r)$ on $[a_R, s_R]$ in a degree $5$ B-spline basis with multiplicity

@@ -1,0 +1,25 @@
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
+export PYTHONPATH="$PWD/tests:$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export TBLIS_DIR="$(brew --prefix tblis)"
+export PYTHONDONTWRITEBYTECODE=1
+/opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/D1b/orbit_tails.py
+/tmp/nmto-lead/D1b/orbit_tails.py:17: RuntimeWarning: divide by zero encountered in divide
+  return np.where(j%2==0,1/(1.-j*j),0.)
+orbit size cell min_r center_r upper_r crosses_a crosses_s tail/tol cumulative
+0 32 [0, 0, 0] [0.0, 0.364861, 0.729722, 0.0, 0.0] 6253.33158 32
+15 32 [0, 0, 15] [0.0, 0.364861, 0.729722, 0.0, 0.0] 6253.33527 64
+33 96 [1, 1, 2] [1.031982, 1.381341, 1.737085, 1.0, 1.0] 1.38233938 160
+3 96 [0, 0, 3] [1.263915, 1.50436, 1.787446, 1.0, 1.0] 2.15389793 256
+12 96 [0, 0, 12] [1.263915, 1.50436, 1.787446, 1.0, 1.0] 2.11110302 352
+38 96 [1, 1, 13] [1.031982, 1.381341, 1.737085, 1.0, 0.0] 0.948356137 352
+17 192 [0, 1, 2] [0.942067, 1.246237, 1.576379, 1.0, 1.0] 0.964746669 352
+26 192 [0, 1, 13] [0.942067, 1.246237, 1.576379, 1.0, 0.0] 0.783060117 352
+28 96 [0, 2, 2] [1.19163, 1.50436, 1.836426, 1.0, 1.0] 1.60887706 448
+31 96 [0, 2, 13] [1.19163, 1.50436, 1.836426, 1.0, 1.0] 0.836574459 448
+34 96 [1, 1, 5] [1.263915, 1.618053, 1.976096, 1.0, 1.0] 0.278427534 448
+29 96 [0, 2, 5] [1.397311, 1.724265, 2.063965, 1.0, 1.0] 0.823356892 448
+18 192 [0, 1, 3] [1.332283, 1.618053, 1.930662, 1.0, 1.0] 1.3385745 640

@@ -7,6 +7,8 @@
 - Repository: `weiyiguo9/pymuffintin` (`main` at `8335e95839f99f4b1f099ce1ca5bc6069ac344c3`, fp-nmto `P5`; `D1b` at `mt-bdmk` `09fcac6`, unpushed, to be rebased), paired with `weiyiguo9/libmuffintin` (`main` at `03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e`)
 - Status source: false; state lives in `STATUS.md` and `ledger.md`
 
+Status: dated note on §1 per `evt-0117`.
+
 ## 1. Why the gate is rerun
 
 `G-BDMK-1` ran once on the fp-nmto `P3` evaluator and failed on the leaf
@@ -17,6 +19,8 @@ refinement marks on those sphere surfaces. Plan.v1 §1.3 relies on the
 fp-nmto `P5` addresses; `P5` is on `main` at `8335e95` (`evt-0106`). The
 stored `D1b` fixture cannot be read back after `P5` changed the radial
 sample constructor, so it is regenerated on post-`P5` code.
+
+> Note (2026-12-20, evt-0117): the premise above, that the active-shell density is $C^4$ across both surfaces after `P5`, is corrected: at finite Fourier cutoff the *represented* `"schroedinger"` active-shell OMT density is generically $C^2$, not $C^4$, at both $a_R$ and $s_R$. At $a_R$ the reference layer and the node energies differ, leaving a third-derivative jump that a truncated Fourier correction cannot cancel; at $s_R$ the quintic's third derivative is unconstrained. On the eight-carbon fixture the symmetry-averaged third-derivative jumps are about −0.99, −0.64, −0.85 e/bohr⁶ at 1.4 bohr and −0.19, −0.07, −0.14 e/bohr⁶ at 1.75 bohr (bond, antibond, generic; evd-0035). The text above is kept as written.
 
 The user's words (2026-12-20), verbatim:
 

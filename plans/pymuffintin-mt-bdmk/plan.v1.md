@@ -7,7 +7,7 @@
 - Repository: `weiyiguo9/pymuffintin` (`main` at `c65361493bb14d0d54525005c623ee9d9a3dfb86`), paired with `weiyiguo9/libmuffintin` (`main` at `f79d2ceeb3f24bbd2961af637466254523938d76`)
 - Status source: false; state lives in `STATUS.md` and `ledger.md`
 
-Status: implementation authorized 2026-12-20 (`evt-0087`); revised in place per `evt-0085` and `evt-0086` before authorization; `D3` binding route corrected in place per `evt-0089`; landed `D0` rules, the `D1a`/`D1b` split, and `D2a` sequencing recorded in place per `evt-0093` and `evt-0094`; `D3x` sequencing per `evt-0097`.
+Status: implementation authorized 2026-12-20 (`evt-0087`); revised in place per `evt-0085` and `evt-0086` before authorization; `D3` binding route corrected in place per `evt-0089`; landed `D0` rules, the `D1a`/`D1b` split, and `D2a` sequencing recorded in place per `evt-0093` and `evt-0094`; `D3x` sequencing per `evt-0097`; dated note on §1.3 item 1 per `evt-0117`.
 Companion to `plans/pymuffintin-fp-nmto/plan.v1.md`. Upgrades
 `src/pymuffintin/coulomb/` (and its callers in `tests/test_*dmk*.py`,
 `benchmarks/benchmark_dmk_crossover.py`, `experiment/*dmk*.py`, and `README.md`)
@@ -146,6 +146,9 @@ $\frac{1}{2}(\text{madelung} - \text{coulomb}) = E_{\mathrm{es}} - \int n_e V_{\
    auxiliary radial continuation on the octree plus an atom-centered
    radial–Lebedev difference integral (`D3b`), avoiding $O(h^2)$ surface
    refinement blowup.
+
+   > Note (2026-12-20, evt-0117): the $C^4$ statement for `"schroedinger"` active shells is corrected: at finite Fourier cutoff the *represented* `"schroedinger"` active-shell OMT density is generically $C^2$, not $C^4$, at both $a_R$ and $s_R$. At $a_R$ the reference layer and the node energies differ, leaving a third-derivative jump that a truncated Fourier correction cannot cancel; at $s_R$ the quintic's third derivative is unconstrained. On the eight-carbon fixture the symmetry-averaged third-derivative jumps are about −0.99, −0.64, −0.85 e/bohr⁶ at 1.4 bohr and −0.19, −0.07, −0.14 e/bohr⁶ at 1.75 bohr (bond, antibond, generic; evd-0035). The text above is kept as written.
+
 2. **Nonlinear XC overlay (`lda-pw92` first):** Because $E_{\mathrm{xc}}[n_v + n_c]$
    and $V_{\mathrm{xc}}[n_v + n_c]$ are nonlinear and $n_c$ is localized on the
    exponential radial mesh, evaluate XC via a smooth radial partition-of-unity

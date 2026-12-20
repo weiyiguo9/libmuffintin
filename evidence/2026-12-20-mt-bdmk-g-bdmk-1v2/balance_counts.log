@@ -1,0 +1,59 @@
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
+export PYTHONPATH="$PWD/tests:$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export TBLIS_DIR="$(brew --prefix tblis)"
+export PYTHONDONTWRITEBYTECODE=1
+/opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/D1b/balance_counts.py
+L4 orbit IDs behind logged errors
+(0, 0, 0) 0
+(0, 0, 15) 15
+(2, 1, 1) 33
+(3, 0, 0) 3
+(3, 0, 15) 12
+(2, 1, 0) 17
+(3, 1, 0) 18
+All previously sampled L4 boxes
+all 3072
+corner 64
+face 192
+edge 192
+vertex 64
+adjacent 448
+a 1600
+s 1984
+both 1280
+either 2304
+adjacent & surface 160
+more distant surface 2144
+other 416
+At L3 the 128 unsplit boxes intersect a/s: [ 0. 96.]
+Compulsory and design counts
+cover corners alone n4 splits 64 n3 from 128 0 population 128 3008 448 512 total 4096
+logged indiv L2 floor n4 splits 256 n3 from 128 96 population 32 3584 2048 0 total 5664
+logged indiv floor+corner level6 n4 splits 256 n3 from 128 96 population 32 3584 1984 512 total 6112
+same L5/L6 constraints; no frozen L3 mask n4 splits 256 n3 from 128 96 population 64 3328 1984 512 total 5888
+all a cuts on L5+corners n4 splits 1664 n3 from 128 128 population 0 2432 13248 512 total 16192
+all a/s cuts on L5+corners n4 splits 2656 n3 from 128 128 population 0 1440 21184 512 total 23136
+all a/s on L5 without cusp n4 splits 2592 n3 from 128 128 population 0 1504 20736 0 total 22240
+recovered threshold subset
+marks [0, 15, 33, 3, 12, 28, 18]
+all 640
+corner 64
+face 0
+edge 0
+vertex 0
+adjacent 0
+a 576
+s 576
+both 576
+either 576
+adjacent & surface 0
+more distant surface 576
+other 0
+original topology n4 splits 640 n3 from 128 96 population 32 3200 5120 0 total 8352
+original + corner L6 n4 splits 640 n3 from 128 96 population 32 3200 5056 512 total 8800
+cusp removed; surface marks retained n4 splits 576 n3 from 128 96 population 32 3264 4608 0 total 7904
+all a plus observed s-only and corners n4 splits 1664 n3 from 128 128 population 0 2432 13248 512 total 16192

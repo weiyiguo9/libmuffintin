@@ -3999,3 +3999,77 @@ Evidence: `evidence/2026-12-20-fp-nmto-p6-design/trial-space.md` and
 
 - state: pymuffintin-fp-nmto = in progress: P6 being reworked to the fixed degree-seven shell space (Codex fp-nmto, local branch); G-FPNMTO-F1 unrun (revised before its first run, evt-0116); landing waits for F1 and for the user's confirmation of the trial space
 - note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised in place evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105 (runner retired in P6); fix c71c4fc/a11aac7 evt-0110; root fix decided evt-0113 (hard-sphere interior question open); closed gates not rerun
+
+## 2026-12-20 · evd-0035 · pymuffintin-mt-bdmk G-BDMK-1v2 diagnostics: split geometry, attainability, join regularity · pymuffintin mt-bdmk 6f2f65b (unpushed) / libmuffintin 03e4fc1
+
+```text
+DIAGNOSTIC (not a gate run; no verdict)
+tied to: evd-0034 (G-BDMK-1v2 FAIL on the leaf budget)
+method: analysis of the logged evd-0034 output on 6f2f65b, input from a11aac7; no new tree
+        projection, gate quadrature, gate quantity, band solve, or orbital samples on any
+        proposed partition; recovered split decisions from the logged populations, Morton
+        rows, and the high-mode norm recomputed on already sampled level-4 boxes
+marks: the 640 marked level-4 leaves are 64 with a nucleus at a corner and 576 that cut
+       both a hard sphere and a potential sphere; 0 of the 448 first-ring neighbours of
+       the corner leaves are marked; the 96 level-3 splits are 2:1 balance splits
+error at 3200 leaves: the two corner orbits (leaves 0, 529) carry 99.991 % of the squared
+       error; the region outside the hard spheres alone contributes 2.05448e-7 relative L2
+       against the bound 1e-7
+attainability: isolating the nuclear cusp from the scored region (r >= 0.28 bohr) needs
+       level 6 at each nucleus, 8 x (8 + 8) x 7 = 896 extra leaves, landing exactly on 4096
+       with nothing left for surface error; the logged witnesses above the permitted
+       absolute maximum (about 1.859e-7) force 736 level-4 and 96 level-3 splits, at least
+       9024 leaves on this base (9472 with cusp isolation); the unmarked orbit of leaf 34
+       (tail 0.964747 x threshold) exceeds the pointwise bound by a factor 2.27, so the tail
+       indicator alone is not a sufficient refinement criterion at these joins
+join regularity: with a finite Fourier cutoff the represented density is C2, not C4, at
+       both sphere radii; third-derivative jumps of the symmetry-averaged density
+       (bond, antibond, generic): -0.98746, -0.63776, -0.85488 e/bohr^6 at 1.4 bohr;
+       -0.18911, -0.07490, -0.13964 e/bohr^6 at 1.75 bohr. At a the jump comes from the
+       reference layer and the node energies differing and cannot be cancelled by a
+       truncated Fourier correction (the first two kink moments vanish to 2.22e-15 and
+       7.34e-16); at s from the unconstrained third derivative of the quintic
+commands: at the head of each log (cwd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk)
+log: evidence/2026-12-20-mt-bdmk-g-bdmk-1v2/analysis-fix.md with split_geometry, orbit_tails,
+     balance_counts, join_and_radial, and cusp_model (.log and .py)
+scope: diagnostics on the failed run; not among the plan.v1 §4 diagnostics (cf. evt-0115);
+       evd-0034 stays the G-BDMK-1v2 FAIL record and no gate is proposed or changed
+```
+
+## 2026-12-20 · evt-0117 · mt-bdmk: G-BDMK-1v2 budget assessed unattainable; C⁴ statement corrected; options with the user · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+No gate is proposed or changed by this entry. evd-0034 stays the
+G-BDMK-1v2 FAIL record; the diagnostics are evd-0035.
+
+The lead's assessment, recorded as the lead's: the 4096-leaf bound of
+G-BDMK-1 and G-BDMK-1v2 is not attainable for this representation at the
+registered accuracy; it is the fourth plan.v1 criterion found ill-posed
+after registration. The statement the lead used in evd-0030 and for the
+plan.v2 registration, that the first discontinuous derivative of a
+three-node NMTO density is the fifth, does not hold for the represented
+density at finite cutoff, which is generically $C^2$ at $a_R$ and $s_R$
+(evd-0035).
+
+Correction, by dated note rather than by rewriting: the premise is
+stated in the lead's readings in evt-0099, evd-0030, and evt-0103 (the
+evd-0033 reading rests on it), in
+mt-bdmk plan.v1 §1.3 item 1 and plan.v2 §1, in fp-nmto plan.v1 §2.3
+item 1 (repeated in the S1 Q2 reference) and plan.v2 (the P5 acceptance
+row and the S1v2 Q2 reference), and in the `G-FPNMTO-S1` quantity
+wording. Those ledger entries are answered by this one; each plan carries
+a dated note naming this event, and `gates.md` points the S1 and S1v2
+rows at it. The S1v2 bounds and record (evd-0032, evd-0033, evt-0105)
+are unchanged.
+
+Options put to the user, undecided:
+- (A) Keep the full valence density on the tree, with geometric marking
+  of sphere-cutting boxes to level 5 and nuclear corners to level 6 and a
+  geometry-derived budget of 23,136 leaves (about 189 minutes per run,
+  roughly 6.5 GiB for the D2 sweep).
+- (B) Put only a smooth remainder on the tree with local orbital parts,
+  which changes D1 to D3.
+
+Either would be a new gate ID with bounds fixed before its run.
+
+- state: pymuffintin-mt-bdmk = held: waits for the user's choice between options A and B (evt-0117) and, in any case, for fp-nmto P6 to land, because the frozen fixture must be regenerated on it; G-BDMK-1v2 FAIL evd-0034 (diagnostics evd-0035); D1b not landed (6f2f65b, unpushed)
+- note: pymuffintin-mt-bdmk = plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030); G-BDMK-1v2 FAIL evd-0034 (diagnostics evd-0035), 4096 budget assessed unattainable (lead, evt-0117); C4 premise corrected by dated notes (evt-0117)

@@ -17,3 +17,13 @@ Copied from `/tmp/nmto-lead/D1b/` (not durable).
 
 The earlier aborted start is `../2026-12-20-mt-bdmk-g-bdmk-1v2-abort/`
 (evt-0108).
+
+## Failure analysis (evd-0035)
+
+`analysis-fix.md` analyses the logged evd-0034 output: recovered split
+geometry, error location, leaf-count attainability, and the regularity of
+the represented density at $a_R$ and $s_R$. No new tree projection, gate
+quadrature, or gate score. Each `.log` begins with its exact command and
+sits beside its script: `split_geometry`, `orbit_tails`, `balance_counts`,
+`join_and_radial`, and `cusp_model` (a manufactured model with no project
+code).

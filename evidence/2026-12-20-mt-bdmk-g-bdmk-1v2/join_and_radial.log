@@ -1,0 +1,32 @@
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
+export PYTHONPATH="$PWD/tests:$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export TBLIS_DIR="$(brew --prefix tblis)"
+export PYTHONDONTWRITEBYTECODE=1
+/opt/homebrew/bin/python3 -S -u /tmp/nmto-lead/D1b/join_and_radial.py
+energies and reference [-0.53168667  0.06831333  0.66831333] -1.0
+max matrix kink moments 2.220242752036338e-15 7.341923365850251e-16
+s zero count, range, median 24 0.3589973472163224 0.37101287241890585 0.36481224369025395
+on-site s density slope at rmin -5.538055307201056e-05
+r, on-site s, on-site p trace
+7.62232502e-05 5.43929873 1.13463424e-07
+0.05 2.9415007 0.0301487559
+0.1 1.52411596 0.0906297583
+0.2 0.328280627 0.210679745
+0.28 0.0573655879 0.273859892
+0.3 0.0307951512 0.284509395
+0.35 0.00176320018 0.303086782
+0.4 0.00364810353 0.311745053
+0.45 0.0189776059 0.312525514
+0.5 0.0382355882 0.307328632
+0.6 0.0717210538 0.285255374
+0.75 0.0945435609 0.239129002
+1 0.0835822146 0.164040404
+R, analytic density third derivative jump (bond,antibond,generic,35,36,565) 1.4 [-0.98745855 -0.63776311 -0.8548829  -0.95048517 -0.69356581 -0.69353111]
+R, analytic density third derivative jump (bond,antibond,generic,35,36,565) 1.75 [-0.18910997 -0.07489713 -0.13963592 -0.17435709 -0.0873679  -0.08735845]
+truncated-cubic factor and signed prediction 3 -1.3783430370272487e-08 1.3100946124666994e-08
+truncated-cubic factor and signed prediction 4 6.57194163083472e-07 -4.558074036070621e-07
+truncated-cubic factor and signed prediction 5 6.587347592384256e-07 -4.5685304558258963e-07

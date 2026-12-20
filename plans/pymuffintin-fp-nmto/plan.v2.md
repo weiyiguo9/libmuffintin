@@ -7,6 +7,8 @@
 - Repository: `weiyiguo9/pymuffintin` (`main` at `5087a28ddb3b482e2dd8c7ae5ad2eb75db3f4b68`, `P3`; `P4` at `fp-nmto` `937185f` and `P5` at `0412034`, both unpushed), paired with `weiyiguo9/libmuffintin` (`main` at `03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e`)
 - Status source: false; state lives in `STATUS.md` and `ledger.md`
 
+Status: dated note after §3 per `evt-0117`.
+
 ## 1. Why the gates change
 
 `G-FPNMTO-I1` failed only on Q2 criterion 3, raw versus masked bands at
@@ -78,3 +80,5 @@ G-FPNMTO-S1v2  class=A (after P5; replaces G-FPNMTO-S1)
 ```
 
 The plan.v1 diagnostics list still applies to a failing scored quantity.
+
+> Note (2026-12-20, evt-0117): the $C^4$ wording of the `P5` acceptance row and the `G-FPNMTO-S1v2` Q2 reference is corrected: at finite Fourier cutoff the *represented* `"schroedinger"` active-shell OMT density is generically $C^2$, not $C^4$, at both $a_R$ and $s_R$. At $a_R$ the reference layer and the node energies differ, leaving a third-derivative jump that a truncated Fourier correction cannot cancel; at $s_R$ the quintic's third derivative is unconstrained. On the eight-carbon fixture the symmetry-averaged third-derivative jumps are about −0.99, −0.64, −0.85 e/bohr⁶ at 1.4 bohr and −0.19, −0.07, −0.14 e/bohr⁶ at 1.75 bohr (bond, antibond, generic; evd-0035). The text above is kept as written. The registered Q2 bounds and the S1v2 record (evd-0032, evd-0033, evt-0105) are unchanged.
