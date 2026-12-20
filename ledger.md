@@ -4260,3 +4260,50 @@ recorded as the lead's and not a user statement: the merge instruction
 is sufficient to land while that question is open. The question stays
 open; if the user answers "include the interior", that is a new stage
 with its own gate, not a change to P6.
+
+## 2026-12-20 · evt-0123 · open decisions of fp-nmto and mt-bdmk listed in ADR-0008 · actor: user, claude-fable-5-2, claude-opus-5-5
+
+The user asked (2026-12-20), verbatim:
+
+> 八叉树也推送 把我们今天纠结的所有事列入待决定事项  写详细点
+
+and then, referring to the two items the lead's last report left
+unanswered (the hard-sphere interior in the least squares; the ADR-0003
+correction note), verbatim:
+
+> 我是说包括这两个 也一起作为待决定事项
+
+`decisions/ADR-0008-omt-fit-and-octree-open-decisions.md` (Status: open:
+awaiting the user's decisions) is the list of open decisions for both
+workstreams, written in Chinese for the user. Items: A1 hard-sphere
+interior in the OMT fit; A2 free shell modes per shell (approved with the
+merge, kept for its revisit condition); A3 material-level comparison
+after P6 and caveats on earlier results; B1 standing of the octree code
+once pushed; B2 route for the valence density on the tree (甲 full
+density with geometric refinement, 乙 smooth remainder only, 丙 restore
+smoothness at the source); B3 octree acceptance criterion; B4 refinement
+rule; B5 nuclear cusp; B6 later octree steps and an audit of the
+remaining plan.v1 criteria; B7 ADR-0003 correction note; C1 DMK on
+general lattices; C2 slabs with vacuum; D1 rebuild of the shared
+libmuffintin checkout. Each item states the default if nobody decides and
+the lead's lean, labelled as the lead's. An item closes by a dated line
+under it plus a ledger event; the rest of the file is not rewritten.
+
+This entry records no decision and changes no gate or state. The octree
+push the user asked for is not recorded here; its landing follows as a
+separate event.
+
+Figures in ADR-0008 not printed in a source, derived from
+`evidence/2026-12-20-mt-bdmk-g-bdmk-1v2/analysis-fix.md`: the per-atom
+split of the 23,136-leaf count (start tree 3,200/8 = 400; nuclei
+7 × 128/8 = 112; surface cuts and level-3 balance (7 × 2,592 + 896)/8 =
+2,380), and the per-atom sample counts (23,136 × 1,728/8 ≈ 5.0 million
+on terminal leaves; (8 × 23,136 − 64)/7 = 26,432 sampled boxes, ≈ 5.7
+million per atom, behind the 189-minute estimate at 1,395 s per 3,648
+boxes plus 1,252 s of direct quadrature). The identification of the
+first three ill-posed plan.v1 criteria in ADR-0008 B6 is an inference:
+the ledger counts them (evt-0114, evt-0117) and names only one
+(evt-0100).
+
+- note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 (evt-0110) superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123)
+- note: pymuffintin-mt-bdmk = plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030); G-BDMK-1v2 FAIL evd-0034 (diagnostics evd-0035); C4 premise corrected by dated notes (evt-0117); ADR-0003 amendment proposed only (evt-0119); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123)
