@@ -22,3 +22,8 @@ Relative links in the copies point into `/tmp/nmto-lead/`:
 `../regression/*` is `../2026-12-20-fp-nmto-p5-regression/`, and
 `../P5/gate.log` is `../2026-12-20-fp-nmto-s1v2/gate.log`. The absolute
 link to `tests/nmto_cubic.py` is the file landed in `a11aac7`.
+
+`landing-tests.log` (added with evt-0112) is the landing-commit run on
+`a11aac7`, header with the SHA and commands, output copied from the
+retained terminal transcript without a rerun: 31 serial passed and 7
+passed on each of two MPI ranks.

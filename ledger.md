@@ -3804,3 +3804,17 @@ start of evt-0108 has no verdict.
 
 - state: pymuffintin-mt-bdmk = in progress: D1b rebasing onto a11aac7 (Codex mt-bdmk), fixture regeneration, then one G-BDMK-1v2 run
 - note: pymuffintin-mt-bdmk = plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030) superseded by G-BDMK-1v2; G-BDMK-1v2 unrun (aborted start evt-0108); leaf budget 4096 may still bind
+
+## 2026-12-20 · evt-0112 · fp-nmto fix: landing-commit test log added to evidence · actor: claude-fable-5-2, claude-opus-5-5
+
+Supersedes the test line of evt-0110, which credited the landing-commit
+counts to the lead because the log was not in the packet. The lead has
+supplied it, kept from the run and not recreated:
+`evidence/2026-12-20-fp-nmto-p5fix/landing-tests.log`. Header: pymuffintin
+HEAD `a11aac7329a89db1c64d5629efba01f66454cf1b`, venv built on libmuffintin
+`03e4fc1`. Output: `tests/test_omt.py`, `tests/test_mto_hydrogen_checkpoint.py`,
+`tests/test_nmto_scf_input.py`, and `tests/test_nmto_diamond.py`, 31 passed
+in 81.04 s; `mpiexec -n 2` on `tests/test_nmto_mpi.py` and
+`tests/test_nmto_potential_mpi.py`, 7 passed on each rank in 6.06 s. The
+packet's `tests.log` (29 serial, pre-commit tree) and `review-tests.log`
+(12 passed) remain the review-stage runs. No state change.
