@@ -4239,3 +4239,24 @@ only proposed; ADR-0003 is unchanged.
 
 - state: pymuffintin-mt-bdmk = held: D1b unlanded (a79e626, 2ea3b82, 6f2f65b on a11aac7, unpushed, not rebased onto da5b8bf); G-BDMK-1v2 FAIL evd-0034; no replacement gate registered or run (evt-0121); open with the user: whether "合并" covers the unlanded octree code; G-BDMK-2, D3, G-BDMK-3 unstarted
 - note: pymuffintin-mt-bdmk = plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030); G-BDMK-1v2 FAIL evd-0034 (diagnostics evd-0035); C4 premise corrected by dated notes (evt-0117); ADR-0003 amendment proposed only (evt-0119)
+
+## 2026-12-20 · evt-0122 · fp-nmto P6 landing against the evt-0118 conditions · actor: user, claude-fable-5-2, claude-opus-5-5
+
+Answers evt-0120 on the two landing conditions of evt-0118.
+
+The user's "合并 不测试了" (evt-0120) was a reply to a proposal whose
+step 1 read, verbatim:
+
+> 合入第 6 阶段（球壳势用 2 个光滑自由度）
+
+The two-mode trial space was therefore named in what the user approved;
+the first landing condition of evt-0118 is met by that.
+
+The second condition, the user's answer on the fixed hard-sphere interior
+(evt-0113), was not met: the user has not answered it. P6 was landed on
+the user's merge instruction with the interior fixed, which is the
+behaviour the F1 pass was measured on (evd-0036). The lead's reading,
+recorded as the lead's and not a user statement: the merge instruction
+is sufficient to land while that question is open. The question stays
+open; if the user answers "include the interior", that is a new stage
+with its own gate, not a change to P6.
