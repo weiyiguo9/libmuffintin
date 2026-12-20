@@ -5,7 +5,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 `ledger.md` and the live `main` worktree are authoritative.
 
 - Code baseline: `main` at `03a62cf5228ba438ad48625a818090339e6f2154` (2026-12-20)
-- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0033 (Mac), evt-0107 (Mac)
+- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0033 (Mac), evt-0109 (Mac)
 
 | Workstream | State | Plan | Notes |
 |---|---|---|---|
@@ -19,8 +19,8 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 | `kr-hf` | open | none | 1.2 Ha total-energy gap in the VV sector as reported 2026-09-05; box and omega axes untested |
 | `mt-xc-angular` | published to both main branches; G-MT-XC-1 closed (evd-0026) | `plans/mt-xc-angular/plan.v2.md`, implementation and one focused verification authorized 2026-10-21 | libmuffintin 31609e5; pymuffintin a266b0a; rebuild/install still needed; historical diamond and SPEX validation deferred |
 | `nmto-periodic-mpi` | integrated and published; focused serial/source/MPI checks passed; material study not run | none | evd-0024; pymuffintin 0c7bf7a and libmuffintin 5f5dc92; SPEX/diamond band comparison remains separate |
-| `pymuffintin-fp-nmto` | closed 2026-12-20 (P0–P5 on main at 8335e95; G-FPNMTO-S1v2 FAIL accepted by user, evt-0105) | `plans/pymuffintin-fp-nmto/plan.v2.md`, gate revision decided by the user 2026-12-20 | R1 PASS evd-0027; I1 FAIL evd-0028 → I1v2 PASS evd-0031; S1 not run → S1v2 FAIL evd-0032 (diagnostic evd-0033) accepted evt-0105; plan.v2 |
-| `pymuffintin-mt-bdmk` | in progress: D1b rerun on post-P5 main (Codex mt-bdmk): rebase onto 8335e95, regenerate the fixture, one G-BDMK-1v2 run | `plans/pymuffintin-mt-bdmk/plan.v2.md`, rerun decided by the user 2026-12-20 | plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030) superseded by G-BDMK-1v2; leaf budget 4096 may still bind |
+| `pymuffintin-fp-nmto` | in progress (reopened, evt-0109): P5 on main 8335e95 has a known defect in fit_omt_shells for under-sampled shells (8-C cubic N_rep 17.07 of 32); fix in progress (Codex fp-nmto), not pushed | `plans/pymuffintin-fp-nmto/plan.v2.md`, gate revision decided by the user 2026-12-20 | R1 PASS evd-0027; I1 FAIL evd-0028 → I1v2 PASS evd-0031; S1 not run → S1v2 FAIL evd-0032 (diagnostic evd-0033) accepted evt-0105; plan.v2; closed evt-0106, reopened evt-0109 on the P5 cubic-cell charge regression |
+| `pymuffintin-mt-bdmk` | in progress, waiting on the fp-nmto fit_omt_shells fix (evt-0109): G-BDMK-1v2 unrun (one start aborted before scoring, evt-0108); D1b rebased at 9670132 (unpushed); fixture to be regenerated again after the fix | `plans/pymuffintin-mt-bdmk/plan.v2.md`, rerun decided by the user 2026-12-20 | plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030) superseded by G-BDMK-1v2; G-BDMK-1v2 unrun (aborted start evt-0108); leaf budget 4096 may still bind |
 | `v0.1-lapw-foundation` | closed | `plans/v0.1-lapw-foundation/plan.v1.md`, accepted | superseded by v0.2 |
 | `v0.2-isdf-thc` | closed (M-L implementation closed 2026-09-08; cross-code acceptance deferred) | `plans/v0.2-isdf-thc/plan.v1.md`, accepted | deferred: span metric, Dy bcc demo, magnetic+SOC 4c cross-code; successor hf-thc-scf |
 | `v0.3-mto-family` | draft, not authorized | `plans/v0.3-mto-family/plan.v1.md`, draft |  |

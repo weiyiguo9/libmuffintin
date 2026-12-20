@@ -3660,3 +3660,77 @@ cites `G-BDMK-1v2` with mt-bdmk plan.v2 and this event.
 
 - state: pymuffintin-mt-bdmk = in progress: D1b rerun on post-P5 main (Codex mt-bdmk): rebase onto 8335e95, regenerate the fixture, one G-BDMK-1v2 run
 - note: pymuffintin-mt-bdmk = plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030) superseded by G-BDMK-1v2; leaf budget 4096 may still bind
+
+## 2026-12-20 · evt-0108 · mt-bdmk G-BDMK-1v2 start aborted before scoring; gate unrun · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+The first G-BDMK-1v2 start (mt-bdmk plan.v2, evt-0107) is recorded as an
+aborted start, not as a run of the gate: it has no verdict and
+`G-BDMK-1v2` remains unrun. Revisions in the run header: pymuffintin
+`mt-bdmk` `967013297ece981f117543fcdc71a71430a8e5c2` (rebased `D1b`,
+unpushed), fixture produced on `main` `8335e95`, libmuffintin `03e4fc1`
+(release fft-fftw), wheel sha256 `6daa5ef6…356753f`, `diamond.npz`
+sha256 `512ddfb0…2606454`.
+
+The lead stopped the run during the direct-reference stage, before any
+leaf was sampled or any gate quantity scored, because the regenerated
+input failed a sanity check: the fixture generator's first corrected
+solve logged N_occ 31.999999999999993 but pre-normalization regional
+N_rep 17.072712138270333, against 32.185426197136316 for the `P3`
+fixture of evd-0029. The cause is the fp-nmto `P5` regression of
+evt-0109. The pre-run surface observation on the same regenerated state
+gave maximum slope jumps 2.87147e-9 e/bohr⁴ at a = 1.4 and 1.23686e-10
+e/bohr⁴ at s = 1.75 bohr (`P3`: 3.26265e-3 and 5.77386e-4); it is not a
+gate result, and it was measured on the defective state. The two
+projection tests passed on the regenerated fixture.
+
+Evidence: `evidence/2026-12-20-mt-bdmk-g-bdmk-1v2-abort/` (`gate-p5.log`,
+`tests-p5.log`, `surfaces-p5.md`, `surfaces-p5.log`).
+
+- state: pymuffintin-mt-bdmk = in progress, waiting on the fp-nmto fit_omt_shells fix (evt-0109): G-BDMK-1v2 unrun (one start aborted before scoring, evt-0108); D1b rebased at 9670132 (unpushed); fixture to be regenerated again after the fix
+- note: pymuffintin-mt-bdmk = plan.v2 (evt-0107); D0, D1a, D2a, D3x landed; G-BDMK-1 FAIL evd-0029 (diagnostics evd-0030) superseded by G-BDMK-1v2; G-BDMK-1v2 unrun (aborted start evt-0108); leaf budget 4096 may still bind
+
+## 2026-12-20 · evt-0109 · pymuffintin-fp-nmto reopened: P5 regression in fit_omt_shells · actor: codex, claude-fable-5-2, claude-opus-5-5
+
+evt-0106 closed fp-nmto with `P0–P5` on `main` at `8335e95`. The lead's
+first-iteration investigation (`report.md`; not SCF convergence and not a
+gate run) found that `P5` collapses the represented charge on the
+eight-carbon conventional diamond cell (one k point, LDA-PW92,
+Schrödinger, radii 1.4/1.75 bohr, field cutoff 4 bohr⁻¹, USW cutoff 9
+bohr⁻¹, l ≤ 1, nodes −0.35/0.25/0.85 Ha). Pre-normalization N_rep for
+N_occ 32: `P3` 32.1854261971, `P4` 32.2080459443, `P5` 17.0727121383.
+
+Cause, isolated by an ablation that swaps only the `P4` linear shell fit
+into the `P5` process: N_rep returns to 32.2080323616 (−1.35827e-5 e/cell
+from `P4`; corrected energies within 2.22895e-6 Ha). The weighted `P5`
+quintic OMT tail fit has 181,407 rows and 121 unknowns; NumPy lstsq
+keeps rank 84 (`P3`/`P4`: 68), with retained singular values down to
+1.131582e-8 above the default cutoff (about 5.73e-10). The largest free
+control reaches 170643.19 Ha (`P4` 0.8885 Ha), and on-knot tail values
+reach −26,518 and +75,675 Ha at C-8. Downstream: the largest reference
+overlap eigenvalue rises from 6.07 to 775.72, the anti-Hermitian
+correction norm from 0.0169 to 33.0085 Ha, and all 32 corrected `P5`
+eigenvalues lie above 0.85 Ha. Defect sites at `8335e95`:
+`potential.py:338–374` (every native radial node becomes a fit knot,
+independent of the rows' information), `omt.py:305–310, 324–351`
+(unconstrained lstsq at line 342), and the default rank cutoff in
+`tensor.py:153–158`.
+
+The two-atom `P0` OMT fit stays full rank (11/11) at `P5`, with an N_rep
+change of −0.001172 e/cell from `P4`; per the lead, no registered fp-nmto
+gate compares represented charge with the occupation count. The report
+proposes a regression check on this eight-site, field-cutoff-4 input,
+|represented − occupied| < 1.0 e/cell after the first corrected
+iteration; it is not a new gate or a physical tolerance. evd-0027,
+evd-0031, evd-0032, evd-0033, and the user decision evt-0105 are
+unchanged.
+
+Status: `P5` on `main` has a known defect in `fit_omt_shells` for
+under-sampled shells; Codex fp-nmto is fixing it, not yet pushed.
+mt-bdmk `D1b` waits on the fix (evt-0108), after which its fixture is
+regenerated again.
+
+Evidence: `evidence/2026-12-20-fp-nmto-p5-regression/` (`report.md`,
+`observe.py`, `swaps.py`, scratch `bdmk_fixture.py`, ten RESULT logs).
+
+- state: pymuffintin-fp-nmto = in progress (reopened, evt-0109): P5 on main 8335e95 has a known defect in fit_omt_shells for under-sampled shells (8-C cubic N_rep 17.07 of 32); fix in progress (Codex fp-nmto), not pushed
+- note: pymuffintin-fp-nmto = R1 PASS evd-0027; I1 FAIL evd-0028 → I1v2 PASS evd-0031; S1 not run → S1v2 FAIL evd-0032 (diagnostic evd-0033) accepted evt-0105; plan.v2; closed evt-0106, reopened evt-0109 on the P5 cubic-cell charge regression

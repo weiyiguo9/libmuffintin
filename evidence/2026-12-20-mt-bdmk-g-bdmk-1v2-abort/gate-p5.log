@@ -1,0 +1,46 @@
+G-BDMK-1v2 class A — fixed before the single post-P5 run (plan.v2, evt-0107)
+pymuffintin 967013297ece981f117543fcdc71a71430a8e5c2 (mt-bdmk)
+fixture produced on 8335e95839f99f4b1f099ce1ca5bc6069ac344c3 (post-P5 raw regional-fft)
+libmuffintin 03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e (release fft-fftw)
+wheel sha256 6daa5ef629a961b00568d0ae0a738dd1b50819d9bb13f7733f003a360356753f
+tests/data/bdmk/diamond.npz sha256 512ddfb0c8959e0f20b10bd839b80e0fc9ad8d307a46024dba4aeb1c02606454
+Original G-BDMK-1 log remains in gate.log. Same check_bdmk_1.py, probes and bounds.
+
+Q: first-kind p=12, absolute tail RMS tolerance=1e-7, max_level=6.
+Frozen conventional 8-C cubic diamond, schroedinger, active OMT a=1.4, s=1.75 bohr,
+energy nodes -0.35, 0.25, 0.85 Ha. First corrected density matrices, before scaling.
+Tree sampling: raw_density and exact node-cube symmetry average, no rescaling.
+
+
+Fixed independent quadrature and probes: tests/check_bdmk_1.py quadrature()
+on x>=y>=|z| in the origin-site Voronoi cell; the 192 symmetry images tile the cell.
+Use direct PeriodicNmtoBasisEvaluator.density at each quadrature representative.
+Let q=L/4 and d=sqrt(3)*q. Inner spherical rule to d-s: gnomonic directions
+(1,u,+/-uv)/norm with 10x10 Gauss-Legendre on (0,1)^2 per sign. Radial GL12
+on [0,0.2a], GL16 on [0.2a,d-s]. Outer spherical and interstitial rule to
+x+y+z=1.5q or x+y=2q: 8x8 GL on face fans split at x=q, z=0 and the projected
+neighbor-shell intersections with r=a and the face. Radial GL10 per interval
+from d-s to the face, split at a, s, neighbor s-entry and x=q inside each ray.
+Volume weights include solid angle, r^2 dr and the wedge multiplicity 192.
+Charge reference: whole-cell direct quadrature, including r<0.2a. No occupation
+count or regional projection as reference. Norm probes: same independent rule
+restricted to r>=0.2a, including interstitial and overlap regions.
+Bounds: sqrt(sum w err^2 / sum w ref^2)<=1e-7; max|err|/max|ref|<=5e-7;
+|integrated leaf charge - independent quadrature|<=1e-7 e/cell; leaves<=4096.
+No tuning or rerun. If a balanced partition exceeds 4096 leaves, monotone
+refinement proves FAIL before evaluating that partition. In this case the
+preceding fully sampled tree's errors are diagnostics only, not terminal
+accuracy claims. Spatial breakdown is from these same fixed probes.
+
+cd /Users/zerozaki07/tmp/pymuffintin-mt-bdmk
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-mt-bdmk-venv
+export PYTHONPATH="$PWD/src:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export TBLIS_DIR="$(brew --prefix tblis)"
+export PYTHONDONTWRITEBYTECODE=1
+/opt/homebrew/bin/python3 -S -u tests/check_bdmk_1.py
+G-BDMK-1 class A: 29280 independent nodes, volume=306.3019485769
+Direct density, including the whole cell for charge
+ABORTED by the lead during the direct-reference stage, before any leaf was sampled or any gate quantity scored: the input state failed a sanity check (N_rep 17.07 of 32).
