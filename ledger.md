@@ -5067,3 +5067,53 @@ proposals and development logs, not gate evidence.
 - state: pymuffintin-mt-bdmk = plan.v3 research direction adopted (evt-0129); V3-D1a prepared (evt-0130): derivation and opt-in first-moment split on local pymuffintin branch nmto-v3-d1a (990d198, 028d02e on 471ee96; not pushed, not merged), acceptance proposal and 7+4 box protocol written; acceptance criteria await the user's approval; nothing registered in gates.md; no formal run; no run or landing authorized beyond the scope of evt-0129; local commits only, merge and push wait for the user
 - note: pymuffintin-mt-bdmk = D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 FAIL (evd-0029, evd-0034), not rerun; evt-0126 and evt-0127 are diagnostics only; global-tree route kept as control; real-space image sum truncated by |T| about the origin, open before V3-D2 as ADR-0008 A6 (evt-0130); harness commits after ffa6639 are local, unpushed
 - note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 (evt-0110) superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123); route 丙 step 1 diagnostics complete, doc/02 on main 471ee96, docs only (evt-0126); ADR-0008 A4, A5 and A6 added, all undecided; V3-D1a of mt-bdmk plan.v3 (FP-NMTO code): opt-in usw_split, default reference, on local branch nmto-v3-d1a (990d198, 028d02e on 471ee96), not pushed or merged, criteria await the user (evt-0130)
+
+## 2026-12-22 · evt-0131 · isolate the two-site D1a image diagnostic · actor: codex
+
+User requested a direct check of the unexplained symmetry mismatch.
+One diagnostic on the two-site rehearsal archives only (pymuffintin
+`nmto-v3-d1a` at `7e94c8d`, generated with libmuffintin `03e4fc1`).
+At fixed matrices and the existing 12 and 36 bohr probes compare
+the original charts, boundary-side correction alone, regular near-zero
+atomic p behavior alone, and exact quarter-cell translations for this
+structure. Replay the two stored maximum absolute pair discrepancies
+per split within 1e-12 e/bohr³. Use the proposal's 1e-8 relative flag
+on the 36 bohr one-sided symmetry mismatch to distinguish the causes.
+No band solve, eight-site evaluation, formal gate or production edit.
+
+## 2026-12-22 · evt-0132 · separate center artifacts from the image cutoff in rehearsal · actor: codex
+
+One run of evt-0131 on pymuffintin `nmto-v3-d1a` `7e94c8d`, using the
+two-site `03e4fc1` rehearsal data at fixed matrices. Script and output:
+`evidence/2026-12-22-mt-bdmk-v3-d1a-proposal/center_diagnostic.{py,log}`.
+The archived four absolute maxima replayed within 1e-12 e/bohr³.
+
+Maximum one-sided symmetry density mismatch relative to the fixed probe
+peak, reference / first moment:
+
+| Image radius | Original | Correct integer face coordinates only | Regular atomic p limit only | Exact fixture translations |
+|---|---|---|---|---|
+| 12 bohr | 4.01e-5 / 3.42e-5 | 2.10e-5 / 8.12e-5 | 1.64e-5 / 6.31e-5 | 2.10e-5 / 8.12e-5 |
+| 36 bohr | 4.18e-5 / 4.20e-5 | 1.67e-17 / 2.69e-16 | 2.68e-16 / 5.38e-16 | 1.67e-17 / 2.69e-16 |
+
+Seven distinct near-center points had nonzero offsets up to 5.71e-15 bohr.
+The original exact-zero branch leaves the atomic p wave at its first
+mesh value there. Replacing only that factor by its linear continuation
+to zero removes the 36 bohr anomaly. Independently, using exact one-sided
+face positions or the fixture's quarter translations does so as well.
+At 12 bohr even the noncorner errors persist. No general rounding rule,
+production patch, eight-site result or approval follows. A6 remains open.
+
+```sh
+cd /Users/zerozaki07/tmp/pymuffintin-fp-nmto
+set -o pipefail
+unalias python
+unalias python3
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PYTHONPATH="$PWD/src:$PWD/tests:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 MPI4PY_RC_THREADS=0 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+dir=../libmuffintin-harness/evidence/2026-12-22-mt-bdmk-v3-d1a-proposal
+/opt/homebrew/bin/python3 -S -u "$dir/center_diagnostic.py" ../nmto-lead-archive/V3-D1a/rehearsal 2>&1 | tee "$dir/center_diagnostic.log"
+```
+
+- note: pymuffintin-mt-bdmk = evt-0132 two-site diagnostic only on 7e94c8d; fix one-sided probe mapping before interpreting image results; A6 open, D1a formal approval pending; historical G-BDMK-1 and G-BDMK-1v2 remain FAIL (evd-0029, evd-0034)

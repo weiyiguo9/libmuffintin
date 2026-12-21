@@ -1,0 +1,36 @@
+../nmto-lead-archive/V3-D1a/rehearsal/control.npz a1afd0b9cb731aaf7ca8bbd2d452acd057e1099ac63c0f7d43abdba4ed4c9b7c
+
+reference
+changed side selections: 20
+near-center points, max r [bohr]: 7 5.711823529982376e-15
+bohr variant          max_abs[e/bohr^3] relative_max    non_corner_abs    worst pair [fractional]
+  12 original        1.3284054564e-04 4.0058228684e-05 4.9609981702e-06 [[0.0, 0.0, 1.0], [1.0, 1.0, 0.0]]
+  12 face-only       6.9671956119e-05 2.1009663410e-05 4.9609981703e-06 [[0.0, 1.0, 1.0], [1.0, 0.0, 0.0]]
+  12 p-only          5.4407582541e-05 1.6408457398e-05 4.9609981702e-06 [[0.0, 1.0, 1.0], [1.0, 0.0, 0.0]]
+  12 exact-shift     6.9671956119e-05 2.1011948526e-05 4.9609981703e-06 [[0.0, 1.0, 1.0], [1.0, 0.0, 0.0]]
+  36 original        1.3874477853e-04 4.1838657249e-05 5.5511151231e-17 [[0.0, 0.0, 0.0], [0.0, 1.0, 0.0]]
+  above original diagnostic flag: True
+  36 face-only       5.5511151231e-17 1.6739455383e-17 5.5511151231e-17 [[0.875, 0.0, 0.875], [0.875, 1.0, 0.875]]
+  above original diagnostic flag: False
+  36 p-only          8.8817841970e-16 2.6786530456e-16 5.5511151231e-17 [[0.0, 0.0, 0.0], [0.0, 1.0, 0.0]]
+  above original diagnostic flag: False
+  36 exact-shift     5.5511151231e-17 1.6741581535e-17 5.5511151231e-17 [[0.0, 0.875, 0.875], [1.0, 0.875, 0.875]]
+  above original diagnostic flag: False
+../nmto-lead-archive/V3-D1a/rehearsal/first-moment.npz 7d542280e07e929fa341893dca770ba6d2b6218aa1266e3ff45f06f713ab7132
+
+first-moment
+changed side selections: 20
+near-center points, max r [bohr]: 7 5.711823529982376e-15
+bohr variant          max_abs[e/bohr^3] relative_max    non_corner_abs    worst pair [fractional]
+  12 original        1.1287732079e-04 3.4210277246e-05 1.8720935157e-05 [[0.0, 0.0, 1.0], [1.0, 1.0, 0.0]]
+  12 face-only       2.6780445553e-04 8.1164795611e-05 1.8720935157e-05 [[0.0, 1.0, 1.0], [1.0, 0.0, 0.0]]
+  12 p-only          2.0834337970e-04 6.3147184891e-05 1.8720935157e-05 [[0.0, 1.0, 1.0], [1.0, 0.0, 0.0]]
+  12 exact-shift     2.6780445553e-04 8.1169353651e-05 1.8720935157e-05 [[0.0, 1.0, 1.0], [1.0, 0.0, 0.0]]
+  36 original        1.3861380941e-04 4.2010359236e-05 1.1102230246e-16 [[0.0, 0.0, 0.0], [1.0, 1.0, 0.0]]
+  above original diagnostic flag: True
+  36 face-only       8.8817841970e-16 2.6918453968e-16 1.1102230246e-16 [[0.0, 0.0, 0.0], [1.0, 1.0, 0.0]]
+  above original diagnostic flag: False
+  36 p-only          1.7763568394e-15 5.3843770162e-16 1.1102230246e-16 [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]]
+  above original diagnostic flag: False
+  36 exact-shift     8.8817841970e-16 2.6921885081e-16 8.3266726847e-17 [[0.0, 0.0, 0.0], [1.0, 1.0, 0.0]]
+  above original diagnostic flag: False
