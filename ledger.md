@@ -4889,3 +4889,181 @@ any of them counts as decided is for the lead and the user.
 - state: pymuffintin-mt-bdmk = plan.v3 research direction adopted by the user (evt-0129); V3-D1a (first energy moment at $a_R$) authorized and started within the scope of evt-0129: derivation, acceptance proposal, implementation, local development tests, 7+4 box protocol; no run or landing authorized beyond that scope; formal numerical runs wait for the user's approval of the criteria; local commits only, merge and push wait for the user
 - note: pymuffintin-mt-bdmk = D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 FAIL (evd-0029, evd-0034), not rerun; evt-0126 and evt-0127 are diagnostics only; nothing registered in gates.md for plan.v3; global-tree route kept as control; ADR-0008 not changed by evt-0129; harness commits after ffa6639 are local, unpushed
 - note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 (evt-0110) superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123); route 丙 step 1 diagnostics complete, doc/02 on main 471ee96, docs only (evt-0126); ADR-0008 A4 and A5 added, both undecided; V3-D1a of mt-bdmk plan.v3 is an FP-NMTO code change, authorized by evt-0129 for a local branch from 471ee96, nothing landed
+
+## 2026-12-22 · evt-0130 · mt-bdmk V3-D1a prepared: first-moment split on a local pymuffintin branch, acceptance proposal and 7+4 box protocol; criteria await the user's approval · actor: lead threads #7 and #8 (codex), claude-fable-5-2, claude-opus-5-5
+
+The preparation authorized in evt-0129 is complete. The stage now waits
+for the user's approval of the acceptance criteria (scope item 5).
+Nothing is registered in `gates.md`. There has been no formal numerical
+run, the eight-carbon first-moment candidate has not been generated or
+evaluated, and no closed gate was rerun; G-BDMK-1 and G-BDMK-1v2 stay
+FAIL (evd-0029, evd-0034). No run or landing is authorized beyond the
+scope of evt-0129.
+
+Code, local only: pymuffintin branch `nmto-v3-d1a` in
+`/Users/zerozaki07/tmp/pymuffintin-fp-nmto`, two commits on `471ee96`:
+
+- `990d198f35fb6c9a6b8acb693469f9326ff00a83`
+  `docs(mto): derive the finite first-moment USW split`, doc 02 only
+  (+116 / −4 lines).
+- `028d02e887c2a46bf9946c0a221b00e2ea73783f`
+  `feat(mto): add an opt-in first energy moment to periodic USWs`,
+  10 files (`periodic.py`, `periodic_density.py`, `scf.py`, seven test
+  files).
+
+Read-only inspection for this entry: the worktree is clean at
+`028d02e`, the branch has no upstream, and `git ls-remote origin` lists
+only `main` at `471ee96`, so neither commit is pushed or merged.
+
+What the two commits do, from the diff:
+
+- The split is a recorded choice: `NmtoScfSettings.usw_split` and
+  `PeriodicUswGeometry.usw_split`, TOML key `usw-split` under
+  `[task.scf.nmto]`, values `reference` (the default and the old split)
+  and `first-moment`; any other value is rejected. It is recorded as
+  `nmto.recipe.usw_split` and in `NmtoScfResult.usw_split`. The
+  `first-moment` arrays (trace derivative, both sphere-factor
+  derivatives, second boundary block) exist only for that split and
+  are shared through MPI windows.
+- Doc 02 gives the node-energy derivative at fixed reference energy as
+  $`\dot B_i=\dot B_*+\Omega^{-1}F^\dagger\,\mathrm{diag}(R_i^2-R_*^2)F`$,
+  the form of note 2 of evt-0129.
+- Archives (`tests/bdmk_fixture.py`): new archives record
+  `usw_split`. The original control `tests/data/bdmk/diamond.npz`
+  predates the tag; `load_diamond()` identifies it by its SHA-256
+  (`f6db3d75…`) and treats it as `reference`, and if the file at that
+  path is not the known control it must carry the tag `reference`.
+  `load_first_moment(path)` refuses the control path and any archive
+  not tagged `first-moment`; `freeze(..., usw_split="first-moment")`
+  refuses to write over the control and never overwrites.
+- SCF restart reads only the density from a checkpoint
+  (`restart_density()`), and the split recorded in a source checkpoint
+  is not compared. A restart across splits therefore runs and rebuilds
+  the matrices for the split of the new task; `acceptance.md` states
+  this as "a differing or absent source-checkpoint tag is not currently
+  rejected".
+
+Development tests, with commands, in `dev-serial.log` and
+`dev-mpi.log`: 30 serial tests passed in 5.73 s, namely all tests of
+`tests/test_periodic_nmto.py`, `tests/test_nmto_scf_input.py`, and
+`tests/test_nmto_scf_loop.py` plus two first-moment tests of
+`tests/test_nmto_diamond.py`; and one test passed on two MPI ranks. The
+30 include the existing tests of those three files. The cases that
+exercise the new split:
+
+- the boundary-inverse difference identity and the batched one-NUFFT
+  node evaluation, each run with both splits;
+- real layer and boundary trace against central differences in the
+  reference energy (step 2e-5, atol 2e-9), and node layers against
+  direct plane-wave sums with the factored residual (atol 2e-8), on a
+  reduced geometry;
+- third and fourth jumps of the layer against an exact node layer at
+  −0.3 Ha, one site and one image, one-sided ten-point stencils,
+  atol 2e-4;
+- split validation, TOML reading, recipe annotation, result field, and
+  rejection of an untagged and a `reference`-tagged archive by
+  `load_first_moment`;
+- one first-moment first step on the two-carbon input
+  (`tests/data/nmto/omt.toml`, scalar Koelling–Harmon by its
+  checkpoint): finite bands, occupied count 8 within 1e-10, finite
+  positive represented charge; no comparison with the reference split;
+- on two ranks, shared against serial arrays on a small diamond input
+  (k mesh 2×1×1, cutoff 3, lattice radius 7, no symmetry): slopes, slope
+  derivatives, inverse boundary, Fourier coefficients and point values
+  at rtol 1e-11, atol 1e-12, shared moment arrays read-only.
+
+Neither log names a revision; they were written at 00:29:10 and
+00:29:17 JST, half a minute before commit `028d02e` (00:29:42). The
+unchanged default was exercised by the existing focused tests; replaying
+the control archive on the new code is hard check 1 of the proposal and
+has not been done.
+
+Proposal, not registered and not run:
+`evidence/2026-12-22-mt-bdmk-v3-d1a-proposal/acceptance.md` (SHA-256
+`a599143631ea77c93fe1a6b175f02f1e45548e9f6d90f3e2b16e3cc02c624c28`).
+The formal attempt would generate the candidate (one new first corrected
+`regional-fft` step from `tests/nmto_cubic.py` with only `usw_split`
+changed, written to a separate tagged archive) and then apply four hard
+checks, with $`D=\max|X-Y|/\max(1,\max|Y|)`$ per tensor, energy, and
+order:
+
+1. Control and provenance: exact control digest; control replay at its
+   three archived points against `replay_raw_density` within atol 1e-12
+   plus rtol 1e-11; candidate tag, geometry, and recipe all
+   `first-moment`; candidate reload replay within the same bound.
+2. Finite trace and derivative, against an independent projection with
+   explicit s,p waves: $D\le 2\times10^{-9}$ for $B_*$, its derivative,
+   and $B$, $B'$ from direct plane-wave sums; $D\le 2\times10^{-8}$ for
+   $C$, $-CB'C$, $S$, $S'$; $D\le 2\times10^{-7}$ against four-point
+   stencils at $h=10^{-5}$ Ha.
+3. Values, shared arrays, and jumps: node values against direct sums
+   $D\le 2\times10^{-9}$; two-rank shared against serial
+   $D\le 2\times10^{-11}$; third and fourth jumps at $a_R$ within 1e-8
+   absolute in each of three comparisons; no zero-fifth-jump test.
+4. Physical invariants: finite arrays, positive overlap spectrum,
+   occupations in [0, 2] and reconstructed within 1e-12; occupation
+   sum, occupied trace of $PS$, and the normalized regional valence
+   each within 1e-10 electron of 32.
+
+Measurements without pass criteria: image adequacy against a single
+36 bohr explicit image sum and Bloch defects on faces, edges, and
+corners, with two diagnostic flags (relative RMS density change above
+1e-8, paired density mismatch above 1e-8 of the maximum density) that
+are "not acceptance conditions"; band windows, charges, fifth jumps,
+and costs of both recipes; and the 7+4 box measurement. Budget: one
+host, at most four MPI ranks with one thread each, 16 GiB aggregate
+resident, 95 min wall in total (45 for the first step, control and
+replay; 20 for algebra, image and shared-path probes; 30 min and 4 GiB
+for the boxes). One attempt; stop on a hard failure; at most one
+read-only diagnosis of saved data (10 min), then hand off. The file
+opens with "Approval and registration by the lead must precede any
+formal evaluation"; under evt-0129 the approval needed is the user's.
+It names no commit and asks for the reviewed commit's SHA to be
+recorded at the run.
+
+Box protocol, prepared only: `boxes/protocol.md` in the same directory,
+with `boxes/plan.csv` (SHA-256 `7606e143…`) and `boxes/probes.npz`
+(SHA-256 `a1444dad…`). Eleven boxes: the seven validation boxes of
+`C1-leaves` and the four post hoc representatives of `C1d`, L3 (0,0,5)
+and L4 (0,1,2), (0,1,3), (0,2,2). The seven "before" results are reused
+from `C1d/probes.csv` (`current_direct_*`); four new "before" rows on
+the `1e02beb` evaluator with the control archive and eleven "after" rows
+with `load_first_moment` on the candidate archive are planned (11,116
+and 30,572 new density points). `boxes/freeze.py` fixed the coordinates
+and the manifest from archived probe coordinates and scores only, with
+no density evaluated (`boxes/freeze.log`). Scoring per box and side:
+peak over all its probes and $`\sqrt{h^3\,\mathrm{mean}(e^2)}`$ over the
+first 1,024. No pass criterion; 30 min and 4 GiB on four ranks. The
+protocol asks for its own approval and a separate go-ahead ("Approve
+this protocol and authorize execution separately").
+
+Finding from the lead's review, confirmed by the implementer from the
+code and the analysis; no run, so this is an analytical estimate and not
+a measurement. The real-space image sum takes the lattice translations
+with $|T|\le 12$ bohr about the origin, not about the evaluation point:
+`_vectors_within(self.lattice, np.zeros(3), self.lattice_radius)` in
+`periodic.py`, unchanged from `471ee96`, and the same list serves the
+boundary trace and the point layer. For the cubic cell of edge
+6.740879853675 bohr these are the 27 translations with integer
+components in {−1, 0, 1}, so the nearest omitted image can be about one
+cell edge (6.74 bohr) from a point. By the lead's report a single omitted
+contribution is of order 1e-5 for the existing layer and several 1e-5
+to 1e-4 for the first-moment derivative layer; the recorder only notes
+that this matches in order of magnitude $h_0=-e^{-\kappa r}/r$ and its
+energy derivative $-e^{-\kappa r}/\kappa$ at $r=6.74$ bohr and
+$\kappa=\sqrt2$ (about 1.1e-5 and 5.1e-5). The truncation rule predates
+D1a and applies to existing `reference` results as well. The hard checks
+are finite-cutoff identities ("must hold even for an inadequate image
+cutoff") and the box measurement compares interpolation on box
+interiors, so neither depends on it; the meaning of the 1e-7 projection
+and Poisson targets of the later stages does. V3-D1a keeps 12 bohr. How
+to treat the image sum is an open decision before V3-D2, recorded as
+ADR-0008 A6; nothing is closed.
+
+Evidence: `evidence/2026-12-22-mt-bdmk-v3-d1a-proposal/`, copied byte
+for byte from `/Users/zerozaki07/tmp/nmto-lead-archive/V3-D1a/`:
+proposals and development logs, not gate evidence.
+
+- state: pymuffintin-mt-bdmk = plan.v3 research direction adopted (evt-0129); V3-D1a prepared (evt-0130): derivation and opt-in first-moment split on local pymuffintin branch nmto-v3-d1a (990d198, 028d02e on 471ee96; not pushed, not merged), acceptance proposal and 7+4 box protocol written; acceptance criteria await the user's approval; nothing registered in gates.md; no formal run; no run or landing authorized beyond the scope of evt-0129; local commits only, merge and push wait for the user
+- note: pymuffintin-mt-bdmk = D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 FAIL (evd-0029, evd-0034), not rerun; evt-0126 and evt-0127 are diagnostics only; global-tree route kept as control; real-space image sum truncated by |T| about the origin, open before V3-D2 as ADR-0008 A6 (evt-0130); harness commits after ffa6639 are local, unpushed
+- note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 (evt-0110) superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123); route 丙 step 1 diagnostics complete, doc/02 on main 471ee96, docs only (evt-0126); ADR-0008 A4, A5 and A6 added, all undecided; V3-D1a of mt-bdmk plan.v3 (FP-NMTO code): opt-in usw_split, default reference, on local branch nmto-v3-d1a (990d198, 028d02e on 471ee96), not pushed or merged, criteria await the user (evt-0130)
