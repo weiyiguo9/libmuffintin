@@ -2,7 +2,7 @@
 
 - Workstream ID: `pymuffintin-mt-bdmk`
 - Plan version: 3
-- Approval: proposed 2026-12-22 (evt-0128); plan requested, no new run or landing authorized by this document
+- Approval: research direction adopted by the user 2026-12-22 and `V3-D1a` alone authorized within a stated scope, no run or landing authorized beyond that scope (`evt-0129`: derivation, acceptance proposal, implementation, local development tests, and local commits; formal numerical runs wait for the user's approval of the criteria; no merge, push, or later stage; proposed in `evt-0128`)
 - Supersedes on adoption: [v2](plan.v2.md) and the remaining execution order and acceptance policy of [v1](plan.v1.md). Retain the landed kernels and the mathematics of v1 sections 1.1–1.2 except where specified below.
 - Repositories: `weiyiguo9/pymuffintin` `1e02beb` (plus doc 02 at `471ee96`); paired `weiyiguo9/libmuffintin` `03e4fc1` for the frozen input. These are provenance, not a claim about an installed extension.
 - Status source: false; state lives in `ledger.md` and `STATUS.md`.

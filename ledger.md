@@ -4764,3 +4764,128 @@ No code change, gate registration, numerical run or landing.
 
 - state: pymuffintin-mt-bdmk = plan.v3 proposed (evt-0128); next V3-D1a: first moment at $a_R$; OMT global-tree first, local-decomposition deferred
 - note: pymuffintin-mt-bdmk = D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 FAIL (evd-0029, evd-0034); evt-0126 and evt-0127 are diagnostics only; new contracts and run authorization pending
+
+## 2026-12-22 · evt-0129 · user adopts the plan.v3 research direction for mt-bdmk and authorizes V3-D1a within a stated scope; local commits only · actor: user, claude-fable-5-2, codex
+
+The user adopted the research direction of
+`plans/pymuffintin-mt-bdmk/plan.v3.md` (proposed in evt-0128) and
+authorized the start of its step V3-D1a within a stated scope. Their
+words (2026-12-22), verbatim, as relayed by the lead session in four
+quoted passages; whether they were one message or several is not known
+here:
+
+> 我们已经重新制定了 MT-BDMK 的执行计划。请以新计划为准开始工作。
+
+and
+
+> 我确认采用 plan.v3 的研究方向。你作为 lead，负责分阶段推进、协调和审查。先检查新计划有没有数学或实现上的问题，没有实质性问题就直接开始 V3-D1a。
+
+and
+
+> 当前授权范围：
+> 1. 实现 a_R 处的 Fourier 一阶能量矩修正。
+> 2. 先补充必要推导，确定数值验收方案，再实施代码修改。
+> 3. 一致修改实空间参考层、倒空间余项、边界矩阵及能量导数、斜率和相关求值路径。
+> 4. 可以做局部开发测试，准备 7+4 个叶盒的实测方案。
+> 5. 正式数值验收前给我看验收标准，等我批准后再跑。
+
+and
+
+> 注意：
+> - libmuffintin 的中点势接口是后续独立阶段，暂不混入。
+> - 不改变 OMT 势尾拟合空间，不增加能量节点。
+> - 不超前实现普通 MT + DMK、double augmentation 或 local-decomposition。
+> - 保留现有 global-tree 路线，即使它最终不经济，也要留作对照。研究目标是量化成本，不是证明它一定经济。
+> - 投影及 Poisson 初始精度均为 1e-7，电荷守恒独立检查。
+> - 4096 叶盒、1 meV 能带、1 meV/atom 总能只作为观测参考，不作为硬性验收条件。
+> - 遵守 Stop That Digit，不重跑已关闭的验收，不自行调整判据，不擅自推进到下一阶段。
+> - 可以本地提交，合并和推送等我确认。
+
+What this entry takes from those words (the recorder's reading, not the
+user's words):
+
+- plan.v3 governs `pymuffintin-mt-bdmk` from here ("以新计划为准"). What
+  the user confirms is "plan.v3 的研究方向", the research direction.
+  The plan header's Approval line is updated in the same commit, as on
+  earlier adoptions. By that header, adoption supersedes plan.v2 and
+  the remaining execution order and acceptance policy of plan.v1; the
+  landed kernels and v1 sections 1.1–1.2 are retained.
+- Authorized: V3-D1a only, items 1 to 5 of the scope, in the order of
+  item 2: derivation, then the numerical acceptance scheme, then the
+  code change. Local development tests and the preparation of the 7+4
+  box measurement are inside the scope; running that measurement is
+  not named in it.
+- No run or landing is authorized beyond that scope. No formal
+  numerical acceptance runs before the user has seen and approved the
+  criteria (item 5). No merge and no push without the user's
+  confirmation. No later stage: the native midpoint interface (V3-D1b)
+  is a separate later stage. No change of the OMT tail fit space, no
+  added energy node, and no ordinary MT + DMK, double augmentation, or
+  local-decomposition ahead of time.
+- The global-tree route is kept as a control even if it proves
+  uneconomical; the aim is to quantify its cost.
+- Initial projection and Poisson precision are 1e-7 each, with charge
+  conservation checked independently. 4,096 leaves, 1 meV bands, and
+  1 meV/atom total energy are observation references and not hard
+  acceptance conditions.
+- Stop That Digit holds: closed checks are not rerun (G-BDMK-1 and
+  G-BDMK-1v2 stay FAIL, evd-0029 and evd-0034), the executor does not
+  adjust criteria, and no stage is advanced without the user.
+- `gates.md` has no entry for plan.v3; nothing is registered yet.
+
+Plan check by the lead (claude-fable-5-2). This is the lead's report,
+not the user's words, and its text is not filed here. The lead checked
+the V3-D1a paragraph of plan.v3 against pymuffintin doc 02 and the code
+at `471ee96` and reports no substantive mathematical or implementation
+problem, which is the condition the user set for starting. Three
+implementation notes went to the implementer:
+
+1. Both splits coexist as an explicit recorded choice with the old one
+   as the default, so existing `regional-fft` results and the control
+   fixture are unchanged; whether the first-moment split later becomes
+   the default is left to the user.
+2. At fixed reference energy the node-energy derivative of the boundary
+   matrix becomes
+   $`\mathrm{d}B_*/\mathrm{d}\epsilon+\Omega^{-1}F^\dagger(R_i^2-R_*^2)F`$;
+   today it is the pure reciprocal sum of $R_i^2$.
+3. The real-space derivative layer decays more slowly than the layer,
+   so the adequacy of the existing real-space lattice radius is to be
+   part of the acceptance proposal.
+
+Recorder's remarks on those notes, against the plan text only. The
+plan's identity
+$`R_i-R_*-\delta_i R_*^2=\delta_i^2 R_i R_*^2`$ follows from
+$`R_i-R_*=\delta_i R_i R_*`$, and note 2 is its derivative in
+$\epsilon_i$ at fixed $\epsilon_*$. Notes 1 and 3 are additions of the
+lead: the plan says "Replace, do not add to, the old residual", keeps
+the original frozen input as a control with its own matching evaluator,
+and says "no new generic solver menu"; it names neither a default nor a
+selector, and it does not mention the real-space lattice radius.
+
+Work started, as reported by the lead (the branch was not inspected for
+this entry):
+
+- Lead thread #7 (Codex): derivation, acceptance proposal, and
+  implementation on a new local branch from `471ee96` in the fp-nmto
+  worktree.
+- Lead thread #8 (Codex): the measurement protocol for the 7+4 boxes of
+  plan.v3 (the seven saved validation boxes and the four orbit
+  representatives L3 (0,0,5) and L4 (0,1,2), (0,1,3), (0,2,2)),
+  prepared without evaluating anything.
+
+Working packets of this stage go under
+`/Users/zerozaki07/tmp/nmto-lead-archive/V3-D1a/` (local, outside any
+repository), not under `/tmp`.
+
+Harness handling under the same words ("可以本地提交，合并和推送等我确认"):
+this entry and evt-0128 (local commit `abde5a2` when this was written)
+stay local on `harness`; `origin/harness` remains at `ffa6639` until
+the user confirms a push.
+
+ADR-0008 is not edited and no item is closed by this entry. The words
+bear on B2, B3, and B6, and leave A2 and A5 unchanged for now; whether
+any of them counts as decided is for the lead and the user.
+
+- state: pymuffintin-mt-bdmk = plan.v3 research direction adopted by the user (evt-0129); V3-D1a (first energy moment at $a_R$) authorized and started within the scope of evt-0129: derivation, acceptance proposal, implementation, local development tests, 7+4 box protocol; no run or landing authorized beyond that scope; formal numerical runs wait for the user's approval of the criteria; local commits only, merge and push wait for the user
+- note: pymuffintin-mt-bdmk = D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 FAIL (evd-0029, evd-0034), not rerun; evt-0126 and evt-0127 are diagnostics only; nothing registered in gates.md for plan.v3; global-tree route kept as control; ADR-0008 not changed by evt-0129; harness commits after ffa6639 are local, unpushed
+- note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 (evt-0110) superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120); open decisions listed in decisions/ADR-0008-omt-fit-and-octree-open-decisions.md (evt-0123); route 丙 step 1 diagnostics complete, doc/02 on main 471ee96, docs only (evt-0126); ADR-0008 A4 and A5 added, both undecided; V3-D1a of mt-bdmk plan.v3 is an FP-NMTO code change, authorized by evt-0129 for a local branch from 471ee96, nothing landed
