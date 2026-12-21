@@ -4747,3 +4747,20 @@ ADR-0008 carries one dated line under B2. No item is closed; 甲 and 乙
 are not ruled out; what to change first is still the user's decision.
 
 - state: pymuffintin-mt-bdmk = D1b landed unaccepted on main 1e02beb (evt-0124); G-BDMK-1v2 FAIL evd-0034; no replacement gate; route: user chose 丙 first (evt-0125), ADR-0008 B2 not closed (甲, 乙 not ruled out); 丙 step 1 design diagnostics complete (evt-0126; post hoc first-moment addendum evt-0127; doc/02 on main 471ee96; model-level, no src change, no gate); next step (what to change first) awaits the user; nuclear cusp left to local octree refinement for now (relayed); B1, B3, B4, B6, B7 open; G-BDMK-2, D3, G-BDMK-3 unstarted
+
+## 2026-12-22 · evt-0128 · propose OMT-first MT-BDMK plan.v3 · actor: codex
+
+At the user's request, filed `plans/pymuffintin-mt-bdmk/plan.v3.md` for
+handoff. Baseline: pymuffintin `1e02beb` (doc 02 at `471ee96`); the
+post-P6 first-step fixture used libmuffintin `03e4fc1`. Keep the full
+valence tree as the first cost study, then decide on a matched local
+decomposition. Start with the upstream hard-sphere first moment alone.
+
+Proposed initial projection and Poisson settings: 1e-7 each, independent
+of charge checks. Neither 4,096 leaves nor 1 meV bands / 1 meV per atom
+total energy decides acceptance. The failed projections stay on record;
+the unrun G-BDMK-2 and G-BDMK-3 proposals are not v3 run instructions.
+No code change, gate registration, numerical run or landing.
+
+- state: pymuffintin-mt-bdmk = plan.v3 proposed (evt-0128); next V3-D1a: first moment at $a_R$; OMT global-tree first, local-decomposition deferred
+- note: pymuffintin-mt-bdmk = D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 FAIL (evd-0029, evd-0034); evt-0126 and evt-0127 are diagnostics only; new contracts and run authorization pending
