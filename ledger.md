@@ -5173,3 +5173,65 @@ dir=../libmuffintin-harness/evidence/2026-12-22-mt-bdmk-v3-d1a-proposal
 - state: pymuffintin-mt-bdmk = plan.v3 adopted (evt-0129); V3-D1a implementation landed on pymuffintin main 828c9f8 (evt-0134), opt-in, not accepted; proposal and 7+4 box protocol await approval, no V3-D1a gate registered or run
 - note: pymuffintin-mt-bdmk = Two-site center and chart regression passed (evt-0134); A6 image cutoff remains open before V3-D2. D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 remain FAIL (evd-0029, evd-0034); global-tree retained as control.
 - note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120); ADR-0008 A4, A5, A6 open; mt-bdmk V3-D1a opt-in first-moment split and center fixes landed on main 828c9f8, default reference, not formally accepted (evt-0134)
+
+## 2026-12-23 · evt-0135 · specify the moving 27 image comparison · actor: codex
+
+User-requested A6 design diagnostic on pymuffintin main 828c9f8, not a
+gate. Use both hash-matched two-site rehearsal archives of evt-0134,
+keeping the solved matrices, Fourier part, augmentation and weights fixed.
+For each source, center the 3 by 3 by 3 stencil on the nearest periodic
+image of that source, with the Bloch phase of each absolute translation.
+Compare to the fixed 36 bohr real sum, with fixed 12 bohr as control.
+
+On the 32 cubed midpoint grid report the sampled relative density L2
+error and peak absolute error. On each of the six half-cell switching
+planes use the 32 by 32 transverse midpoints plus the two projected atom
+centers. Compare density limits at the same point with the two distinct
+stencils. Transform the direction of approach along with the point.
+Report RMS and maximum absolute jumps, with maximum relative to the
+sampled bulk peak of the 36 bohr field. Report both raw and projected
+densities. Use 1e-8 as the prior concern flag for relative L2 or relative
+peak jump, not an acceptance threshold. One finite-data run, no parameter
+sweep, new solve, eight-site calculation or production change.
+
+## 2026-12-23 · evt-0136 · measure moving-image errors and switching jumps · actor: codex
+
+One diagnostic run as specified in evt-0135, pymuffintin main 828c9f8,
+two-site archives from libmuffintin 03e4fc1. Both digests matched. No
+native solve. The 36 bohr reference uses 619 translations. Both sites
+lie within a quarter cell of one another in each coordinate, and the
+hard radii are below a quarter cell. Thus on the two home hard spheres
+the moving stencil is the fixed 27 stencil. The 36 bohr comparison only
+changes real sums during evaluation, not the solved matrices.
+
+Density projected over the four archived operations. Bulk errors use
+32,768 midpoints. Jumps use 6,156 paired traces. Absolute columns are
+in electrons per cubic bohr; relative peak jump uses the sampled bulk
+peak of the 36 bohr field, not the local density at the jump.
+
+| Split | Fixed relative L2 | Moving relative L2 | Moving max abs error | Jump RMS | Jump max abs | Relative peak jump |
+|---|---:|---:|---:|---:|---:|---:|
+| reference | 1.74240e-5 | 6.65940e-8 | 2.39084e-8 | 4.90406e-9 | 1.91110e-8 | 2.18240e-8 |
+| first-moment | 7.38153e-5 | 4.13423e-7 | 1.45722e-7 | 2.93039e-8 | 1.10174e-7 | 1.26134e-7 |
+
+Moving reduces relative L2 by factors of 262 and 179 respectively.
+Both the remaining L2 errors and relative jumps exceed the 1e-8 concern
+level. The first-moment raw peak jump is 1.15733e-7 before averaging.
+The projected peak is at fractional (0.171875, 0.5, 0.171875) or an
+equivalent point. The six planes lie at 1/2 and 3/4 along each axis,
+so they coincide with dyadic faces from level two onward in this cell.
+No conclusion about actual tree cost or a new default. A6 remains open.
+
+```sh
+cd /Users/zerozaki07/tmp/pymuffintin
+set -o pipefail
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PYTHONPATH="$PWD/src:$PWD/tests:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 MPI4PY_RC_THREADS=0 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+dir=../libmuffintin-harness/evidence/2026-12-22-mt-bdmk-v3-d1a-proposal
+/opt/homebrew/bin/python3 -S -u "$dir/moving27.py" ../nmto-lead-archive/V3-D1a/rehearsal 2>&1 | tee "$dir/moving27.log"
+```
+
+- note: pymuffintin-mt-bdmk = A6 open: two-site moving 27 improves first-moment relative L2 by 179 times vs fixed 27 but leaves 4.13e-7 relative L2 and 1.10e-7 absolute peak jump (evt-0136); no production change or formal gate. D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 remain FAIL (evd-0029, evd-0034).
