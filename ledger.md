@@ -5235,3 +5235,61 @@ dir=../libmuffintin-harness/evidence/2026-12-22-mt-bdmk-v3-d1a-proposal
 ```
 
 - note: pymuffintin-mt-bdmk = A6 open: two-site moving 27 improves first-moment relative L2 by 179 times vs fixed 27 but leaves 4.13e-7 relative L2 and 1.10e-7 absolute peak jump (evt-0136); no production change or formal gate. D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 remain FAIL (evd-0029, evd-0034).
+
+## 2026-12-23 · evt-0137 · specify minimum image counts on the two-site field · actor: codex
+
+User-requested cutoff study, not a gate. Use the first-moment rehearsal
+archive and the same 32 cubed midpoint grid, four-operation density
+projection, 36 bohr fixed reference and frozen solve as evt-0136
+(pymuffintin 828c9f8, archive from libmuffintin 03e4fc1). Count images
+per source per point, including the nearest image. Stop each ordered
+family at its first finite projected relative L2 strictly below 1e-7:
+
+1. Complete shells about the nearest source image, squared integer
+   offset length 0 through 6 (1, 7, 19, 27, 33, 57, 81 images).
+2. Nearest images by actual point-to-image distance, 1 through 81.
+3. Retain the original moving cube of 27 and add nearest omitted images
+   one by one through 81 total.
+
+Reuse the evt-0136 value for the identical 27 cube. Order exact distance
+ties lexicographically by translation. Check that the searched offset
+cube includes all potentially selected images. No monotonicity assumption
+or extrapolation to other stencils. One run, no additional convergence
+tests, no switch-plane or peak-error gate, no new solve or code change
+in pymuffintin.
+
+## 2026-12-23 · evt-0138 · record the three first-moment image-count crossings · actor: codex
+
+One evt-0137 run on pymuffintin main 828c9f8, using the hash-matched
+two-site first-moment archive from libmuffintin 03e4fc1. For each source
+and point, use the absolute translation for the Bloch phase. Contract
+the real-layer differences with the archived inverses and Lagrange
+matrices before taking the quadratic density change. The reference is
+the 619-translation sum at the same frozen coefficients.
+
+| Ordered family | Last count above target | Relative L2 | First count below target | Relative L2 |
+|---|---:|---:|---:|---:|
+| Complete centered shells | 33 | 1.17531e-7 | 57 | 2.58518e-8 |
+| Nearest by point-to-image distance | 24 | 1.13635e-7 | 25 | 9.41155e-8 |
+| Moving 27 plus nearest omitted | 29 | 1.04266e-7 | 30 | 7.75975e-8 |
+
+The nearest 25 need not be a subset of the original moving 27. The two
+distance-ranked methods can introduce additional switching surfaces
+inside dyadic boxes. Only the complete centered shells keep the previous
+switching geometry. These are sampled bulk minima within each family,
+not bounds on the jumps, tree cost or a re-solved density. No change to
+the default or gate status.
+
+```sh
+cd /Users/zerozaki07/tmp/pymuffintin
+set -o pipefail
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PYTHONPATH="$PWD/src:$PWD/tests:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 MPI4PY_RC_THREADS=0 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+dir=../libmuffintin-harness/evidence/2026-12-22-mt-bdmk-v3-d1a-proposal
+/opt/homebrew/bin/python3 -S -u "$dir/image_counts.py" ../nmto-lead-archive/V3-D1a/rehearsal 2>&1 | tee "$dir/image_counts.log"
+```
+
+- note: pymuffintin-mt-bdmk = A6 open: two-site frozen first-moment relative L2 below 1e-7 at nearest 25, moving cube plus 3 or complete centered shells of 57 (evt-0138); switch jumps not measured for these stencils. D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 remain FAIL (evd-0029, evd-0034).
