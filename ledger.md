@@ -5293,3 +5293,136 @@ dir=../libmuffintin-harness/evidence/2026-12-22-mt-bdmk-v3-d1a-proposal
 ```
 
 - note: pymuffintin-mt-bdmk = A6 open: two-site frozen first-moment relative L2 below 1e-7 at nearest 25, moving cube plus 3 or complete centered shells of 57 (evt-0138); switch jumps not measured for these stencils. D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 remain FAIL (evd-0029, evd-0034).
+
+## 2026-12-23 · evt-0139 · scope the move to an eight-site moving cutoff · actor: codex
+
+The user requested continuing with a moving cutoff. The pending D1a
+proposal fixes the original 12 bohr control and changes only the split;
+it does not define a moving-cutoff comparison. The eight-site input has
+pairs separated by half a lattice period along a Cartesian axis, unlike
+the two-site rehearsal. The complete-shell switching planes for those
+pairs pass through the target centers, so the image set at a center is
+not the image set everywhere on its hard sphere. Resolve the stencil and
+comparison scope separately from formal gate registration.
+
+## 2026-12-23 · evt-0140 · define the combined nearest-25 eight-carbon diagnostic · actor: codex
+
+The user selected the nearest 25 and **only** a new first-moment
+candidate versus the original fixed control, measuring their combined
+effect, not acceptance. Do not open the D1a formal packet. Use clean
+pymuffintin main 828c9f8 and the pinned libmuffintin 03e4fc1 native
+module of evt-0130. Keep the cubic input, first corrected regional-fft
+step, 32 valence electrons, active shells and all other settings.
+
+Select 25 per source by actual distance, breaking ties by lexicographic
+translation, including the phase of the absolute translation. Project
+both pointwise real layers on each home hard sphere (64 Gauss-Legendre
+latitudes by 128 azimuthal midpoints). Use these traces and their energy
+derivatives in the existing finite kink/slope prescription. No manual
+Hermitian averaging of the traces. Report their adjoint defects. This
+defines an experimental finite representation, not a proof that the
+piecewise moving waves satisfy the homogeneous interior equation.
+
+Before the solve, check the new layer implementation on the separate
+two-site rehearsal geometry against direct image sums (D at most 2e-9,
+including energy derivatives). One eight-site candidate, separate archive
+tag, with matching replay (absolute 1e-12 plus relative 1e-11). Require
+finite arrays, positive overlap and represented count, Fermi occupations
+in [0,2] within 1e-12, weighted occupations, trace of PS and normalized
+regional valence within 1e-10 of 32. These are diagnostic safeguards.
+
+Compare occupied spectra and the 11 evt-0130 boxes using the original
+frozen coordinates and metrics. Keep the 7 historical control rows; use
+the digest-pinned fixed archive for the 4 remaining controls, never
+regenerate it. Measure all 11 candidate rows. Peak and weighted L2 are
+measurements only, not gate conditions. The earlier single-change
+forecasts do not apply. No tree count, second solve or follow-on stage.
+One thread per process; 45 minutes and 16 GiB for setup and solve;
+30 minutes, four ranks and 4 GiB for boxes. On failure stop, preserve
+results and allow at most 10 minutes of read-only diagnosis. No retry.
+
+## 2026-12-23 · evt-0141 · measure the combined nearest-25 candidate on eleven boxes · actor: codex
+
+One diagnostic run of evt-0140. Pymuffintin main
+828c9f8d3322c03634865e4d564484225b8e205d plus the two local diagnostic
+drivers below, libmuffintin 03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e,
+native module SHA-256
+b441dac0196833ca7cf46d8de650bef49785cc072b6ca83a32d9955b67db86f2.
+The new archive is tagged diagnostic-first-moment-nearest25 and is
+deliberately not accepted by the ordinary fixed-image reader. No
+production changes or V3-D1a formal evaluation.
+
+The two-site direct comparisons for the new real layer and derivative
+were 3.12e-17 and 2.08e-17. The eight-site regional-fft solve completed
+once. Reload agreed at all three stored points. The smallest overlap
+eigenvalue was 2.08952; occupations were in range. Weighted occupations,
+trace of PS and normalized regional valence were within 2.14e-14 of 32;
+the unnormalized represented valence was 32.17512283. The first 16 bands
+spanned -0.35903001 to 0.21641108 Ha; the maximum absolute change from
+the frozen control was 0.000226461 Ha (6.16 meV), not a gate.
+
+The maximum elementwise adjoint defects of the projected reference
+boundary matrix and its energy derivative were 9.79e-9 and 8.19e-8.
+With switching sheets crossing hard spheres, neither exact reciprocity
+nor the interior regular-wave slope relation is established. These
+observations are not an error estimate against an eight-site 36 bohr
+solve. No such solve was performed.
+
+Control: frozen reference split and fixed 12 bohr images, SHA-256
+f6db3d7500b6e884275b2227bbbf02662ef8b5c28f559b08d900b00a0c306631.
+Rows 1–7 reuse the historical values at 1e02beb. Rows 8–11 were measured
+on the same frozen control using the current reader. All 11 after rows
+use the new candidate, the original frozen probes and 192 operations.
+Peak P in units of 1e-7 electrons per cubic bohr, physical L2 Q in units
+of 1e-8 electrons per bohr to the power 3/2; deltas are after minus before.
+
+| ID | Level (i,j,k) | P before | P after | Delta P | Q before | Q after | Delta Q |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | 4 (2,1,1) | 5.06325 | 1.48801 | -3.57525 | 3.538566 | 1.024445 | -2.514121 |
+| 2 | 4 (3,0,0) | 7.90160 | 2.94987 | -4.95173 | 5.392171 | 2.459114 | -2.933056 |
+| 3 | 4 (1,1,13) | 3.92590 | 0.90118 | -3.02472 | 2.380567 | 0.639909 | -1.740657 |
+| 4 | 4 (0,1,4) | 1.81155 | 1.81030 | -0.00125 | 0.910361 | 0.910613 | +0.000252 |
+| 5 | 5 (7,3,30) | 0.12640 | 0.12638 | -0.00002 | 0.022590 | 0.022597 | +0.000007 |
+| 6 | 6 (13,0,0) | 0.08101 | 0.01753 | -0.06348 | 0.007943 | 0.000825 | -0.007118 |
+| 7 | 6 (16,0,0) | 0.02432 | 0.03341 | +0.00910 | 0.002739 | 0.002952 | +0.000213 |
+| 8 | 3 (0,0,5) | 3.12578 | 3.12059 | -0.00519 | 1.625686 | 1.626150 | +0.000464 |
+| 9 | 4 (0,1,2) | 5.80908 | 1.56917 | -4.23991 | 1.975862 | 0.625015 | -1.350847 |
+| 10 | 4 (0,1,3) | 4.22271 | 4.22336 | +0.00065 | 1.919280 | 1.803026 | -0.116254 |
+| 11 | 4 (0,2,2) | 5.05954 | 2.69442 | -2.36511 | 3.512482 | 2.118122 | -1.394360 |
+
+Six of the seven boxes crossing hard spheres had substantial peak
+reductions. ID 10 had little peak change. The fine outer-only ID 7 got
+worse at a small absolute scale. Seven to four boxes above the historical
+1.86e-7 peak guide is descriptive only: these are selected local probes,
+not a new density threshold, global tree count or split-only effect.
+
+Setup/solve/reload: 102.13 s, peak RSS 1,289,568,256 bytes. Boxes:
+773.89 s, four MPI ranks, largest observed per-rank peak RSS 457,129,984
+bytes. Logs, tagged archive and per-box arrays are under
+`/Users/zerozaki07/tmp/nmto-lead-archive/V3-D1a/diagnostic-nearest25/`.
+
+| Output | SHA-256 |
+|---|---|
+| `candidate.npz` | `0d63cdb055b60f99b237ac4ae63312e92e62d2478ae5e43e546d7a860f001636` |
+| `solve.jsonl` | `0e288a9a8f56b311afa84b36ac447e57619c9528061c32c67a2d263fbed70c91` |
+| `boxes/paired.csv` | `46a81bbe26239d84ff00dc2e91679e1198d1b0a77cd384dc0cf703b4b745f5b8` |
+
+```sh
+cd /Users/zerozaki07/tmp/pymuffintin
+set -eo pipefail
+dir=../libmuffintin-harness/evidence/2026-12-22-mt-bdmk-v3-d1a-proposal
+out=/Users/zerozaki07/tmp/nmto-lead-archive/V3-D1a/diagnostic-nearest25
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PYTHONPATH="$PWD/src:$PWD/tests:$PWD/$dir:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 MPI4PY_RC_THREADS=0 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+mkdir "$out"
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+/opt/homebrew/bin/timeout -k 5s 2700s /usr/bin/time -l /opt/homebrew/bin/python3 -S -u "$dir/nearest25.py" "$out" 2>&1 | tee "$out/solve.log"
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+/opt/homebrew/bin/timeout -k 5s 1800s /usr/bin/time -l /opt/homebrew/bin/mpiexec -n 4 /opt/homebrew/bin/python3 -S -u -m mpi4py "$dir/nearest25_boxes.py" "$out" 2>&1 | tee "$out/boxes.log"
+```
+
+- state: pymuffintin-mt-bdmk = V3-D1a implementation on main 828c9f8, not accepted; one separate combined first-moment plus nearest-25 diagnostic completed on eight sites and 11 boxes (evt-0141). The original fixed-image D1a proposal remains unrun, no V3-D1a gate registered.
+- note: pymuffintin-mt-bdmk = A6 open: six hard-cut boxes improve in the combined diagnostic; moving cutoff boundary consistency and global cost unresolved. No production cutoff change. D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 remain FAIL (evd-0029, evd-0034).

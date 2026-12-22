@@ -5,7 +5,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 `ledger.md` and the live `main` worktree are authoritative.
 
 - Code baseline: `main` at `03a62cf5228ba438ad48625a818090339e6f2154` (2026-12-20)
-- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0036 (Mac), evt-0138 (Mac)
+- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0036 (Mac), evt-0141 (Mac)
 
 | Workstream | State | Plan | Notes |
 |---|---|---|---|
@@ -20,7 +20,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 | `mt-xc-angular` | published to both main branches; G-MT-XC-1 closed (evd-0026) | `plans/mt-xc-angular/plan.v2.md`, implementation and one focused verification authorized 2026-10-21 | libmuffintin 31609e5; pymuffintin a266b0a; rebuild/install still needed; historical diamond and SPEX validation deferred |
 | `nmto-periodic-mpi` | integrated and published; focused serial/source/MPI checks passed; material study not run | none | evd-0024; pymuffintin 0c7bf7a and libmuffintin 5f5dc92; SPEX/diamond band comparison remains separate |
 | `pymuffintin-fp-nmto` | P6 landed on main da5b8bf (evt-0120; F1 PASS evd-0036); open with the user: whether the hard-sphere interior joins the fit (default unchanged: interior fixed) | `plans/pymuffintin-fp-nmto/plan.v3.md`, root fix decided by the user 2026-12-20 | plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120); ADR-0008 A4, A5, A6 open; mt-bdmk V3-D1a opt-in first-moment split and center fixes landed on main 828c9f8, default reference, not formally accepted (evt-0134) |
-| `pymuffintin-mt-bdmk` | plan.v3 adopted (evt-0129); V3-D1a implementation landed on pymuffintin main 828c9f8 (evt-0134), opt-in, not accepted; proposal and 7+4 box protocol await approval, no V3-D1a gate registered or run | `plans/pymuffintin-mt-bdmk/plan.v3.md`, research direction adopted by the user 2026-12-22 and `V3-D1a` alone authorized within a stated scope, no run or landing authorized beyond that scope | A6 open: two-site frozen first-moment relative L2 below 1e-7 at nearest 25, moving cube plus 3 or complete centered shells of 57 (evt-0138); switch jumps not measured for these stencils. D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 remain FAIL (evd-0029, evd-0034). |
+| `pymuffintin-mt-bdmk` | V3-D1a implementation on main 828c9f8, not accepted; one separate combined first-moment plus nearest-25 diagnostic completed on eight sites and 11 boxes (evt-0141). The original fixed-image D1a proposal remains unrun, no V3-D1a gate registered. | `plans/pymuffintin-mt-bdmk/plan.v3.md`, research direction adopted by the user 2026-12-22 and `V3-D1a` alone authorized within a stated scope, no run or landing authorized beyond that scope | A6 open: six hard-cut boxes improve in the combined diagnostic; moving cutoff boundary consistency and global cost unresolved. No production cutoff change. D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 remain FAIL (evd-0029, evd-0034). |
 | `v0.1-lapw-foundation` | closed | `plans/v0.1-lapw-foundation/plan.v1.md`, accepted | superseded by v0.2 |
 | `v0.2-isdf-thc` | closed (M-L implementation closed 2026-09-08; cross-code acceptance deferred) | `plans/v0.2-isdf-thc/plan.v1.md`, accepted | deferred: span metric, Dy bcc demo, magnetic+SOC 4c cross-code; successor hf-thc-scf |
 | `v0.3-mto-family` | draft, not authorized | `plans/v0.3-mto-family/plan.v1.md`, draft |  |
