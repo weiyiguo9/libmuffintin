@@ -5117,3 +5117,59 @@ dir=../libmuffintin-harness/evidence/2026-12-22-mt-bdmk-v3-d1a-proposal
 ```
 
 - note: pymuffintin-mt-bdmk = evt-0132 two-site diagnostic only on 7e94c8d; fix one-sided probe mapping before interpreting image results; A6 open, D1a formal approval pending; historical G-BDMK-1 and G-BDMK-1v2 remain FAIL (evd-0029, evd-0034)
+
+## 2026-12-22 · evt-0133 · repair near-center waves and one-sided probes · actor: codex
+
+The user requested a fix, a merge into pymuffintin main and publication
+of main and the libmuffintin harness. Start from nmto-v3-d1a 7e94c8d.
+Keep the 12 bohr image set, frozen archives, default split and scalar
+relativistic path unchanged. This is not approval of the eight-site run.
+
+One focused two-site regression on both evt-0132 archives, checked against
+their recorded SHA-256 digests. On the positive x axis at 0, 1e-11, 1/2
+and 1 times the first mesh radius, require large-component basis values
+within 1e-11 absolute of the first-sample regular radial law plus the
+unchanged interstitial and subtraction terms. Compare boundary charts
+against exact quarter translations within 1e-12 bohr. Require the 36 bohr
+one-sided relative density mismatch at most 1e-8; report 12 bohr only.
+Require finite values. Stop on pass; on failure diagnose once, do not
+relax bounds or run a formal gate.
+
+## 2026-12-22 · evt-0134 · land the opt-in split and center fixes on main · actor: codex
+
+Per the user's instruction, fast-forwarded pymuffintin main to
+nmto-v3-d1a and pushed main (471ee96 to 828c9f8 on origin). This includes
+the opt-in split, the prepared driver, regular submesh Schrödinger waves
+(3710794) and one-sided face selection (828c9f8). The user also authorized
+publication of the harness history since ffa6639. This supersedes the
+local-only publication hold, not the hold on formal acceptance.
+
+One evt-0133 regression on that tree before commit, using the unchanged
+two-site archives from libmuffintin 03e4fc1. No native solve. Both
+archive digests matched. The maximum basis error was 1.34e-15 and the
+maximum chart error was 4.45e-15 bohr (rounded up).
+
+| Frozen split | Relative one-sided mismatch, 12 bohr | 36 bohr |
+|---|---:|---:|
+| reference | 2.1012e-5 | 8.0360e-16 |
+| first-moment | 8.1169e-5 | 1.2115e-15 |
+
+The focused regression passed. The 12 bohr image truncation is still
+visible; the extended sum is a fixed-matrix diagnostic, not a new default.
+No eight-site candidate, 7+4 box measurements or gate run.
+
+```sh
+cd /Users/zerozaki07/tmp/pymuffintin-fp-nmto
+set -o pipefail
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PYTHONPATH="$PWD/src:$PWD/tests:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 MPI4PY_RC_THREADS=0 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+dir=../libmuffintin-harness/evidence/2026-12-22-mt-bdmk-v3-d1a-proposal
+/opt/homebrew/bin/python3 -S -u "$dir/center_fix.py" ../nmto-lead-archive/V3-D1a/rehearsal 2>&1 | tee "$dir/center_fix.log"
+```
+
+- state: pymuffintin-mt-bdmk = plan.v3 adopted (evt-0129); V3-D1a implementation landed on pymuffintin main 828c9f8 (evt-0134), opt-in, not accepted; proposal and 7+4 box protocol await approval, no V3-D1a gate registered or run
+- note: pymuffintin-mt-bdmk = Two-site center and chart regression passed (evt-0134); A6 image cutoff remains open before V3-D2. D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 remain FAIL (evd-0029, evd-0034); global-tree retained as control.
+- note: pymuffintin-fp-nmto = plan.v3 (evt-0114, revised evt-0116); R1 PASS evd-0027; I1v2 PASS evd-0031; S1v2 FAIL evd-0032 accepted evt-0105; P5fix c71c4fc/a11aac7 superseded by P6; F1 PASS evd-0036; P6 landed da5b8bf (evt-0120); ADR-0008 A4, A5, A6 open; mt-bdmk V3-D1a opt-in first-moment split and center fixes landed on main 828c9f8, default reference, not formally accepted (evt-0134)

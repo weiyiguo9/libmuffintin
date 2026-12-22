@@ -1,0 +1,11 @@
+reference a1afd0b9cb731aaf7ca8bbd2d452acd057e1099ac63c0f7d43abdba4ed4c9b7c
+center basis max abs: 1.3368855554576669e-15
+boundary chart max abs [bohr]: 4.440892098500626e-15
+12 bohr relative one-sided density mismatch: 2.101194852627597e-05
+36 bohr relative one-sided density mismatch: 8.035959136812915e-16
+first-moment 7d542280e07e929fa341893dca770ba6d2b6218aa1266e3ff45f06f713ab7132
+center basis max abs: 1.3348671786163112e-15
+boundary chart max abs [bohr]: 4.440892098500626e-15
+12 bohr relative one-sided density mismatch: 8.116935365133724e-05
+36 bohr relative one-sided density mismatch: 1.211484828642067e-15
+PASS
