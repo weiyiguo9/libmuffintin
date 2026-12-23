@@ -5426,3 +5426,192 @@ unalias python3 2>/dev/null || :
 
 - state: pymuffintin-mt-bdmk = V3-D1a implementation on main 828c9f8, not accepted; one separate combined first-moment plus nearest-25 diagnostic completed on eight sites and 11 boxes (evt-0141). The original fixed-image D1a proposal remains unrun, no V3-D1a gate registered.
 - note: pymuffintin-mt-bdmk = A6 open: six hard-cut boxes improve in the combined diagnostic; moving cutoff boundary consistency and global cost unresolved. No production cutoff change. D1b landed unaccepted at 1e02beb; G-BDMK-1 and G-BDMK-1v2 remain FAIL (evd-0029, evd-0034).
+
+## 2026-12-23 · evt-0142 · scope the fixed-27 comparison and paired D2 study · actor: codex
+
+The user requested the missing first-moment plus fixed 27 comparison
+followed directly by the full-tree D2 cost study, before D1b and D1c.
+Both sides of D2 will use the 12 bohr fixed sum (27 translations),
+their own boundary data and their matching evaluators. This measures
+the cost of projecting the finite-cutoff densities, not the error of
+approximating an infinite lattice sum. No moving-image reader, Poisson,
+new fit or production change. Use pymuffintin main 828c9f8 and the
+same 03e4fc1 native build as evt-0141 for the single new candidate.
+
+The original 7 control rows plus the 4 additional fixed control rows
+are now available in the before side of evt-0141. Reuse all eleven
+without resampling. Before CSV SHA-256:
+`75d1bbe62b20fac52fdcec76d0378035c6a4b6fcb0ca69f4fea618ce66bff854`.
+The new after side uses the same frozen probes, archived measurement
+driver, 192 symmetry operations and four ranks. Report paired changes,
+not a global count extrapolated from eleven boxes.
+
+## 2026-12-23 · evt-0143 · freeze the non-gate study and resource limits · actor: codex
+
+The user explicitly selected the fixed-27 comparison without formal
+acceptance, then D2 directly. No formal packet or gate is opened.
+Use a fresh output location for one original cubic first-moment solve
+on 828c9f8 with the native module and unmodified control digests of
+evt-0141. Retain the diagnostic safeguards of evt-0140 for finite data,
+candidate replay, overlap, occupations and electron counts; no moving
+layers or new projected boundary. Report the same 16-band change and
+the 11 local interpolation errors. Stop on an execution, provenance or
+invariant failure. One serial solve (45 min, 16 GiB), one four-rank
+after measurement (30 min, 4 GiB), one thread per rank, no retries.
+
+D2: measure the original reference first, then the new first-moment
+archive, on the same host in separate four-rank jobs with one thread per
+rank. Each gets 120 min and 16 GiB aggregate RSS. Use the unmodified
+production first-kind Chebyshev projection with order 12, marking
+absolute coefficient-tail RMS above 1e-7 at all sites including cusps,
+periodic 2:1 balance, symmetry, and max level 6. No 4096 stop. Record
+rounds, nodes, balance and symmetry additions, unresolved leaves, wall
+times, memory and last completed versus requested trees if interrupted.
+
+Use the independent quadrature of tests/check_bdmk_1.py and the direct
+orbital evaluator specific to each input. Compare relative volume L2
+against 1e-7, maximum error divided by the reference peak against 5e-7,
+both outside r < 0.2a, and whole-cell unscaled charge difference against
+1e-7 electrons. A miss is a measurement, not permission to retune; no
+equal-accuracy speedup claim on a miss. No numerical repeats or D3.
+
+## 2026-12-23 · evt-0144 · complete fixed-27 control comparison and start D2 · actor: codex
+
+Non-gate comparison on pymuffintin main
+828c9f8d3322c03634865e4d564484225b8e205d and libmuffintin
+03e4fc14b4e0554b38e07cb95c738e4fc1cfa27e. Native module SHA-256
+`b441dac0196833ca7cf46d8de650bef49785cc072b6ca83a32d9955b67db86f2`.
+One first-moment archive with 12 bohr and 27 translations. The first
+16 eigenvalues differed from the control by at most 0.00023068238 Ha
+(6.28 meV); unnormalized regional valence 32.17513054. Archive replay
+matched. The minimum overlap eigenvalue was 2.08955. Weighted occupations,
+trace of PS and normalized regional charge were within 5.69e-14 of 32.
+Solve and reload 65.04 s, maximum RSS 1,715,732,480 bytes. After boxes
+483.27 s on four ranks, sampled aggregate RSS peak 1,286,992 KiB.
+
+Same definitions and control rows as evt-0141. P in units of 1e-7
+electrons per cubic bohr, Q in units of 1e-8 electrons per bohr to the
+power 3/2. Deltas are after minus before. No moving images on either side.
+
+| ID | Level (i,j,k) | P before | P after | Delta P | Q before | Q after | Delta Q |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | 4 (2,1,1) | 5.06325 | 1.47659 | -3.58667 | 3.538566 | 1.023777 | -2.514789 |
+| 2 | 4 (3,0,0) | 7.90160 | 2.94740 | -4.95420 | 5.392171 | 2.459275 | -2.932896 |
+| 3 | 4 (1,1,13) | 3.92590 | 0.90250 | -3.02340 | 2.380567 | 0.639623 | -1.740943 |
+| 4 | 4 (0,1,4) | 1.81155 | 1.81138 | -0.00017 | 0.910361 | 0.910167 | -0.000194 |
+| 5 | 5 (7,3,30) | 0.12640 | 0.12637 | -0.00003 | 0.022590 | 0.022585 | -0.000005 |
+| 6 | 6 (13,0,0) | 0.08101 | 0.00243 | -0.07858 | 0.007943 | 0.000310 | -0.007633 |
+| 7 | 6 (16,0,0) | 0.02432 | 0.02431 | -0.00001 | 0.002739 | 0.002738 | -0.000001 |
+| 8 | 3 (0,0,5) | 3.12578 | 3.12492 | -0.00086 | 1.625686 | 1.625478 | -0.000208 |
+| 9 | 4 (0,1,2) | 5.80908 | 1.56888 | -4.24020 | 1.975862 | 0.624611 | -1.351251 |
+| 10 | 4 (0,1,3) | 4.22271 | 4.22082 | -0.00189 | 1.919280 | 1.802642 | -0.116638 |
+| 11 | 4 (0,2,2) | 5.05954 | 2.69412 | -2.36541 | 3.512482 | 2.118139 | -1.394343 |
+
+The 7 to 4 change in local peaks above the historical 1.86e-7 guide also
+occurs without moving images. The coarse mixed ID 10 still shows almost
+no peak improvement. This is not an independent global error estimate.
+The first-moment input for D2 is frozen here; A6 remains distinct.
+
+Output root `/Users/zerozaki07/tmp/nmto-lead-archive/V3-D1a/diagnostic-fixed27/`:
+`solve.log`, `solve.jsonl`, `boxes.log`, `boxes/after/`, `boxes/paired.csv`
+and `first-moment.npz`. Candidate SHA-256
+`ab99b0657c42432b701194b279faaae24cdbff83cea3e8eac2d343d87f6693df`,
+paired CSV `61a5a1401a5ab5cb8aab0b2030adf969f59659e38625c1a2264bad8c895c6b60`.
+
+```sh
+cd /Users/zerozaki07/tmp/pymuffintin
+set -eo pipefail
+packet=/Users/zerozaki07/tmp/nmto-lead-archive/V3-D1a
+dir=../libmuffintin-harness/evidence/2026-12-22-mt-bdmk-v3-d1a-proposal
+out="$packet/diagnostic-fixed27"
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PYTHONPATH="$PWD/src:$PWD/tests:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 MPI4PY_RC_THREADS=0 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+mkdir "$out"
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+/opt/homebrew/bin/timeout -k 5s 2700s /usr/bin/time -l /opt/homebrew/bin/python3 -S -u "$dir/fixed27.py" "$out" 2>&1 | tee "$out/solve.log"
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+export PYTHONPATH="$PYTHONPATH:$PWD/$dir"
+/bin/zsh "$dir/study_mpi.zsh" 1800 4096 "$dir/fixed27_boxes.py" "$out" ab99b0657c42432b701194b279faaae24cdbff83cea3e8eac2d343d87f6693df 2>&1 | tee "$out/boxes.log"
+```
+
+D2 started on the fixed reference. Each rank evaluates at most 8192
+points per raw batch. Rank zero runs the production adaptive tree, with
+the historical budget abort removed from the experiment, not the old
+test. The independent direct reference splits 192 operations across
+ranks after projection. Terminal fields are saved before that reference.
+
+- state: pymuffintin-mt-bdmk = Fixed-27 diagnostic complete (evt-0144), paired V3-D2 cost study started as requested (evt-0143). No formal D1a run, production changes or Poisson.
+
+## 2026-12-23 · evt-0145 · finish the paired full-tree D2 cost study · actor: codex
+
+Completed one projection and one independent reference per input under
+evt-0143. Pymuffintin 828c9f8, frozen arrays only, no native solve in D2.
+Control SHA-256 `f6db3d7500b6e884275b2227bbbf02662ef8b5c28f559b08d900b00a0c306631`;
+first-moment input from evt-0144. Both jobs completed within budget.
+[Paired cost and accuracy rows](evidence/2026-12-22-mt-bdmk-v3-d1a-proposal/d2_cost.csv).
+
+| Input | Completed partitions | L4 / L5 / L6 | Leaves per atom | Tail / symmetry / balance splits | Final / cumulative raw samples | Projection / direct reference / wall (s) | Sampled aggregate peak RSS (GiB) |
+|---|---|---|---:|---|---|---|---:|
+| reference | 64 → 512 → 3200 → 13280 → 13728 | 2784 / 10432 / 512 | 1716 | 1824 / 9 / 128 | 23721984 / 27095040 | 1877.83 / 394.23 / 2273.93 | 2.10 |
+| first-moment | 64 → 400 → 3200 → 10592 → 11040 | 3168 / 7360 / 512 | 1380 | 1424 / 9 / 144 | 19077120 / 21786624 | 1735.19 / 328.35 / 2065.64 | 2.62 |
+
+The peak RSS column is a two-second process-tree sum, not a simultaneous
+hardware high-water mark. Projection includes refinement, orbital work,
+symmetry, interpolation and MPI; it excludes polynomial storage and
+independent quadrature. Each input used 29280 independent quadrature
+points (5621760 raw evaluations), including 26880 outside the norm mask's
+excluded ball. Charges use the unscaled full cell.
+
+| Input | Relative L2 | Relative peak | Tree / direct electrons | Absolute charge error | Peak violations, probes / representative leaves |
+|---|---:|---:|---|---:|---|
+| reference | 1.20158e-7 | 1.00214e-6 | 32.0134493846 / 32.0134493979 | 1.33301e-8 | 46 / 2 |
+| first-moment | 8.20656e-8 | 6.83881e-7 | 32.0003926655 / 32.0003926799 | 1.44433e-8 | 2 / 1 |
+
+All peak violations occurred on representative leaves whose tails were
+within the marking target. Both trees separately retained 64 unresolved
+level-6 leaves. First-moment reduced leaves by 19.6% and observed
+projection wall time by 7.6%. It met the L2 and charge comparisons but
+missed the peak comparison. Reference missed both density comparisons.
+Neither result establishes equal-accuracy speedup, infinite-image error
+or agreement of unscaled charge with 32. No retries or follow-on stages.
+
+Under `/Users/zerozaki07/tmp/nmto-lead-archive/V3-D2-fixed27/`:
+
+| Artifact | SHA-256 |
+|---|---|
+| `reference/run.log` | `fc82955164a0e127ab6bd011d14755d48ff405ed9ca501db4d1dcd6b7cb720d0` |
+| `reference/tree.npz` | `0a237b87226888050de0735283def1fdb06a82bd97b53cbbcf60306161991b69` |
+| `first-moment/run.log` | `53acf33a1002bdba93c9d73373674476aae41e2d4106cbf6dbd6ae2364a29d06` |
+| `first-moment/tree.npz` | `f3428b22d58fe348c5f90f3cf0bfca093d49974f5779c6d1458eaa1018ca5802` |
+
+Commands, in order (same environment for both):
+
+```sh
+cd /Users/zerozaki07/tmp/pymuffintin
+set -eo pipefail
+packet=/Users/zerozaki07/tmp/nmto-lead-archive/V3-D1a
+dir=../libmuffintin-harness/evidence/2026-12-22-mt-bdmk-v3-d1a-proposal
+out="$packet/diagnostic-fixed27"
+export VIRTUAL_ENV=/Users/zerozaki07/tmp/pymuffintin-fp-nmto-venv-03e4fc1
+export PYTHONPATH="$PWD/src:$PWD/tests:$VIRTUAL_ENV/lib/python3.14/site-packages"
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 MPI4PY_RC_THREADS=0 TBLIS_NUM_THREADS=1 RAYON_NUM_THREADS=1
+root=/Users/zerozaki07/tmp/nmto-lead-archive/V3-D2-fixed27
+case_name=reference
+mkdir "$root"
+mkdir "$root/$case_name"
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+/bin/zsh "$dir/study_mpi.zsh" 7200 16384 "$dir/d2_cost.py" "$case_name" "$out/first-moment.npz" "$root/$case_name" 2>&1 | tee "$root/$case_name/run.log"
+root=/Users/zerozaki07/tmp/nmto-lead-archive/V3-D2-fixed27
+case_name=first-moment
+mkdir "$root/$case_name"
+unalias python 2>/dev/null || :
+unalias python3 2>/dev/null || :
+/bin/zsh "$dir/study_mpi.zsh" 7200 16384 "$dir/d2_cost.py" "$case_name" "$out/first-moment.npz" "$root/$case_name" 2>&1 | tee "$root/$case_name/run.log"
+```
+
+- state: pymuffintin-mt-bdmk = Paired D2 cost study complete on 828c9f8 (evt-0145): reference 13728 leaves vs first-moment 11040, both fixed 27. First-moment meets relative L2 and charge comparisons but misses relative peak. No formal D1a gate or D3.
+- note: pymuffintin-mt-bdmk = Both trees retain 64 unresolved level-6 leaves; independent peak violations were on leaves below the tail marking target. A6 open. D1b landed unaccepted at 1e02beb; historical G-BDMK-1 and G-BDMK-1v2 remain FAIL (evd-0029, evd-0034).
