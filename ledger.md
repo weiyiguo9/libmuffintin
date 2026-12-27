@@ -5651,3 +5651,8 @@ The local AGENTS.md changes on the evt-0149 baselines give the same
 inline syntax and GitHub preview instructions. GitHub's GFM endpoint
 preserved the literal examples and all four corresponding TeX payloads
 when rendered as math. No numerical gate.
+
+## 2026-12-27 · evt-0151 · publish the shared math rules · actor: codex
+
+At the user's request, committed and pushed the AGENTS.md changes from
+evt-0150 to libmuffintin main at 5ca5163 and pymuffintin main at 831210c.
