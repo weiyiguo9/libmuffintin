@@ -5734,3 +5734,23 @@ with GitHub's Markdown renderer.
 
 - state: fra-lapw = DFT implemented locally; G-FRA-DFT-1 passed
 - note: fra-lapw = evd-0037; no material or cross-code accuracy claim
+
+## 2026-12-28 · evt-0160 · start the NMTO density routes chapter · actor: codex
+
+Document routes A, B and C for pymuffintin main at cbd7ffe. Assess
+test-only use of whole-valence projection from the paired cost study
+(evt-0145), without changing the solver or running a numerical gate.
+
+## 2026-12-28 · evt-0161 · document whole-valence projection as test-only · actor: codex
+
+Local pymuffintin chapter 08 and the README on cbd7ffe distinguish
+direct projection (A), local subtraction (B) and upstream orbital
+regularity (C). The test-only designation concerns A, not the DMK
+kernel. The paired study measured projection, not Poisson or SCF.
+Checked the affected GitHub Markdown rendering and local chapter links.
+No new numerical run, gate or change to the authorized plan.
+
+## 2026-12-28 · evt-0161 · prepare FRA-LAPW publication · actor: codex
+
+The user requests a commit and push of the FRA DFT implementation and
+documentation cleanup from evt-0159 on libmuffintin main at 5ca5163e.
