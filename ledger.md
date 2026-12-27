@@ -5639,3 +5639,15 @@ gate or publication.
 
 At the user's request, committed the 18 documentation files checked
 in evt-0147 and pushed libmuffintin main from 03e4fc1 to 10df556.
+
+## 2026-12-27 · evt-0149 · extend the GitHub math guidance · actor: codex
+
+Apply the lessons from evt-0147 to the repository instructions for
+libmuffintin at 10df556 and pymuffintin at 828c9f8.
+
+## 2026-12-27 · evt-0150 · align both repositories' math rules · actor: codex
+
+The local AGENTS.md changes on the evt-0149 baselines give the same
+inline syntax and GitHub preview instructions. GitHub's GFM endpoint
+preserved the literal examples and all four corresponding TeX payloads
+when rendered as math. No numerical gate.

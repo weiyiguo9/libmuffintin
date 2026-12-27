@@ -5,7 +5,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 `ledger.md` and the live `main` worktree are authoritative.
 
 - Code baseline: `main` at `10df5569fa85ff8b2ac0f36b9556663707156c06` (2026-12-28)
-- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0036 (Mac), evt-0148 (Mac)
+- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0036 (Mac), evt-0150 (Mac)
 
 | Workstream | State | Plan | Notes |
 |---|---|---|---|
