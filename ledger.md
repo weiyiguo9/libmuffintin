@@ -5686,3 +5686,15 @@ On the evt-0154 baseline, periodic waves are now doc 02, kink and NMTO
 matrices doc 03, and radial seams doc 04. Historical references to doc 02
 at 471ee96 still name the seam analysis. Checked chapter order, 35 local
 chapter links and GitHub rendering of the affected paragraphs.
+
+## 2026-12-28 · evt-0156 · prepare the Python documentation for publication · actor: codex
+
+The user requests a commit and push of the production documentation
+and chapter renumbering from evt-0153 and evt-0155 on pymuffintin main
+at 831210c.
+
+## 2026-12-28 · evt-0157 · publish the Python production documentation · actor: codex
+
+Committed the nine Markdown files as pymuffintin cbd7ffe and pushed
+main from 831210c. The remote main ref matches cbd7ffe and the Python
+worktree is clean. No numerical gate.
