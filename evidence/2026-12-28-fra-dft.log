@@ -1,0 +1,255 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling libm v0.2.16
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling bytemuck v1.25.2
+   Compiling libc v0.2.189
+   Compiling cfg-if v1.0.4
+   Compiling either v1.17.0
+   Compiling crossbeam-utils v0.8.22
+   Compiling crossbeam-epoch v0.9.20
+   Compiling version_check v0.9.5
+   Compiling num-traits v0.2.19
+   Compiling crossbeam-deque v0.8.7
+   Compiling rayon-core v1.13.0
+   Compiling heck v0.5.0
+   Compiling nano-gemm-codegen v0.1.0
+   Compiling pulp v0.21.5
+   Compiling bitflags v2.13.1
+   Compiling paste v1.0.15
+   Compiling syn v2.0.119
+   Compiling syn v3.0.3
+   Compiling thiserror v1.0.69
+   Compiling once_cell v1.21.4
+   Compiling reborrow v0.5.5
+   Compiling zerocopy v0.8.56
+   Compiling ident_case v1.0.1
+   Compiling dyn-stack-macros v0.1.3
+   Compiling fnv v1.0.7
+   Compiling strsim v0.11.1
+   Compiling byteorder v1.5.0
+   Compiling rayon v1.12.0
+   Compiling dyn-stack v0.13.2
+   Compiling raw-cpuid v11.6.0
+   Compiling proc-macro2-diagnostics v0.10.1
+   Compiling thiserror v2.0.20
+   Compiling seq-macro v0.3.6
+   Compiling nano-gemm-core v0.1.0
+   Compiling gcc v0.3.55
+   Compiling getrandom v0.3.4
+   Compiling nano-gemm-f64 v0.1.0
+   Compiling nano-gemm-c64 v0.1.0
+   Compiling num-integer v0.1.47
+   Compiling nano-gemm-c32 v0.1.0
+   Compiling nano-gemm-f32 v0.1.0
+   Compiling lebedev_laikov v0.1.0
+   Compiling num-bigint v0.4.8
+   Compiling num-iter v0.1.46
+   Compiling memchr v2.8.3
+   Compiling rand_core v0.9.5
+   Compiling generativity v1.2.1
+   Compiling itertools v0.13.0
+   Compiling find-msvc-tools v0.1.11
+   Compiling shlex v2.0.1
+   Compiling rstsr-cblas-base v0.1.1
+   Compiling itertools v0.14.0
+   Compiling cc v1.4.3
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.20
+   Compiling num-rational v0.4.2
+   Compiling lazy_static v1.5.0
+   Compiling aho-corasick v1.1.5
+   Compiling darling_core v0.20.11
+   Compiling cmake v0.1.58
+   Compiling matrixmultiply v0.3.11
+   Compiling regex-syntax v0.8.11
+   Compiling tblis-src v0.2.6 (/Users/zerozaki07/tmp/libmuffintin/vendor/tblis-src)
+   Compiling rawpointer v0.2.1
+   Compiling libloading v0.8.9
+   Compiling hashbrown v0.17.1
+   Compiling zmij v1.0.23
+   Compiling equivalent v1.0.2
+   Compiling approx v0.5.1
+   Compiling wide v1.7.0
+   Compiling serde_json v1.0.151
+   Compiling parking_lot_core v0.9.12
+   Compiling thiserror-impl v1.0.69
+   Compiling enum-as-inner v0.6.1
+   Compiling zerocopy-derive v0.8.56
+   Compiling duplicate v2.0.1
+   Compiling equator-macro v0.2.1
+   Compiling equator v0.2.2
+   Compiling equator-macro v0.4.2
+   Compiling faer-macros v0.21.0
+   Compiling darling_macro v0.20.11
+   Compiling sysctl v0.6.0
+   Compiling num-complex v0.4.6
+   Compiling darling v0.20.11
+   Compiling equator v0.4.2
+   Compiling regex-automata v0.4.18
+   Compiling derive_builder_core v0.20.2
+   Compiling num v0.4.3
+   Compiling libmuffintin-core v0.2.0 (/Users/zerozaki07/tmp/libmuffintin/crates/mt-core)
+   Compiling derive_builder_macro v0.20.2
+   Compiling derive_builder v0.20.2
+   Compiling rstsr-common v0.7.10
+   Compiling tblis-ffi v0.2.6
+   Compiling libmuffintin-sphere v0.2.0 (/Users/zerozaki07/tmp/libmuffintin/crates/mt-sphere)
+   Compiling indexmap v2.14.0
+   Compiling regex v1.13.1
+   Compiling libmuffintin-envelope v0.2.0 (/Users/zerozaki07/tmp/libmuffintin/crates/mt-envelope)
+   Compiling hdf5-metno-sys v0.11.4
+   Compiling nalgebra-macros v0.3.0
+   Compiling scopeguard v1.2.0
+   Compiling gemm-common v0.18.2
+   Compiling qd v0.7.7
+   Compiling itoa v1.0.18
+   Compiling faer-traits v0.22.1
+   Compiling smallvec v1.15.2
+   Compiling winnow v1.0.4
+   Compiling gemm-f32 v0.18.2
+   Compiling gemm-c32 v0.18.2
+   Compiling ppv-lite86 v0.2.21
+   Compiling gemm-c64 v0.18.2
+   Compiling gemm-f64 v0.18.2
+   Compiling nano-gemm v0.1.3
+   Compiling gemm v0.18.2
+   Compiling rand_chacha v0.9.0
+   Compiling half v2.7.1
+   Compiling rand v0.9.5
+   Compiling faer v0.22.6
+   Compiling rstsr-dtype-traits v0.7.10
+   Compiling simba v0.10.2
+   Compiling typenum v1.20.1
+   Compiling opt-einsum-path v0.2.0
+   Compiling rstsr-native-impl v0.7.10
+   Compiling toml_parser v1.1.3+spec-1.1.0
+   Compiling lock_api v0.4.14
+   Compiling strum_macros v0.28.0
+   Compiling tblis v0.2.6 (/Users/zerozaki07/tmp/libmuffintin/.local-deps/tblis-rs/tblis)
+   Compiling itertools v0.15.0
+   Compiling toml_datetime v1.1.1+spec-1.1.0
+   Compiling union-find v0.4.4
+   Compiling log v0.4.33
+   Compiling strum v0.28.0
+   Compiling rustc-hash v2.1.3
+   Compiling toml_edit v0.25.13+spec-1.1.0
+   Compiling parking_lot v0.12.5
+   Compiling hdf5-metno-types v0.11.0
+   Compiling serde_spanned v0.6.9
+   Compiling toml_datetime v0.6.11
+   Compiling hdf5-metno v0.12.3
+   Compiling ascii v1.1.0
+   Compiling proc-macro-crate v3.5.0
+   Compiling winnow v0.7.15
+   Compiling toml_write v0.1.2
+   Compiling hdf5-metno-derive v0.10.2
+   Compiling ndarray v0.17.2
+   Compiling toml_edit v0.22.27
+   Compiling nalgebra v0.35.0
+   Compiling toml v0.8.23
+   Compiling moyo v0.17.0
+   Compiling libmuffintin-symmetry v0.2.0 (/Users/zerozaki07/tmp/libmuffintin/crates/mt-symmetry)
+   Compiling libmuffintin-io v0.2.0 (/Users/zerozaki07/tmp/libmuffintin/crates/mt-io)
+   Compiling faer-ext v0.6.0
+   Compiling rstsr-core v0.7.10
+   Compiling rstsr-tblis v0.7.10
+   Compiling rstsr v0.7.10
+   Compiling libmuffintin-tensor v0.2.0 (/Users/zerozaki07/tmp/libmuffintin/crates/mt-tensor)
+   Compiling libmuffintin-operators v0.2.0 (/Users/zerozaki07/tmp/libmuffintin/crates/mt-operators)
+   Compiling libmuffintin-prodbasis v0.2.0 (/Users/zerozaki07/tmp/libmuffintin/crates/mt-prodbasis)
+   Compiling libmuffintin-coulomb v0.2.0 (/Users/zerozaki07/tmp/libmuffintin/crates/mt-coulomb)
+   Compiling libmuffintin-dft v0.2.0 (/Users/zerozaki07/tmp/libmuffintin/crates/mt-dft)
+   Compiling libmuffintin-runtime v0.2.0 (/Users/zerozaki07/tmp/libmuffintin/crates/mt-runtime)
+    Finished `test` profile [unoptimized] target(s) in 2m 11s
+     Running unittests src/lib.rs (target/debug/deps/muffintin_dft-5d124efbc0c72946)
+
+running 8 tests
+test density::tests::full_spinor_finite_g_components_are_exactly_hermitian ... ok
+test density::tests::full_spinor_interstitial_recovers_pauli_and_dirac_density ... ok
+test scf::tests::one_physics_seam_carries_both_xc_routes_through_all_relativistic_routes ... ok
+test spinor::tests::collinear_bz_and_transverse_fields_form_pauli_blocks ... ok
+test density::tests::full_spinor_local_orbital_density_retains_pure_small_component ... ok
+test spinor_builder::tests::signed_kappa_energies_remain_distinct_and_keep_p_half_los ... ok
+test spinor_builder::tests::fra_confines_both_components_of_lo_and_hdlo ... ok
+test spinor_builder::tests::spherical_reference_is_added_once_and_full_route_solves ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 122 filtered out; finished in 0.40s
+
+     Running unittests src/lib.rs (target/debug/deps/muffintin_envelope-d0970bdec7c4be6e)
+
+running 2 tests
+test spinor_spec::tests::compiler_canonicalizes_channels_and_keeps_positive_kappa_lo ... ok
+test spinor_spec::tests::fra_matches_both_reduced_components_of_the_free_spinors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/debug/deps/muffintin_operators-3f3da608226d3b5d)
+
+running 7 tests
+test lapw::tests::sra_surface_term_is_hermitian_and_vanishes_for_continuous_traces ... ok
+test recipes::spinor::tests::recipe_compiles_without_manual_spinor_basis_assembly ... ok
+test lapw::tests::sra_bx_by_mix_pauli_blocks_with_standard_signs ... ok
+test lapw::tests::sra_general_interstitial_pauli_potential_is_hermitian ... ok
+test lapw::tests::sra_bz_reduces_to_independent_collinear_channels ... ok
+test lapw::tests::sra_zero_pauli_field_reproduces_scalar_interstitial_in_both_spin_blocks ... ok
+test lapw::tests::fra_interstitial_matches_free_dispersion_and_dirac_matrix_elements ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.01s
+
+     Running tests/projection.rs (target/debug/deps/projection-6b34b6e03f263de0)
+
+running 1 test
+test spinor_projection_preserves_channel_radial_then_lo_coordinate_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+     Running tests/sra_nonrelativistic_limit.rs (target/debug/deps/sra_nonrelativistic_limit-e9c0b3b1652a506d)
+
+running 1 test
+test large_c_sra_reduces_to_two_frozen_scalar_blocks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running unittests src/lib.rs (target/debug/deps/muffintin-2e55dd7a39f652b9)
+
+running 3 tests
+test checkpoint_physics::tests::second_variation_is_routed_and_full_spinor_never_falls_back_to_scalar ... ok
+test checkpoint_physics::tests::fully_relativistic_checkpoint_uses_full_spinor_solve_and_density ... ok
+test checkpoint_physics::tests::full_spinor_scf_retains_transverse_magnetization_for_two_iterations ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 54 filtered out; finished in 2.49s
+
+     Running tests/single_dft_scf.rs (target/debug/deps/single_dft_scf-8a1ba167637f5b8b)
+
+running 1 test
+test fra_first_variation_runs_shifted_scf_and_frozen_bands ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.92s
+
+     Running tests/spinor_product_input.rs (target/debug/deps/spinor_product_input-9b66df6beadbf03f)
+
+running 1 test
+test physical_pq_matches_independent_dirac_materialization ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.07s
+
+     Running unittests src/lib.rs (target/debug/deps/muffintin_sphere-676a9a6fffe7728c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+
+     Running tests/core_dirac.rs (target/debug/deps/core_dirac-daf6793b03262e31)
+
+running 4 tests
+test sra_hdlo_is_confined_normalized_and_retains_its_small_component ... ok
+test valence_normalization_derivative_gauge_and_sra_boundary_are_exact ... ok
+test distinct_energy_p_half_sra_local_orbital_is_confined_and_four_component_normalized ... ok
+test distinct_energy_sra_local_orbital_rejects_incompatible_inputs ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.03s
+

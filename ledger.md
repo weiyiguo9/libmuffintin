@@ -5698,3 +5698,39 @@ at 831210c.
 Committed the nine Markdown files as pymuffintin cbd7ffe and pushed
 main from 831210c. The remote main ref matches cbd7ffe and the Python
 worktree is clean. No numerical gate.
+
+## 2026-12-28 · evt-0158 · start FRA-LAPW for DFT · actor: codex
+
+The user authorizes Kutepov FRA on libmuffintin main at 5ca5163e:
+positive-energy plane waves, Dirac matching, bands, DFT SCF, runtime
+input and documentation. Keep SRA available. HF and product bases are
+out of scope. Remove private SPEX source anchors from the docs.
+
+- state: fra-lapw = implementing DFT
+
+## 2026-12-28 · evd-0037 · fra-lapw G-FRA-DFT-1 · main 5ca5163e + local FRA edits
+
+DIGIT / PASS
+Q: integrated shifted-mesh hydrogen SCF charge; class A; ref: 1 electron
+bound: 1e-9 electron absolute; Delta < 1e-9, d < 1 (assertion only)
+command: `set -o pipefail; export TBLIS_DIR="$(brew --prefix tblis)" CARGO_PROFILE_TEST_DEBUG=0 RAYON_NUM_THREADS=2; cargo test --locked -p libmuffintin-sphere -p libmuffintin-envelope -p libmuffintin-operators -p libmuffintin-dft -p libmuffintin-runtime --lib --test core_dirac --test projection --test sra_nonrelativistic_limit --test single_dft_scf --test spinor_product_input -- fra_ sra_ spinor_spec:: spinor_projection_preserves recipe_compiles_without_manual_spinor signed_kappa_energies spherical_reference_is_added full_spinor_ collinear_bz_and_transverse physical_pq_matches one_physics_seam 2>&1 | tee ../libmuffintin-harness/evidence/2026-12-28-fra-dft.log | tail -100`
+log: `evidence/2026-12-28-fra-dft.log`
+scope: 28 focused tests passed. The Input V3 FRA workflow retained its
+mode through two smoke iterations, solved two finite bands at Gamma and
+X, and rejected spinor product input. The fixture uses deliberately
+loose SCF thresholds; no material convergence or FlapwMBPT agreement
+is inferred. No further numerical checks.
+
+## 2026-12-28 · evt-0159 · complete FRA-LAPW for DFT · actor: codex
+
+Local libmuffintin changes on 5ca5163e add the user's `approximation`
+selector under `spinor-first-variation`. Omitted or `sra` keeps SRA;
+`fra` enables positive-energy interstitial spinors, two-component
+boundary matching, confined orbitals and consistent four-component
+fields. HF and product bases remain SRA-only. FFTW DFT compiled
+(`cargo check --locked -p libmuffintin-dft --lib --features fft-fftw`).
+Removed private SPEX source anchors and checked affected mathematics
+with GitHub's Markdown renderer.
+
+- state: fra-lapw = DFT implemented locally; G-FRA-DFT-1 passed
+- note: fra-lapw = evd-0037; no material or cross-code accuracy claim

@@ -7,6 +7,7 @@ the crates on `main` are not gates and are not listed here.
 
 | ID | Workstream | Quantity | Reference | Bound | Enforced by (on `main`) | State |
 |---|---|---|---|---|---|---|
+| G-FRA-DFT-1 | `fra-lapw` | shifted hydrogen SCF charge (class A), retained FRA selection and two finite bands at Gamma and X | one electron, explicit FRA task | absolute error < 1e-9 electron; exact route, successful two-step smoke workflow and band solve | `crates/mt-runtime/tests/single_dft_scf.rs`, `fra_first_variation_runs_shifted_scf_and_frozen_bands` | PASS, evd-0037; one run, at most three diagnostic computations on failure |
 | G-H2-LDA-1 | `h2-lda` | HOMO eigenvalue, LDA-PW92, matched box | periodic PySCF, `examples/h2_dft/periodic-reference.json` | 1e-3 Ha | `examples/h2_dft/compare.py` | closed, evd-0001 |
 | G-H2-LDA-2 | `h2-lda` | total energy, matched box | same | 2e-2 Ha | `examples/h2_dft/compare.py` | closed, evd-0001 |
 | G-H2-HF-0 | `h2-hf` | exchange, eigenvalue, and total identity residuals | 0 | 1e-8 Ha | `crates/mt-runtime/tests/gamma_valence_hf.rs` | open, evt-0010 |

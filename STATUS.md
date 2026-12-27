@@ -5,7 +5,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 `ledger.md` and the live `main` worktree are authoritative.
 
 - Code baseline: `main` at `5ca5163e6194b2fbec388322666b783923fb8674` (2026-12-28)
-- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0036 (Mac), evt-0157 (Mac)
+- Last ledger entries: evd-1019 (MSI), evt-1011 (MSI), evd-0037 (Mac), evt-0159 (Mac)
 
 | Workstream | State | Plan | Notes |
 |---|---|---|---|
@@ -13,6 +13,7 @@ and the `main` tip. Do not edit by hand; append to the ledger instead.
 | `ctf-slate-binding` | frozen | `plans/ctf-slate-binding/plan.v1.md`, frozen 2026-09-08 | superseded by plans/ctf-rs/plan.v1.md |
 | `ctf-tiled` | draft: successor to ctf-rs S1; not authorized | `plans/ctf-tiled/plan.v1.md`, draft | the "tiled-ay" plan; CTF skeleton kept, tile sparsity added; T1 block-sparse tiles first; T4 blocked on the libmuffintin atom-centered aux |
 | `diamond-omt` | recipe notes published; reference-script update reported; target-band basis enrichment remains a candidate | none | evt-0065; pymuffintin 40136cb; above-Fermi target distinguished from valence; no new numerical acceptance |
+| `fra-lapw` | DFT implemented locally; G-FRA-DFT-1 passed | none | evd-0037; no material or cross-code accuracy claim |
 | `h2-hf` | held: warm start closed (32 rebuilds); MPI-4 and the A1 ladder wait for the herdr restart and the row-placement decision | `plans/h2-hf/plan.v1.md`, accepted 2026-09-08 | A0 smoke numbers 0.2 Ha from the box-8 reference, hartree_exchange 0.163 Ha; nothing at A1 settings yet; herdr protocol 22 vs 20 |
 | `h2-lda` | closed 2026-09-07 | none | evd-0001; gates in examples/h2_dft/README.md on main |
 | `hf-input` | proposed | `plans/hf-input/plan.v1.md`, proposed | ADR-0005; starts after h2-hf is closed or handoff; no physics gates |
