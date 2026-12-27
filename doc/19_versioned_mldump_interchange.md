@@ -244,8 +244,8 @@ When `/orbitals` is spinor `present`:
 
 There is no collinear spin field and no `spin_%06d` group. Shared spatial
 $G$ labels are stored once. Pauli rows satisfy
-$\mathrm{row}=$ `pauli_component` $\,N_G+$ `plane_wave_index`
-with `pauli_component` $\in\{0,1\}$. Local-orbital tables identify
+$\mathrm{row}=$ `pauli_component` $\times N_G +$ `plane_wave_index`
+with `pauli_component` $`\in\{0,1\}`$. Local-orbital tables identify
 confined LO/RLO eigenbasis rows only; APW $P$ and $\dot P$ are matching
 columns on those plane-wave rows, flattened onto the projection-coordinate
 axis so the matching dataset stays rank 4. The projection table is a
@@ -292,7 +292,7 @@ When `/thc` is `present`, the parent grid is stored once:
     coordinates               f64 [parent_point,3] axes=["parent_point","cartesian"]
     weights                   f64 [parent_point] axes=["parent_point"]
     region_kind               i64 [parent_point]  0 muffin-tin, 1 interstitial
-    site_index, radial_index  i64 [parent_point]  interstitial sentinel $-1$
+    site_index, radial_index  i64 [parent_point]  interstitial sentinel -1
   /q_%06d
     @q_index @aux_dimension @layout_provenance
     zeta                      f64 [parent_point,aux,re_im]
@@ -520,7 +520,7 @@ names.
 
 The four layouts are exact and ordered VV, CV, VC, CC: valence–valence,
 core–valence, valence–core, and core–core. Each layout uses the stable
-$(k,i,j)$ column count $N_k N_{mathrm{occupied}}N_{mathrm{target}}$.
+$(k,i,j)$ column count $N_k N_{\mathrm{occupied}}N_{\mathrm{target}}$.
 Validation binds $N_k$ and $N_v$ to the common spinor payload, binds $N_c$ to
 the flat core table, requires a complete canonical q slice, and checks all
 four column counts and the pooled selector-row count. Worst MPB-oracle q and
@@ -531,7 +531,7 @@ cross-trace mismatch diagnostics are nonnegative. k weights are stored in
 full common-mesh order, match `/mesh/k_weights` exactly, are positive, and sum
 to one. Valence and core occupations lie in $[0,1]$; valence occupations have
 shape $[N_k,N_v]$, while every flat core row retains site, principal quantum
-number, signed $\kappa$, twice-$\mu$, and occupation. Rank requests are explicit,
+number, signed $\kappa$, $2\mu$, and occupation. Rank requests are explicit,
 effective rank is positive and no larger than candidate or threshold caps,
 and interpolation $l_{\max}$ cannot exceed Coulomb `LEXP`. The core-aware
 selector admits only the two full engines implemented by M4; the square-only

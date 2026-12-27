@@ -74,7 +74,7 @@ only $Y_{00}$; the Bessel boundary target eliminates every $l>0$ channel.
 ## 4. Overlap matrix
 
 Let $c^a_{i,lm,\alpha}$ be the complete angular, phase, and radial matching
-coefficient for plane wave $i$, with $\alpha\in\{u,\dot u\}$.  Let
+coefficient for plane wave $i$, with $`\alpha\in\{u,\dot u\}`$.  Let
 
 ```math
  O^a_{l,\alpha\beta}

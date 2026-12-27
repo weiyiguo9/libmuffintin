@@ -252,7 +252,7 @@ The DFT contract, the orbital-configuration V2 extension, and the neutral
 atomic-start generator close the v0.2 implementation sequence across the
 library, ordered TOML workflow, single executable, and versioned
 checkpoint/restart boundary. The real hashed SPEX `b45d9b9` Sm fcc artifact
-completes the bounded $0.5\,a_0^{-1}$ spinor lane from target Dirac $P,Q$
+completes the bounded $`0.5\,a_0^{-1}`$ spinor lane from target Dirac $P,Q$
 through MPB, both THC engines, sampled Coulomb, and MLDUMP roundtrip, as
 recorded in [`doc/20`](doc/20_sm_dy_full_spinor_material_demo.md).
 

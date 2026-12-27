@@ -128,7 +128,7 @@ Constraints:
   interpolation points are muffin-tin (site, then id), interstitial
   id, then uniform id.
 - Pair columns follow `PairColumnLayout`:
-  $k\,N_{\mathrm{orb}}^2 + i\,N_{\mathrm{orb}} + j$.
+  $`k\,N_{\mathrm{orb}}^2 + i\,N_{\mathrm{orb}} + j`$.
 - Radial functions are exported with their exponential-mesh
   parameters and the `ProductRadial` labels $l$, $n$, spin, using
   `SCALAR_RADIAL_U`, `SCALAR_RADIAL_UDOT`, and `SCALAR_RADIAL_LO0`
@@ -728,7 +728,7 @@ exactly the functional implementation of the regional transforms:
 |---|---|---|
 | `functional` | `str` | `lda-pw92` or `pbe`. |
 | `density` | `float64[n]` (`lda-pw92` only) or `float64[fields,n]` | Field-major samples: one field $n$ for `lda-pw92`; ten fields $[n, \partial_x n, \partial_y n, \partial_z n, \partial_{xx} n, \partial_{yy} n, \partial_{zz} n, \partial_{xy} n, \partial_{xz} n, \partial_{yz} n]$ for `pbe`, as in `export_xc_inputs()["is_density_derivatives"]`. |
-| first result | `float64[n]` | Energy density $n\,\varepsilon_{\mathrm{xc}}(n)$ in Hartree bohr⁻³; integrating it with volume weights gives $E_{\mathrm{xc}}$. |
+| first result | `float64[n]` | Energy density $`n\,\varepsilon_{\mathrm{xc}}(n)`$ in Hartree bohr⁻³; integrating it with volume weights gives $E_{\mathrm{xc}}$. |
 | second result | `float64[n]` | Scalar potential $V_{\mathrm{xc}} = (v_\uparrow + v_\downarrow)/2$ in Hartree. |
 
 Densities are total electron densities in bohr⁻³, with derivatives in

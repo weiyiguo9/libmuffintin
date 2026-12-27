@@ -35,7 +35,7 @@ tables index into that doubled list, so the import preserves it verbatim.
 
 ### Degenerate-subspace irreps
 
-For a degenerate band block $\{ \phi_i \}$ at k-point $k$ and a little-group
+For a degenerate band block $`\{ \phi_i \}`$ at k-point $k$ and a little-group
 operation $S$ (an $S$ whose reciprocal action fixes $k$ modulo a reciprocal
 lattice vector), SPEX computes the unitary block
 
@@ -53,7 +53,7 @@ Y_{lm}(R^{-1} \hat{r}) = \sum_{m'} Y_{lm'}(\hat{r}) \, D^{l}_{m'm}(R)
 ```
 
 (Brink–Satchler, `src/numerics.f:1192`), its muffin-tin transformation phase
-$e^{-2\pi i\, k \cdot (t_{\mathrm{cent}} - w)}$, and conjugation before
+$`e^{-2\pi i\, k \cdot (t_{\mathrm{cent}} - w)}`$, and conjugation before
 transformation for time-reversal operations (`src/trafo.f:104`). A consumer
 that mixes detected operations with imported irreps inherits a phase
 mismatch; the two sources must not be interleaved within one analysis.

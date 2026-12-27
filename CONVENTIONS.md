@@ -8,7 +8,7 @@ affect cross-code numerical comparisons. Internal floating-point values are
 
 Internal units are Hartree atomic units:
 
-- energy: Hartree ($\mathrm{Ha}$), with $1\,\mathrm{Ry} = 0.5\,\mathrm{Ha}$;
+- energy: Hartree ($\mathrm{Ha}$), with $`1\,\mathrm{Ry} = 0.5\,\mathrm{Ha}`$;
 - length: Bohr ($a_0$);
 - reciprocal length: $a_0^{-1}$;
 - kinetic operator on a smooth function: $T = -\frac{1}{2}\nabla^2$.
@@ -82,7 +82,7 @@ r_i = r_0\exp(ih), \qquad i=0,\ldots,N-1.
 closed Newton–Cotes (Weddle-like) block with weights
 $[41,216,27,272,27,216,41]hr/140$ on six-interval blocks, preceded when
 needed by SPEX's tabulated seven-point Lagrange end rule. The radial Jacobian
-$dr = r\,dx$ is already in the weights.
+$`dr = r\,dx`$ is already in the weights.
 
 For an outward mesh, `intgr` also integrates $[0,r_0]$ by inferring
 $f(r)=cr^x$ from the first two samples and adding $r_0f(r_0)/(x+1)$. As in

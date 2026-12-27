@@ -123,7 +123,7 @@ The available SPEX source tree contains the production formulas but no
 complete Cu `spex.dft`/potential fixture.  A separate all-electron FLEUR Cu
 eigenvalue file can test the report reader once converted, but eigenvalues
 alone cannot validate the reconstructed H without the corresponding frozen
-potential and basis parameters.  Therefore the real Cu $\le 1\,\mathrm{meV}$ gate remains
+potential and basis parameters.  Therefore the real Cu $`\le 1\,\mathrm{meV}`$ gate remains
 pending external fixture data; synthetic tests must not be presented as that
 cross-code result.
 

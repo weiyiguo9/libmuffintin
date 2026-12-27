@@ -189,7 +189,7 @@ When $m_x=m_y=0$, this reduces exactly to the previous sum of explicit up/down m
 With `fft-fftw`, the interstitial metric scatters both coefficient fields onto
 an alias-free grid of length $2(G_{max}-G_{min})+1$ on each axis. The inverse
 transform of the conjugated left spectrum times the right spectrum gives the
-linear reciprocal correlation. Contracting displacement $mathbf d$ with the
+linear reciprocal correlation. Contracting displacement $\mathbf d$ with the
 analytic step coefficient at $-\mathbf d$ and the cell volume recovers the
 same physical metric without a dense $G,G'$ matrix. A second magnitude
 correlation retains the direct contraction's absolute-error scale. The FFT
@@ -238,7 +238,7 @@ The Fourier continuation is initially solved with its constant coefficient
 set to zero. That alone does not fix a density-independent physical gauge:
 replacing the pseudocharge potential inside each sphere changes the cell
 integral. In a charged electronic subsystem this would break the reciprocity
-needed for $\delta E_H=\int\delta n\,V_H$, even at fixed electron number.
+needed for $`\delta E_H=\int\delta n\,V_H`$, even at fixed electron number.
 For source charge $Q$ and background $b=-Q/\Omega$, the completion is
 
 ```math
@@ -353,7 +353,7 @@ reported chemical potentials and band energies retain the original energy zero.
 
 The scalar route constructs Schrödinger or Koelling–Harmon radial solutions, analytic first and second energy derivatives, distinct-energy local orbitals, and HDLOs from the materialized channel recipe. Scalar $l$ atomic records are generated $\kappa$ first and folded with exact partner degeneracies. A magnetic `frozen-checkpoint` retains the original up/down energy anchors bitwise for the two scalar channels. LO and HDLO records with signed $\kappa$ are spinor-only and are omitted rather than silently reinterpreted as scalar $l$ orbitals. Scalar-relativistic overlap uses the physical $PP+QQ$ norm. Nonspherical sphere fields enter through Gaunt matrix elements, and all site blocks use the same compiled projection order as density synthesis.
 
-The optional nonmagnetic SOC second-variation route first solves a scalar Koelling–Harmon problem, selects an explicit source-band window, projects the site $\xi(r)\,\mathbf L\cdot\mathbf S$ operator into that subspace, solves the ordinary Hermitian doubled-spin problem, and reconstructs global Pauli spinors. This route rejects magnetic, noncollinear, full-spinor first-variation inputs, and active local orbitals labeled by signed $\kappa$ rather than silently changing the approximation. A runtime window must begin at the lowest represented valence band because `MaterialKernel` does not silently drop occupied scalar states below the window. A site edit that removes or reclassifies the automatic LO with signed $\kappa$ explicitly requests the conventional second-variation approximation for that channel.
+The optional nonmagnetic SOC second-variation route first solves a scalar Koelling–Harmon problem, selects an explicit source-band window, projects the site $`\xi(r)\,\mathbf L\cdot\mathbf S`$ operator into that subspace, solves the ordinary Hermitian doubled-spin problem, and reconstructs global Pauli spinors. This route rejects magnetic, noncollinear, full-spinor first-variation inputs, and active local orbitals labeled by signed $\kappa$ rather than silently changing the approximation. A runtime window must begin at the lowest represented valence band because `MaterialKernel` does not silently drop occupied scalar states below the window. A site edit that removes or reclassifies the automatic LO with signed $\kappa$ explicitly requests the conventional second-variation approximation for that channel.
 
 The full first-variation route keeps physical four-component $P/Q$ orbitals in every muffin-tin sphere and a two-component SRA interstitial basis. A scalar $l$ recipe expands to the complete partner set with signed $\kappa$ through `l-max`; atomic and spinor `band-cog` generation retain distinct partner energies, while a generator resolved by $l$ supplies the same value to both partners. Explicit LO and HDLO requests remain labeled by exact signed $\kappa$. The default recipe also assigns the sixth-period $5p_{1/2}$ channel for $Z=55\ldots86$ and the supported seventh-period $6p_{1/2}$ channel for $Z=87\ldots103$ to ordinary `lo` treatment with the `atomic` generator. The same current-potential generator seam supplies these confined full $P/Q$ LOs; there is no ambient relativistic-LO energy map and no duplicate bound-state resolver. Multiple LOs sharing one signed $\kappa$ remain distinct. A site `-` edit removes an automatic LO or a site `+` edit reclassifies the channel without a separate state-override interface. Sphere and interstitial magnetic fields both enter as $V_0I+\mathbf B\cdot\boldsymbol\sigma$, including the exact off-diagonal factors $B_x\mp iB_y$, with no scalar fallback. The synthesized $m_x,m_y,m_z$ fields pass unchanged through mixing, XC, the next 4c Hamiltonian, and restart serialization.
 

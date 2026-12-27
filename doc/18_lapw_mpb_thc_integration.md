@@ -156,8 +156,9 @@ Spinor interstitial contraction is the same-component Pauli sum
 C_{\mathrm{right}}[s,G_{\mathrm{right}}]/\Omega
 ```
 
-at the same $G_{\mathrm{rel}} = G_{\mathrm{right}} - G_{\mathrm{left}} +
-G_{\mathrm{wrap}}$, which must exist on the spinor product-input raw pair
+at the same
+$G_{\mathrm{rel}} = G_{\mathrm{right}} - G_{\mathrm{left}} + G_{\mathrm{wrap}}$,
+which must exist on the spinor product-input raw pair
 support; the global $G_{\mathrm{transfer}}$ Umklapp again stays out of $G_{\mathrm{rel}}$
 and remains the MPB $\Theta_I$ argument. Pair density for the spinor THC path
 is the same-Pauli PP plus QQ sum; there is no PQ/QP and no $cQ$.
@@ -166,16 +167,17 @@ is the same-Pauli PP plus QQ sum; there is no PQ/QP and no $cQ$.
 
 Matched mixed-product/THC pairs (scalar or spinor) compare quadratic forms
 $c^\dagger V c$ across representations, with an absolute/relative discrepancy
-using the stated floor $10^{-12}$. Per-side action norms $\|Vc\|$ are debug
+using the stated floor $10^{-12}$. Per-side action norms $`\|Vc\|`$ are debug
 diagnostics in each auxiliary basis and are not compared across
 representations; elementwise MPB/THC matrices and principal-angle spans are
 not compared.
 
 ### 1.5 CoQui Cholesky factorization
 
-Each accepted $V_q$ is factored as $V_q=B_q^\dagger B_q$ (Rust $B$ is
-row-major $(\mathrm{rank},n_{\mathrm{aux}})$) with `factor.tolerance` as the
-rank / small-negative roundoff policy. Semantic vertices map as
+Each accepted $V_q$ is factored as $V_q=B_q^\dagger B_q$. Rust stores $B$
+in row-major order with shape $`(\mathrm{rank},n_{\mathrm{aux}})`$.
+`factor.tolerance` controls the rank and the treatment of small negative
+roundoff errors. Semantic vertices map as
 
 ```math
 L_{Q,0,k,i,j}=(B_q c_{k,i,j})_Q
@@ -233,8 +235,9 @@ and LO channels that exist in the descriptor are not dropped. Interstitial
 contraction sums the PW-only rows at $G_{\mathrm{rel}}$ from section 1.2.
 One accumulator sums those primitive terms into a single checked vertex per
 selection; the bridge does not build a complete primitive vertex per
-basis-pair term. Empty selection, a spin/$k$/band outside the frozen input,
-or an incompatible pair-column layout is a typed stage-boundary rejection.
+basis-pair term. The stage returns a typed error if the selection is empty,
+if any requested spin, $k$ point, or band lies outside the frozen input,
+or if the pair-column layout is incompatible.
 
 For SOC second variation, `build_second_variation_mpb` contracts both Pauli
 components on that same raw scalar product space and sums them before sealing
@@ -454,7 +457,7 @@ normalization remain the responsibility of the existing consumers.
 
 For one scalar spin channel or one full-first-variation spinor manifold,
 `build_scalar_isdf_exchange` and `build_spinor_isdf_exchange` contract the
-sampled-$\zeta$ Weinert operators into the frozen band basis:
+sampled $\zeta$ Weinert operators into the frozen band basis:
 
 ```math
 K^x_{j j'}(k)
@@ -527,9 +530,9 @@ or either product-input bridge into DFT.
 - `k_minus_q`: folded $k-q_{\mathrm{canonical}}$ mesh index and the
   per-column [`ReciprocalLattice`] wrap $G_{\mathrm{wrap}}$.
 - `pair_columns`: `PairColumnLayout::new(n_k, n_orb, None)` from
-  `muffintin_prodbasis`, keyed $k\cdot N_{\mathrm{orb}}^2+i\cdot
-  N_{\mathrm{orb}}+j$. The old packed $12\times 12$ experiment flattening is
-  not used.
+  `muffintin_prodbasis`, keyed by
+  $k\cdot N_{\mathrm{orb}}^2+i\cdot N_{\mathrm{orb}}+j$.
+  The old packed $12\times 12$ experiment flattening is not used.
 - `reciprocal`: the exact [`ReciprocalLattice`] used to fold $q_{\mathrm{in}}$
   and $G_{\mathrm{wrap}}$. Sampled $\zeta$ Coulomb requires `CoulombRequest`
   to carry this lattice; a same-volume sheared cell is rejected.
@@ -558,8 +561,9 @@ spin, pair-column identity, band indices, and a checked [`PairVertex`]. The
 vertex identity is [`OrbitalPair::Bloch`]; spin is stored on the runtime
 record, not on the shared [`OrbitalPair`] model. Muffin-tin contraction uses
 [`CompiledSiteProjection`]; the accumulator is [`PairVertexAccumulator`].
-Empty selection, a spin/$k$/band outside the frozen input, or an incompatible
-pair-column layout is a typed stage-boundary error.
+The stage returns a typed error if the selection is empty, if any requested
+spin, $k$ point, or band lies outside the frozen input, or if the pair-column
+layout is incompatible.
 
 ### 3.4 Scalar THC types and entry point
 

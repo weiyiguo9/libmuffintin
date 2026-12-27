@@ -137,7 +137,7 @@ untruncated dump of orbital-pair reciprocal support.
 5. real-symmetric overlap diagonalization of the untruncated channel
    (`mixedbasis.f:446–455`);
 6. optional `TOL` with default $10^{-4}$ (`mixedbasis.f:106`), applied only
-   after spectra exist, retaining $\lambda \ge \mathrm{TOL}\,n_{\mathrm{spin}}$
+   after spectra exist, retaining $`\lambda \ge \mathrm{TOL}\,n_{\mathrm{spin}}`$
    because SPEX drops `eig < tolerance*nspin` (`mixedbasis.f:463`);
 7. Löwdin transform and $L=0$ constant prepend (`mixedbasis.f:469–477`);
 8. interstitial auxiliary membership $|q+G|\le g_{\mathrm{cut}}$

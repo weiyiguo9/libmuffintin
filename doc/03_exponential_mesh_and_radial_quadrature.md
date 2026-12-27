@@ -27,7 +27,7 @@ recovers the logarithmic increment in `src/readwrite_fleur.f:169-227`.
 Set
 
 ```math
-x=\log(r/r_{\min}),\qquad r=r_{\min}e^x,qquad dr=r\,dx.
+x=\log(r/r_{\min}),\qquad r=r_{\min}e^x,\qquad dr=r\,dx.
 ```
 
 The physical radial integral becomes an equally spaced integral,

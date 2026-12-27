@@ -187,7 +187,7 @@ fractional coordinates.  The reciprocal construction is identical to SPEX
 
 ## 6. Analytic muffin-tin/interstitial step Fourier coefficient
 
-Let nonoverlapping spheres $S_a=\{|\mathbf r-\boldsymbol\tau_a|<R_a\}$
+Let nonoverlapping spheres $`S_a=\{|\mathbf r-\boldsymbol\tau_a|<R_a\}`$
 be removed from the unit cell, and define the interstitial characteristic
 function
 

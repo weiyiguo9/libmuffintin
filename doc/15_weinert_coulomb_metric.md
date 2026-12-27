@@ -170,7 +170,7 @@ r^{-L}\int_0^r b_{n_2} r'^{L+1}\,\mathrm{d}r'
 ```
 
 For the normalized $L=0$ constant $b(r)=r/\sqrt{R^3/3}$, this equals
-$6/5\,Q^2/R$ with $Q=\sqrt{4\pi R^3/3}$ (twice the electrostatic
+$`6/5\,Q^2/R`$ with $Q=\sqrt{4\pi R^3/3}$ (twice the electrostatic
 self-energy, because $V_{IJ}$ has no $1/2$).
 
 ### Inter-sphere MT-MT (`coulombmatrix.f:368-410`)
@@ -246,7 +246,7 @@ formula `-cdum * moment2 / 6 / sqrt(Ω)`. Linear/quadratic Gamma body
 terms at `~497-511` are included in $c_{\mathrm{sum}}$ before spherical
 average: $L=0$ uses $R^5/30$ at $G=0$ and
 $(j_0 R^2-2j_2/3)/10$ at finite $G$; $L=1$ uses the
-$i\sqrt{4\pi}\,j_1 Y_{1M}^*/3$ term.
+$`i\sqrt{4\pi}\,j_1 Y_{1M}^*/3`$ term.
 
 ### PW-PW (`coulombmatrix.f:667-964`)
 
@@ -285,7 +285,7 @@ from the packed matrix. `GammaHead` records:
   (`coeff` in SPEX: $L=0$ $\sqrt{4\pi}\int r b/\sqrt{\Omega}$, plus
   $\Theta_I(-G)$ for plane waves).
 
-The divergent head $4\pi/|q|^2\,|\omega\rangle\langle\omega|$ is **not**
+The divergent head $`4\pi/|q|^2\,|\omega\rangle\langle\omega|`$ is **not**
 written into the matrix and is **not** silently zeroed. Tests require a
 finite body, a nonzero $\omega$, Hermiticity, and reconstruction of the
 rank-one head from $\omega$. Friedrich et al. arXiv:0811.2363 names the
@@ -475,7 +475,7 @@ compared.
 | $j_L$ moment $q=0$ | $R^3/3$ ($L=0$), else $0$ | $10^{-15}$ |
 | $j_L$ moment finite $q$ | trapezoid $\int r^{L+2} j_L$ | $5\times 10^{-4}$ |
 | Radial primitive $r^2$ | $r^{3}/3$ | $2\times 10^{-3}$ relative |
-| $L=0$ constant intra-sphere | $6/5\,Q^2/R$ | $5\%$ |
+| $L=0$ constant intra-sphere | $`6/5\,Q^2/R`$ | $`5\%`$ |
 | SPEX `real_g` $L=4..7$ at $a=2$ | source polynomials / HLP9 | $10^{-14}$ |
 | $S_{10}$ on-site, finite $q$ | brute-force $Y_{10}^*/R^2$ | $5\times 10^{-3}$ |
 | $S_{L=8}$, $S_{L=12}$ | brute-force $Y_{LM}^*/R^{L+1}$ | $5\times 10^{-2}$ relative |

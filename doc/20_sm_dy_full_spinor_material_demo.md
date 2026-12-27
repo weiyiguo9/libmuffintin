@@ -56,7 +56,7 @@ The bounded Sm fcc lane is executed. The
 hashed SPEX artifact (source revision
 `b45d9b9e1505d25236c3e78674418b011a471666`), binds a caller-owned
 signed $\kappa$ recipe for the $5s$ LO and $5p_{1/2}$ rLO, caps the
-target plane-wave cutoff at $0.5\,a_0^{-1}$, and runs one complete
+target plane-wave cutoff at $`0.5\,a_0^{-1}`$, and runs one complete
 one-point $q$ slice through bounded spinor MPB, THC with both full
 column-pivoted QR and full pivoted Cholesky at exact rank one, sampled
 spinor Coulomb, and a spinor MLDUMP roundtrip. This is material

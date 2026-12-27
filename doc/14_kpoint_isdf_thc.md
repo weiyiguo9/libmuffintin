@@ -59,7 +59,7 @@ order may differ; results are compared by quadratic forms, never by
 pivot identity.
 
 The production selection default is `allq_l2`, the unique choice known
-to be Umklapp-safe at finite $q$: a $q=0$-only selection can hide a
+to be Umklapp-safe at finite $q$: selecting only at $q=0$ can hide a
 finite $q$ channel, demonstrated by a constructed two-channel pair
 block and by the Umklapp algebra. `q0_l2` and the two-stage
 `allq_coulomb_pool` remain implemented as fixture-driven strategy

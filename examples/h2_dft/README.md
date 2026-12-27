@@ -106,7 +106,7 @@ All runs: 10 Bohr box, orbital cutoff 6, field cutoff 18, `c = 137035.9895`,
 compared with the 10 Bohr periodic reference. The first row is the superseded
 real-space mask, kept for scale (its log is in the history of this directory).
 
-| XC integration | Energy (Ha) | HOMO (Ha) | $E_{xc}$ (Ha) | ΔHOMO (mHa) | ΔE (mHa) | Δ$E_{xc}$ (mHa) | Wall (s) |
+| XC integration | Energy (Ha) | HOMO (Ha) | $E_{xc}$ (Ha) | ΔHOMO (mHa) | ΔE (mHa) | $\Delta E_{xc}$ (mHa) | Wall (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | real-space mask, 78³ | −1.1379437513 | −0.3724715 | −0.6476333 | 0.332 | 1.187 | 1.068 | 408.6 |
 | truncated step, 78³ | −1.1383185408 | −0.3726322 | −0.6481157 | 0.171 | 0.812 | 0.585 | 458.4 |
@@ -122,7 +122,7 @@ The 0.8 mHa offset of the 78³ row was split by varying one parameter at a
 time at 10 Bohr, all against the 10 Bohr periodic reference. Differences are
 LAPW minus PySCF in mHa; "rest" is $E-E_{xc}$.
 
-| RMT (Bohr) | orbital cutoff | field cutoff | Energy (Ha) | ΔHOMO | ΔE | Δ$E_{xc}$ | Δrest | Wall (s) |
+| RMT (Bohr) | orbital cutoff | field cutoff | Energy (Ha) | ΔHOMO | ΔE | $\Delta E_{xc}$ | Δrest | Wall (s) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 0.65 | 6 | 12 | −1.1407820830 | 0.546 | −1.652 | 1.053 | −2.705 | 466 |
 | 0.65 | 6 | 18 | −1.1383185408 | 0.171 | 0.812 | 0.585 | 0.227 | 458 |
@@ -135,7 +135,7 @@ LAPW minus PySCF in mHa; "rest" is $E-E_{xc}$.
   so 18 is converged to about 0.1 mHa and the remaining offset does not sit
   there. Note that the field layout now also truncates the XC step function.
 - Sphere radius at fixed plane-wave cutoff 6: 0.50 → 0.60 → 0.65 lowers the
-  energy by 1.26 and 0.25 mHa, with ΔHOMO and Δ$E_{xc}$ shrinking in step.
+  energy by 1.26 and 0.25 mHa, with ΔHOMO and $\Delta E_{xc}$ shrinking in step.
   That is the plane-wave basis becoming more complete (RKmax 3.0 → 3.9), not
   an independent sphere effect.
 - Orbital cutoff 6 → 7 (RKmax 3.9 → 4.55) lowers the energy by 0.74 mHa and
