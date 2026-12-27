@@ -5634,3 +5634,8 @@ HTML for unchanged pages and its GFM preview for all 18 edited files.
 The 1,799 inline and 259 display expressions matched the source and all
 2,058 produced MathML using GitHub's component in Chrome. No numerical
 gate or publication.
+
+## 2026-12-27 · evt-0148 · publish GitHub math fixes · actor: codex
+
+At the user's request, committed the 18 documentation files checked
+in evt-0147 and pushed libmuffintin main from 03e4fc1 to 10df556.
