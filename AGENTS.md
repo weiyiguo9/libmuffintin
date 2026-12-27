@@ -109,7 +109,16 @@ Rules:
 - In conversation, write mathematics using Codex-native delimiters: `\(...\)`
   for inline mathematics and `\[...\]` for display mathematics.
 
-- Write inline mathematics as `$...$`.
+- Keep each inline expression on one source line. Use `$...$` for simple
+  expressions such as `$V_q$`. Use GitHub's math-aware `` $`...`$ `` form
+  for parenthesized tuples, adjacent scripts that can trigger emphasis,
+  and TeX escapes of Markdown punctuation (`\,`, `\|`, `\{`, `\}`, `\%`).
+  Examples: `` $`(\mathrm{rank},n_{\mathrm{aux}})`$ ``, `` $`C^{q,AB}_{kij}`$ ``,
+  `` $`\|Vc\|`$ ``, and `` $`n\,V`$ ``. Without protection, GitHub can leave
+  TeX visible, italicize an entire passage, or silently change a norm
+  into an absolute value.
+- In table cells, avoid literal pipes even inside math. Use `\lvert` and
+  `\rvert` for absolute values or `\lVert` and `\rVert` for norms.
 - Write display mathematics with a GitHub-compatible `math` fence:
 
   ````text
@@ -123,17 +132,22 @@ Rules:
   supported upright text instead, for example `\mathrm{Re}`, `\mathrm{Im}`,
   and `\mathrm{sgn}`; add explicit `\,` spacing or parentheses where the
   operator needs separation from its operand.
-- When Markdown-sensitive characters make ordinary `$...$` ambiguous, use
-  GitHub's math-aware backtick delimiter, written as `` $`...`$ `` in source.
-  This is a math delimiter, not ordinary inline code.
 - Do not wrap mathematical variables or expressions in ordinary backticks.
   Reserve ordinary backticks and code fences for identifiers, paths, commands,
   source literals, and actual code.
 - Keep a blank line before and after each display-math fence so both local
   MathJax-aware Markdown previews and GitHub parse it as a separate block.
-- Do not attach prose hyphens directly to inline-math delimiters. Write
-  `finite $q$` rather than `finite-$q$`, and rephrase suffix forms such as
-  `$q$-dependent` as `dependent on $q$`.
+- Do not attach prose hyphens, slashes, or letters to math delimiters.
+  Write `finite $q$`, `dependent on $q$`, and `spin, $k$ point, or band`
+  instead of `finite-$q$`, `$q$-dependent`, and `spin/$k$/band`. Keep
+  mathematical prefixes inside the expression: `$\Delta E_{xc}$`, not `Δ$E_{xc}$`.
+- When changing math or its surrounding text, check the affected paragraphs
+  and tables once in GitHub's preview before reporting success. For a file
+  that may be sent to GitHub, use `gh api /markdown -f mode=gfm -F text=@"$file"`.
+  Compare each intended expression with its `math-renderer` content, not
+  just the count. Check for literal TeX, unintended emphasis, and missing
+  backslashes in commands or punctuation escapes. A local MathJax preview
+  alone is insufficient. If GitHub is unavailable, report that limitation.
 - Do not use TeX-style `--` punctuation in prose; GitHub renders both hyphens
   literally. Use a Unicode en dash (`–`) for paired names, relationships, and
   numeric ranges. Preserve literal `--` only in code, command-line options,
