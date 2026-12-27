@@ -199,7 +199,7 @@ together.
 ## 7. Interstitial kinetic convention and sphere boundary terms
 
 The radial blocks cannot be separated from the chosen interstitial kinetic
-form.  The v0.1 plan specifies
+form. The gradient form gives
 
 ```math
 T^{\nabla}_{GG'}=\frac12\mathbf K_G\cdot\mathbf K_{G'}

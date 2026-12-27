@@ -1,24 +1,16 @@
 # 23. Core–valence exchange and the unified Hartree–Fock driver
 
-This document is a contract: formulas, IR shapes, stage boundaries, and
-acceptance gates. A1 and A2 are implemented as described in section 4.1, and
-M0, M1, and M2 are implemented as described in section 4.2. M3a and M3b are
-also implemented, including the shared relaxed-core loop with fresh CC and VC
-actions at every inner iteration. M3c now closes the repository-internal
-unified driver and its bounded synthetic pipeline; the external Kr AO comparison
-remains blocked as recorded below. M4 core-aware THC and the M5 versioned
-exchange export are implemented on the final rebuilt relaxed-core frame. The
-contract lifts two explicit exclusions of
-[18](18_lapw_mpb_thc_integration.md) §4 —
-core–valence products and the self-consistent Fock loop — and it replaces the
-earlier frozen-core staging idea with a relaxed core at FlapwMBPT parity.
-The core is inherently four-component Dirac
-([06](06_dirac_4c_core_and_valence.md)). The original implementation targets
-the full-first-variation spinor valence path. A separate valence-only route now
-converges scalar Koelling–Harmon HF before applying conventional SOC second
-variation; its core-sector extension is specified below rather than
-reinterpreting full-first-variation orbitals. The mixed-product basis is the
-exact oracle throughout; THC never defines a sector, it only compresses one.
+The Hartree–Fock driver extends the frozen-orbital calculations in
+[18](18_lapw_mpb_thc_integration.md) with core–valence exchange and
+self-consistent Fock feedback. The core uses four-component
+[Dirac orbitals](06_dirac_4c_core_and_valence.md). The spinor driver
+can relax those orbitals; the Koelling–Harmon driver solves scalar HF
+before SOC second variation and supports frozen, not relaxed, cores.
+
+The mixed-product basis (MPB) defines the reference exchange in each
+sector. Tensor hypercontraction (THC) compresses the same sectors.
+Section 4 distinguishes internal consistency checks from the unresolved
+comparison with the Kr atomic-orbital reference.
 
 ## 1. Formulas
 
@@ -309,14 +301,12 @@ section 1.4; solve the valence problem with the Fock feedback
 $K_v[D_v]+K_v[D_c]$ from the previous iteration's orbitals; form occupations;
 rebuild all four exchange sectors; synthesize the density.
 
-As a deliberate repository M3c design, the core density is excluded from
-Pulay/Anderson mixing and is replaced fresh each iteration; only the valence
-part of the regional density is mixed under the physical metric of
-[17](17_minimal_dft_scf.md) §3. If density mixing of the Fock fixed point
-proves unstable, Hartree-potential mixing (the FlapwMBPT non-DFT stage
-choice) is the recorded fallback, as an explicit spec change rather than a
-silent switch. Core convergence is reported as the maximum radial change over
-shells, alongside the density metric and the sector energies.
+The driver mixes the total regional density using the physical metric of
+[17](17_minimal_dft_scf.md) §3. It subtracts the freshly solved core
+density from the mixed total to obtain the next valence input. Core
+orbitals are not mixed by the outer density mixer. The driver reports
+the maximum radial change over shells alongside the density residual
+and sector energies.
 
 ### 2.3 MPB exact oracle first, THC second
 
@@ -331,31 +321,28 @@ more numerous VV columns dominate AllQL2 selection and hide a bad core fit.
 
 ## 3. Implementation
 
-Bindings named here are planned unless marked existing or assigned to the
-implemented A1, A2, or M0–M3c milestones.
+### 3.1 Kernels and interfaces
 
-### 3.1 Existing seams
-
-| Seam | Anchor | Status |
+| Operation | Implementation | Behavior |
 |---|---|---|
-| Core radial solve | `solve_core_dirac`, `CoreDiracSolution` in `crates/mt-sphere/src/core_dirac.rs` | exists; reports physical $P/Q$, `norm_mt`, `spill` |
-| Per-iteration core station | `solve_regional_core`, `CoreShellOrbitals` in `crates/mt-dft/src/core_station.rs` | M0; retains physical $P/Q$, occupations, norms, spill, and provenance beside the unchanged density path |
-| Core radials in the product IR | `DiracSiteRadialSet::cores`, `ProductOrbitalKind::Core` in `crates/mt-prodbasis/src/dirac.rs` | M1; runtime fills the core table from the retained sidecar |
-| Rectangular sector layout and vertices | `ExchangePairLayout` in `crates/mt-prodbasis/src/pair_layout.rs`, `build_spinor_exchange_mpb` in `crates/mt-runtime/src/spinor_exchange_mpb.rs` | M1; independent CV, VC, and CC layouts with muffin-tin PP/QQ core products |
-| Exchange contraction | `build_scalar_isdf_exchange`, `build_spinor_isdf_exchange`, `contract_rectangular_exchange` in `crates/mt-runtime/src/isdf_exchange.rs` | exists; square valence and rectangular occupied-target contractions |
-| Exact full-VV exchange | `build_spinor_mpb_exchange` in `crates/mt-runtime/src/isdf_exchange.rs` | A1; requires every VV column exactly once and seals the full live orbital payload |
-| Nonorthogonal feedback lift | `lift_band_hermitian_feedback` in `crates/mt-operators/src/eigensolve.rs` | A1; forms `S C K C^H S` and re-solves the retained original H0/S problem |
-| Gamma valence HF driver | `run_gamma_valence_hf` in `crates/mt-runtime/src/hf_scf.rs` | A1; spinor-first, one k point, finite Gamma body, no core states |
-| Full-BZ valence HF engine | `run_valence_hf` in `crates/mt-runtime/src/hf_scf.rs` | A2; explicit full regular mesh, complete fresh canonical q slice, no core states |
-| Unified relaxed-core HF engine | `run_relaxed_core_hf` in `crates/mt-runtime/src/hf_scf.rs` | M3c; the Gamma wrapper validates only the molecule topology and explicit `FiniteBody`, then calls this same regular-mesh loop |
-| Split initial HF density and no-XC core bootstrap | `initial_density_components`, `bootstrap_hf_core` in `crates/mt-dft/src/material_kernel.rs` | M3c; preserves separate valence/core/total state and builds core sidecars from nuclear plus Hartree electrostatics |
-| Fresh relaxed-core density and direct core H0 trace | `build_regional_core_contribution_from_sidecar`, `core_local_one_body_trace` in `crates/mt-dft/src/core_station.rs` | M3c; consumes retained physical sidecars without reconstruction or core-eigenvalue energy substitution |
-| Frozen sector exchange | `build_frozen_spinor_sector_exchange` in `crates/mt-runtime/src/spinor_sector_exchange.rs` | M2; one-shot VV/CV/VC/CC accounting on one sealed frozen snapshot |
-| Independent radial comparison | `radial_slater_traces` in `crates/mt-coulomb`, `compare_frozen_sector_radial` in `crates/mt-runtime/src/spinor_sector_exchange.rs` | M2; trace-only MT oracle with numerical and spill gates kept separate |
+| Core radial solve | `solve_core_dirac`, `CoreDiracSolution` in `crates/mt-sphere/src/core_dirac.rs` | reports physical $P/Q$, `norm_mt`, `spill` |
+| Per-iteration core station | `solve_regional_core`, `CoreShellOrbitals` in `crates/mt-dft/src/core_station.rs` | retains physical $P/Q$, occupations, norms, spill, and provenance beside the unchanged density path |
+| Core radials in the product IR | `DiracSiteRadialSet::cores`, `ProductOrbitalKind::Core` in `crates/mt-prodbasis/src/dirac.rs` | runtime fills the core table from the retained sidecar |
+| Rectangular sector layout and vertices | `ExchangePairLayout` in `crates/mt-prodbasis/src/pair_layout.rs`, `build_spinor_exchange_mpb` in `crates/mt-runtime/src/spinor_exchange_mpb.rs` | independent CV, VC, and CC layouts with muffin-tin PP/QQ core products |
+| Exchange contraction | `build_scalar_isdf_exchange`, `build_spinor_isdf_exchange`, `contract_rectangular_exchange` in `crates/mt-runtime/src/isdf_exchange.rs` | square valence and rectangular occupied-target contractions |
+| Exact full-VV exchange | `build_spinor_mpb_exchange` in `crates/mt-runtime/src/isdf_exchange.rs` | requires every VV column exactly once and seals the full live orbital payload |
+| Nonorthogonal feedback lift | `lift_band_hermitian_feedback` in `crates/mt-operators/src/eigensolve.rs` | forms `S C K C^H S` and re-solves the retained original H0/S problem |
+| Gamma valence HF driver | `run_gamma_valence_hf` in `crates/mt-runtime/src/hf_scf.rs` | spinor-first, one k point, finite Gamma body, no core states |
+| Full-BZ valence HF engine | `run_valence_hf` in `crates/mt-runtime/src/hf_scf.rs` | explicit full regular mesh, complete fresh canonical q slice, no core states |
+| Unified relaxed-core HF engine | `run_relaxed_core_hf` in `crates/mt-runtime/src/hf_scf.rs` | the Gamma wrapper validates only the molecule topology and explicit `FiniteBody`, then calls this same regular-mesh loop |
+| Split initial HF density and no-XC core bootstrap | `initial_density_components`, `bootstrap_hf_core` in `crates/mt-dft/src/material_kernel.rs` | preserves separate valence/core/total state and builds core sidecars from nuclear plus Hartree electrostatics |
+| Fresh relaxed-core density and direct core H0 trace | `build_regional_core_contribution_from_sidecar`, `core_local_one_body_trace` in `crates/mt-dft/src/core_station.rs` | consumes retained physical sidecars without reconstruction or core-eigenvalue energy substitution |
+| Frozen sector exchange | `build_frozen_spinor_sector_exchange` in `crates/mt-runtime/src/spinor_sector_exchange.rs` | one-shot VV/CV/VC/CC accounting on one sealed frozen snapshot |
+| Independent radial comparison | `radial_slater_traces` in `crates/mt-coulomb`, `compare_frozen_sector_radial` in `crates/mt-runtime/src/spinor_sector_exchange.rs` | trace-only MT oracle with numerical and spill gates kept separate |
 | Sharp-core fixture flag | `PairColumnLayout::core_orbital` in `crates/mt-prodbasis/src/pair_layout.rs` | fixture-only; must not model real cores |
-| Molecular AO oracle | `solve_restricted_hf` in `crates/mt-hf/src/lib.rs` | exists; external comparison only |
+| Molecular AO oracle | `solve_restricted_hf` in `crates/mt-hf/src/lib.rs` | external comparison only |
 
-### 3.2 Planned IR
+### 3.2 Core orbitals and pair layout
 
 The core station keeps what it already computes instead of discarding it:
 
@@ -402,14 +389,13 @@ Verified against the local source tree `FlapwMBPT.2106` (see
 | Exact nonlocal CV exchange in the valence Fock matrix | `src/sigx_cor_ar.F` accumulated with VV in `src/sigx_bnd_a_box.F`, rebuilt via `src/update_sx.F` |
 | Muffin-tin-confined core with decay diagnostics | `src/cor_new.F` (`psi_nre`, `r_nre_core`), `src/rad_hf_check.F` |
 
-Two deliberate divergences are explicit. FlapwMBPT builds CV exchange from direct on-site
+FlapwMBPT builds CV exchange from direct on-site
 Slater integrals and bypasses its mixed basis; this contract routes all four
 sectors through the MPB auxiliary basis so the same Coulomb operator, Gamma
 policy, and THC compression cover every sector, and so inter-site CV coupling
 needs no separate machinery. The FlapwMBPT route confirms that muffin-tin-only
-CV exchange is adequate under a spill gate. This repository's M3c also mixes
-only valence density and replaces core density fresh. The inspected
-`src/mixro1.F` instead mixes total density and is not evidence for that choice.
+CV exchange is adequate under a spill gate. The relaxed-core driver mixes
+total density as described in section 2.2.
 
 ### 3.4 Reproducible frozen-core Kr kernel controls
 
@@ -489,42 +475,20 @@ the kernel radius, so it is not a pure fixed-basis kernel test. Product-basis
 and orbital errors remain separate candidates; do not change CC, CV, or Gamma
 handling on the basis of these controls alone.
 
-## 4. Milestones and acceptance gates
+## 4. Hartree–Fock calculations and validation
 
-The driver and core-sector work advance as two mostly independent tracks.
-Track A first closes the valence-only Fock loop; Track B builds the core
-sidecar and rectangular exchange sectors. They join only at the relaxed-core
-driver milestone:
+### 4.1 Valence calculations
 
-### 4.1 Valence track and staging graph
+#### Gamma valence-only SCF
 
-```mermaid
-flowchart LR
-    S["contract baseline"] --> A1["A1: Gamma valence SCF"]
-    A1 --> A2["A2: k-mesh valence SCF"]
-    S --> M0["M0: core sidecar"]
-    M0 --> M1["M1: rectangular core vertices"]
-    M1 --> M2["M2: one-shot sector exchange"]
-    M1 --> M3A["M3a: radial core-core relaxation"]
-    M2 --> M3B["M3b: core-valence relaxation"]
-    A2 --> M3C["M3c: unified relaxed-core HF SCF"]
-    M3A --> M3C
-    M3B --> M3C
-    M3C --> M4["M4: core-aware THC"]
-    M4 --> M5["M5: exchange export"]
-```
-
-#### A1 — Gamma valence-only SCF
-
-A1 implements the first executable driver stage as a Gamma-centered
-molecule-in-box, valence-only Hartree–Fock SCF loop. It fixes `n_k = 1` and
-uses `GammaExchangeTreatment::FiniteBody`; core exchange and core relaxation
-remain outside this stage. Whenever the valence orbitals change, the driver
+The Gamma-centered molecule-in-box calculation fixes `n_k = 1` and
+uses `GammaExchangeTreatment::FiniteBody`. It excludes core exchange
+and relaxation. Whenever the valence orbitals change, the driver
 rebuilds every VV MPB vertex, assembles the MPB Coulomb body, contracts the new
 VV exchange, and feeds its Hermitian band-basis Fock matrix into the next
 valence solve. The MPB frozen identity includes the complete eigenvector and
 basis payload, so a rotated live orbital set rejects an old context. THC
-remains an optional frozen-orbital backend and does not define A1 feedback.
+remains an optional frozen-orbital backend and does not supply Fock feedback.
 
 Within one fixed nuclear-plus-Hartree potential, each k-point frame retains
 its original local H0/S problem. A fresh band matrix is lifted as
@@ -585,15 +549,15 @@ checked against $\mathrm{diag}(\varepsilon_0)+K$. The first driver rebuild is co
 independent one-shot full-VV rebuild before any orbital update. The AO
 restricted Hartree–Fock Kr Dyall v2z fixture is an external numerical oracle
 only; it does not supply the production loop, basis, or convergence policy.
-A1 returns only when these algebraic gates and both the inner Fock and outer
+The driver returns only when these checks and both the inner Fock and outer
 regional-density fixed points pass the requested tolerances. A bounded
 `FockNotConverged` or `NotConverged` is explicit otherwise. This is an
 implementation and pipeline gate only: no single cell is called converged
 with respect to molecule box size, basis, product cutoff, or physical energy.
 
-#### A2 — Regular k-mesh valence-only SCF
+#### Regular k-mesh valence-only SCF
 
-A2 implements the A1 loop on an explicit full regular crystal $k$ mesh. The
+The crystal driver runs the same loop on a full regular $k$ mesh. The
 physical points are $k_i=(i+s)/N$ with the caller's shift $s$, while canonical
 transfers are the distinct unshifted points $q_i=i/N$. For every $q$, the
 $k\mapsto k-q$ table is validated as a permutation of the same shifted mesh,
@@ -618,10 +582,9 @@ locks the q ordering, permutation, and Umklapp conventions. The repository
 has no independent crystal Hartree–Fock oracle, so these are internal
 path-equivalence gates, not external validation. A returned state is a fixed
 point only on its specified finite full-BZ mesh. Convergence in $k$ mesh,
-basis, product cutoff, and molecule box size remains a caller study; A2 makes
-no claim of a converged periodic Hartree–Fock limit.
+basis, product cutoff, and molecule box size must be assessed separately.
 
-#### A3 — Scalar KH HF and SOC second variation
+#### Scalar KH HF and SOC second variation
 
 `run_kh_soc_valence_hf` uses a converged scalar KH-Fock solve only to generate
 the fixed source-band frame for each outer Hartree step. It projects the
@@ -1333,51 +1296,45 @@ core action. Relaxed KH+SOC core is intentionally not implemented because it
 would require a four-component VC action generated from scalar/SOC valence
 states rather than a signed $\kappa$ approximation.
 
-| Milestone | Deliverable | Exit gates |
-|---|---|---|
-| M0 | Implemented: core station retains and outputs the `CoreShellOrbitals` sidecar | sidecar radials bit-identical to the density path; `norm_mt` and spill reported per shell; no consumer change |
-| M1 | Implemented: rectangular MPB CV/VC/CC vertices over `ExchangePairLayout`; runtime core producer fills `DiracSiteRadialSet::cores` | cross-trace residual at numerical tolerance; occupation factors applied exactly once; PP/QQ sectors only; Bloch/site phase locked by a single-shell analytic fixture; CV constant-mode residual reported |
-| M2 | Implemented: sector-aware one-shot exact-MPB traces and exchange energies on one converged frozen DFT snapshot, plus an independent trace-only radial Slater oracle | VV adapter reproduces the square contraction; CV and VC are contracted independently; signed finite-body MPB-minus-onsite-radial differences are reported; radial imaginary residual and physical core spill are separate gates |
-| M3a | Implemented: channel-reduced radial core-core Fock kernel with per-shell inner self-consistency | converged core shells; finite-body MPB-minus-onsite-radial CC difference is reported; final CC action matches the extended radial trace numerically; extended-minus-MT spill is reported separately |
-| M3b | Implemented: complete site-valence density, channel-reduced radial VC action, CV/VC-only exact MPB contraction, per-core $\delta_c$, and shared CC+VC core relaxation | production VC action matches the independent radial oracle; MPB CV and VC traces agree; their finite-body difference from the spherical on-site action is reported and closes through weighted $\delta_c$; imaginary residual and shell spill gated; final VC action rebuilt from final core radials |
-| M3c | Implemented internally: unified Track A2 valence driver and relaxed core with full CV feedback | bounded neutral closed-shell synthetic pipeline gates the density fixed point, valence eigenvalue identity, core convergence, fresh-core replacement, total-density mixing, VV+CV feedback, and Gamma/generic parity; external Kr AO comparison remains blocked by the missing checked-in LAPW molecule/box-series fixture and acceptance tolerance |
-| M4 | Implemented: core-aware THC selection and fit over exact rectangular VV/CV/VC/CC layouts, with MPB quadratic forms as the representation-neutral oracle | four sector-resolved fit residuals and four sector-resolved MPB quadratic residuals reported separately; every sector column enters the pooled selector; rank and column scaling reported |
-| M5 | Implemented: MLDUMP/pyexport v2 with sector energies and exchange provenance | schema versioned; the common payload remains a strict spinor v1 payload; v1 files remain exchange-absent; final-frame and energy identities preflighted |
+### 4.2 Core exchange and relaxation
 
-### 4.2 Core-sector track and relaxed-core merge
+| Calculation | Validation |
+|---|---|
+| Core orbitals | The radial arrays must match those used for density synthesis bit for bit. Report the muffin-tin norm and spill per shell. |
+| Rectangular MPB vertices | Check the CV and VC cross traces, single application of occupations, PP and QQ products, and Bloch and site phases. Report the CV constant-mode residual. |
+| Frozen exchange | Reproduce the square VV contraction and compute CV and VC independently. Keep the imaginary residual, spill and signed differences from the radial reference separate. |
+| Core–core relaxation | Converge each shell and compare the final CC action with the extended radial trace. Report the finite-body correction and spill separately. |
+| Core–valence relaxation | Check the radial VC action, CV and VC traces, weighted closure of $\delta_c$, imaginary residual and shell spill. Rebuild the final action from the final core orbitals. |
+| Relaxed-core HF | The neutral closed-shell fixture checks the density fixed point, valence eigenvalue identity, core convergence and replacement, total-density mixing, VV and CV feedback, and Gamma versus full-mesh agreement. It does not validate the Kr energy against the AO reference. |
+| Core-aware THC | Include all columns in the selector. Report the shared rank and each sector's column count, fit residual and MPB quadratic-form residual. |
+| Exchange export | Check the final orbital frame and energy identities before writing MLDUMP v2. The common spinor payload retains the v1 layout; v1 files contain no exchange data. |
 
-M0 is the implemented Track B entry point. It introduces only the
-`CoreShellOrbitals` sidecar at the core-station boundary. For every solved
-shell, the sidecar retains the existing extended mesh, physical $P/Q$
+#### Core orbitals and rectangular vertices
+
+For every solved shell, `CoreShellOrbitals` retains the extended mesh, physical $P/Q$
 radials, energy, `norm_total`, `norm_mt`, spill, occupations, and solve
 provenance without resampling, renormalization, or reconstruction. Density
-synthesis continues to consume the same solver output through the unchanged
-path and must remain bit-identical. No exchange, product-basis, or other
-consumer changes in M0.
+synthesis uses the same solver output.
 
-M0 is independent of the Track A valence work: either track may land first,
-and neither blocks progress or changes the acceptance gates of the other.
-They meet only at the later relaxed-core merge stages specified below.
-
-M1 implements rectangular MPB vertices for the CV, VC, and CC sectors,
-each enumerated by its own `ExchangePairLayout`. The runtime product input
-fills `DiracSiteRadialSet::cores` from the M0 sidecar. Any column with a core
+The CV, VC, and CC sectors each have their own `ExchangePairLayout`
+for rectangular MPB vertices. The runtime product input fills
+`DiracSiteRadialSet::cores` from `CoreShellOrbitals`. Any column with a core
 member has empty interstitial support and carries only the muffin-tin PP and
 QQ radial products; no PQ or QP sector is introduced. The occupation factor
 is applied exactly once in the exchange trace. Bloch translation and site
 phase conventions are shared by the forward and reverse rectangular
 layouts rather than inferred independently.
 
-The M1 gate compares the CV and VC cross traces at numerical tolerance,
-locks the Bloch/site phase with the single-shell analytic fixture, and
-reports the CV constant-mode residual. A failure of any one of these checks
-blocks sector-energy work even if the individual vertex norms look correct.
+The single-shell analytic fixture fixes the Bloch and site phases.
+Correct individual vertex norms alone do not ensure that the CV and VC
+cross traces agree.
 
-M2 is a one-shot evaluator on converged DFT orbitals. It reports
+#### Frozen exchange on DFT orbitals
+
+The one-shot calculation uses converged DFT orbitals. It reports
 $E_x^{vv}$, $E_x^{cv}$, and $E_x^{cc}$ for the molecule and crystal routes
 without entering an SCF loop, updating orbitals, or feeding exchange back
-into a density. It may therefore proceed in parallel with Track A and does
-not require the Track A valence driver.
+into a density.
 
 The implementation surface is `build_frozen_spinor_sector_exchange`. A single
 `SectorOccupations` snapshot supplies k weights plus valence and flat-core
@@ -1413,13 +1370,12 @@ MPB traces are reported rather than gated. The extended-minus-MT CC difference
 and dimensionless per-shell spill are reported and gated separately rather
 than absorbed into a looser numerical tolerance.
 
-M2 remains strictly frozen and one-shot. It does not call `run_gamma_valence_hf`,
-the regular-k Track A2 driver, any mixer, any core solver, or any orbital/density
-feedback path. Passing its focused algebraic and radial-oracle gates is not an
-SCF convergence claim.
+Agreement with the algebraic identities and radial reference does not
+establish SCF convergence.
 
-M3a may begin as soon as M1 closes and does not wait for Track A2. It adds the
-channel-reduced radial core-core Fock kernel and a per-shell inner iteration
+#### Core–core and core–valence relaxation
+
+The channel-reduced radial core–core Fock kernel iterates each shell
 at fixed outer potential. The independent MPB CC contraction remains its
 finite-body oracle, but its signed difference from the isolated onsite MT
 radial trace is physical and is not gated. The final CC action independently
@@ -1427,8 +1383,8 @@ matches the extended radial trace at the explicit numerical tolerance. The
 extended-minus-MT trace difference is reported as spill evidence and is never
 folded into that tolerance.
 
-M3b follows M2. It builds the complete
-Hermitian site-valence density in individually normalized radial coordinates as
+The core–valence calculation builds the complete Hermitian site-valence
+density in individually normalized radial coordinates as
 $`\widehat D_{ab}=\sum_{kn}w_k f_{kn}\widehat d^*_{akn}\widehat d_{bkn}`$,
 where $`\widehat d_a=\sqrt{N_a}\,d_a`$ converts the physical LAPW projection
 coefficient. Weights enter exactly once, with no $q$ weight, spin multiplier,
@@ -1438,7 +1394,7 @@ only over the target-core magnetic channels, acts on physical P/Q, and is
 zero outside the muffin tin. Core occupation enters only its final trace.
 
 The CV/VC-only exact-MPB contraction exposes the VC diagonal weighted over
-$k$ for every flat core spin orbital. M3b reports
+$k$ for every flat core spin orbital. It reports
 $\delta_c=\langle\varphi_c|K_c^{\mathrm{exact}}-K_c^{\mathrm{sph}}|\varphi_c\rangle$
 per core target without bounding an individual $\delta_c$. It gates only the weighted closure
 against $T_{vc}^{\mathrm{MPB}}-T_{vc}^{\mathrm{radial}}$, alongside explicit
@@ -1452,13 +1408,16 @@ context. The shared fixed-potential core loop holds that valence density fixed,
 rebuilds the VC action from the latest core Picard iterate, adds fresh CC and
 VC before action mixing and energy prediction, and reports their traces
 separately. The returned VC action remains exactly zero outside the muffin tin.
-M3b still performs no density mixing or outer SCF update.
+This inner loop performs no density mixing or outer SCF update.
 
-M3c is the implemented full merge. `RelaxedCoreHfSpec`,
+#### Self-consistent relaxed-core HF
+
+`RelaxedCoreHfSpec`,
 `RelaxedCoreHfResult`, and `RelaxedCoreHfIterationDiagnostic` expose one
 regular-mesh engine. `run_gamma_relaxed_core_hf` checks only the $1\times1\times1$
 zero-shift full mesh and explicit `FiniteBody` policy before calling that same
-engine. The driver combines Track A2 with the relaxed Fock core, gives the
+engine. The driver couples the regular-mesh valence solve to the relaxed
+Fock core. It gives the
 valence equation VV+CV feedback and the core equation CC+VC feedback, rebuilds
 the core density fresh on every outer iteration, and mixes the complete total
 density. The fresh core density is subtracted from the mixed total to recover
@@ -1474,12 +1433,12 @@ channel eigenvalues. The checked-in neutral closed-shell synthetic pipeline is
 an internal path and identity gate only. The repository still has no checked-in
 Kr LAPW molecule-in-box checkpoint, box-size series, paired basis/product-cutoff
 series, or agreed AO-to-LAPW acceptance tolerance. Consequently the existing
-Kr Dyall v2z AO record is not claimed as an M3c external numerical validation;
-that comparison remains an explicit fixture blocker rather than an invented
-tolerance.
+Kr Dyall v2z AO record does not validate the relaxed-core LAPW energy.
 
-M4 keeps the existing VV-only `build_spinor_thc` route unchanged and adds a
-rectangular core-aware route. `build_spinor_sector_thc` collocates physical
+#### Core-aware tensor hypercontraction
+
+`build_spinor_thc` handles VV pairs only. `build_spinor_sector_thc`
+handles all four sectors and collocates physical
 valence and core spinors on one parent grid. A core orbital is nonzero only in
 its owning muffin tin, uses its physical P/Q radial arrays with
 $\Omega_{\kappa\mu}$ and $\Omega_{-\kappa\mu}$, and contributes no
@@ -1495,17 +1454,18 @@ or implicit balancing. The result records the four weighted L2 residuals
 separately and reports $N_k$, $N_v$, $N_c$, candidate count, effective rank,
 all four column counts, pooled columns per transfer, and total selector rows.
 
-`compare_spinor_sector_thc_mpb` is the M4 representation-neutral oracle. It
+`compare_spinor_sector_thc_mpb` checks THC against the MPB reference. It
 requires complete exact-MPB VV, CV, VC, and CC column sets and compares the
 matched scalar quadratic forms $c^\dagger Vc$ for every pair. It does not
 compare coefficient vectors, action norms, or auxiliary subspaces across MPB
 and THC. Maximum absolute and relative discrepancies, including the worst
-transfer and column, are retained independently for VV, CV, VC, and CC. No
-acceptance threshold is invented at this stage; rank convergence remains an
-explicit caller study over the reported diagnostics.
+transfer and column, are retained independently for VV, CV, VC, and CC.
+The caller assesses rank convergence from these diagnostics.
 
-M5 adds `write_spinor_mldump_v2` without changing
-`write_spinor_mldump` or the v1 schema. The writer first preflights one exact
+#### Exporting exchange in MLDUMP v2
+
+`write_spinor_mldump_v2` preserves the v1 schema and the existing
+`write_spinor_mldump` interface. The writer first preflights one exact
 final frame across `RelaxedCoreHfResult::final_exchange_inputs`, the sealed
 exact sector exchange, the VV THC/Coulomb objects, the core-aware THC result,
 and its MPB comparison. The header's ordered k points, canonical q points, and
@@ -1530,15 +1490,13 @@ relations, finite fit residuals, complete MPB pair coverage, maxima and worst
 indices, and the exact energy identities of section 1.1. It also reconstructs
 `SectorOccupations` from result weights and occupations plus the final flat
 core table and requires the sealed exact exchange to match that snapshot and
-the `RelaxedCoreHfSpec` Coulomb/Gamma controls. The M5 summary deliberately
+the `RelaxedCoreHfSpec` Coulomb/Gamma controls. The exchange summary deliberately
 does not export per-core $\delta_c$, iteration history, or band-space target
 matrices.
 
-Before M3c, bring-up may run the valence driver against a core solved in the
-current DFT-style local potential solely as a test harness. That core carries
-an uncancelled core self-interaction, so the configuration is not a
-publishable result or a shippable mode. The production exit is M3c with the
-relaxed Fock core.
+Running the valence driver against a core solved only in the current
+DFT-style local potential is a diagnostic, not a relaxed-core HF result:
+that core retains an uncancelled self-interaction.
 
 ### 4.3 CoQui core-policy slot
 
@@ -1551,7 +1509,7 @@ space used to obtain the converged libmuffintin frame:
 | `RelaxedCore` | valence and explicit core orbitals | a unified active-space interaction covering VV, CV, VC, and CC, together with a core-update/rebuild contract | reserved, not implemented |
 
 `FrozenCore` at this boundary does not require a DFT-frozen core. The producer
-may first converge the M3c relaxed-core loop and freeze only that final core
+may first converge the relaxed-core HF loop and freeze only that final core
 frame for CoQui. The `RelaxedCore` slot is deferred because the current
 CoQui-native writer has neither a typed core-radial update handshake nor a
 contract for rebuilding all core-member interaction factors after an update.
@@ -1564,14 +1522,14 @@ no unused core products are added to it. If `RelaxedCore` is implemented, its
 unified active-space interaction is built as a separate product rather than
 by enlarging every existing VV contraction.
 
-### 4.4 Appended follow-up: self-consistent core updates
+### 4.4 Self-consistent core updates with a shared Coulomb kernel
 
 **Status: HF core policy and shared Coulomb kernel selected; the
 common-kernel onsite radial prerequisite is implemented, not yet a coupled SRA core-update
 driver.** Keep core occupations fixed while updating radial functions using
 both CC and VC exchange. The selected core kernel must match the valence
 `CoulombRequest`, rather than silently using the older isolated Slater kernel.
-This extends M3c rather than adding an unrelated driver.
+This requirement applies to the relaxed-core driver.
 
 The [EMTO manual](https://emto.gitlab.io/manual/manual.html#kgrn) defines `SOFC`
 as updating core states each SCF iteration versus frozen atomic core states.
@@ -1600,8 +1558,8 @@ agreement does not establish that arbitrary complex actions can be used in
 the real radial core solver. This is operator/action validation, not coupled
 core convergence or GTO physical acceptance.
 
-The integration audit found two prerequisites beyond the kernel. Current M3c
-updates core against provisional H0 valence before solving valence HF; a new
+Two requirements remain beyond the kernel. The relaxed-core driver
+updates the core against provisional H0 valence before solving valence HF; a
 coupled loop must instead establish core stationarity against its final HF
 valence frame. Also, the current SRA core-cancellation primitives assume
 homogeneous radial core equations. A sourced HF core requires retaining the
@@ -1658,7 +1616,7 @@ This contract does not include:
 - a scalar-relativistic HF route (spinor-first);
 - core contributions to polarizability or screening (the FlapwMBPT
   `core_corr` analogue belongs to a later GW/RPA contract);
-- forces, or any M5 extension beyond the bounded exchange summary described
+- forces, or any export beyond the bounded exchange summary described
   above;
 - retiring or extending the AO oracle in `libmuffintin-hf` beyond its
   comparison role.

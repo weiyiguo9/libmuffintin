@@ -204,7 +204,7 @@ arrays:
 | model | radial unknowns | angular object | channel label | intended role |
 |---|---|---|---|---|
 | Schrödinger | $P$ | $Y_{lm}\chi_s$ | $l,s$ | analytic/reference valence |
-| scalar Koelling–Harmon | $P,Q$ | $Y_{lm}\chi_s$ | $l,s$ | v0.1 functional 2c valence |
+| scalar Koelling–Harmon | $P,Q$ | $Y_{lm}\chi_s$ | $l,s$ | scalar-relativistic valence |
 | Dirac 4c | $P_\kappa,Q_\kappa$ | $(\Omega_\kappa,\Omega_{-\kappa})$ | $\kappa,m_j$ | core and typed valence substrate |
 
 Koelling–Harmon returns a “small” radial correction, but it has no explicit

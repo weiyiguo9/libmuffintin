@@ -534,7 +534,7 @@ shape $[N_k,N_v]$, while every flat core row retains site, principal quantum
 number, signed $\kappa$, $2\mu$, and occupation. Rank requests are explicit,
 effective rank is positive and no larger than candidate or threshold caps,
 and interpolation $l_{\max}$ cannot exceed Coulomb `LEXP`. The core-aware
-selector admits only the two full engines implemented by M4; the square-only
+selector admits only full QRCP and pivoted Cholesky; the square-only
 structured sketch is not a v2 exchange provenance value.
 
 The energy identities are checked directly:

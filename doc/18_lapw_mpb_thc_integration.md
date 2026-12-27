@@ -740,11 +740,11 @@ $\zeta$ Coulomb do not:
 - claim SPEX or material acceptance
 - complete the product, mixed-product, THC, and Coulomb sequence
 
-Later stages consume this scalar product-input, mixed-product,
+Downstream calculations use this scalar product-input, mixed-product,
 interpolation-point, and sampled $\zeta$ Coulomb contract rather than
 reaching into checkpoint solver internals.
 
-The spinor THC/Coulomb stage additionally does not implement core-valence
+The spinor THC/Coulomb routines described here do not implement core-valence
 products, HDF5/CoQui output, material/SPEX acceptance, a principal-angle
 engine, or GW/RPA.
 
@@ -753,7 +753,5 @@ not yet implement a self-consistent Fock loop, isolated/truncated Coulomb,
 analytic Gamma-head integration, forces, or direct uncompressed ERI reference
 for a material-sized orbital window.
 
-The core–valence exchange sectors and the self-consistent unified
-Hartree–Fock driver that would lift these exclusions are specified as a
-contract in [23](23_core_valence_exchange.md); until those milestones land,
-the exclusions above remain accurate.
+[23](23_core_valence_exchange.md) describes the separate core–valence
+exchange sectors and the self-consistent Hartree–Fock driver.

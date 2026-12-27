@@ -1,13 +1,11 @@
-# 21. Python binding plan and export schema
+# 21. Python bindings and export schema
 
-This note is the v0.3 Python-binding contract and the home of the
-`pyexport` interchange conventions. The binding adds no new physics:
+This note defines the Python bindings and the `pyexport` interchange
+conventions. The binding adds no new physics:
 it exports the existing frozen scalar and spinor product/THC/Coulomb
 boundaries ([18](18_lapw_mpb_thc_integration.md),
 [19](19_versioned_mldump_interchange.md)) to Python so that
-auxiliary-basis experiments run without recompiling Rust. Release
-sequencing and milestone status live in the `README.md` scope
-boundary, not here.
+auxiliary-basis experiments run without recompiling Rust.
 
 ## 1. Goal and non-goals
 
@@ -33,8 +31,6 @@ the two packages is the pyexport schema of section 4 plus those
 protocols, pinned on the schema version, not on Rust types or crate
 versions. Protocol signatures are frozen from the first concrete
 experiment and its muffintin adapter, not designed up front.
-
-Out of scope for v0.3:
 
 | Out of scope | Reason |
 |---|---|
@@ -138,12 +134,12 @@ Constraints:
   stored site radial index, mirroring the existing parent-grid radial
   check; the binding does not relax that contract.
 
-### 4.1 Stage 1 export dictionaries
+### 4.1 Scalar product-input dictionaries
 
 Every dictionary in this section contains `schema =
 "libmuffintin.pyexport"` and `version = 1`. Nested channel dictionaries do
-not repeat that header. These tables are the complete Stage 1 key contract;
-an implementation must not require consumers to consult another schema.
+not repeat that header. The tables below define all keys for the scalar
+product input.
 
 The field meanings and flatten orders agree with the scalar orbital and
 product sections of MLDUMP v1 where the same physical data appears. This is
@@ -244,7 +240,7 @@ components remain ragged without object arrays:
 | `core_orbital` | `int` or `None` | Optional sharp-core orbital index. |
 | `pair_order` | `str` | Literal `k*n_orb^2 + i*n_orb + j`. |
 
-### 4.2 Stage 2 scalar result dictionaries
+### 4.2 Scalar result dictionaries
 
 `sample_scalar_orbitals(input, coordinates, weights, regions, spin)` returns
 the sampled large and small orbital components. It does not return pair
@@ -353,7 +349,7 @@ Both `ScalarCoulombResult.export_matrix(q_index)` and
 `mpb_action_norm`, `thc_action_norm`, `quadratic_absolute`,
 `quadratic_relative` (`float64[n_match]`).
 
-### 4.3 Stage 3 spinor and writer dictionaries
+### 4.3 Spinor and writer dictionaries
 
 The spinor product handle uses the same geometry, $k-q$ map, pair-support,
 and pair-layout dictionaries as the scalar handle. Its differing dictionaries
@@ -599,27 +595,22 @@ mt.write_scalar_mldump(...)
 mt.write_scalar_coqui_cholesky(...)
 ```
 
-`sample_scalar_orbitals` is the orbital-evaluator seam for Python-side
-selectors and local-RI fits. It is the only planned change visible to
-the existing kernels: the orbital evaluation currently private to the
-scalar THC bridge is promoted to a public runtime function. Everything
-else reuses the frozen runtime boundaries as they stand.
+`sample_scalar_orbitals` exposes the scalar THC orbital evaluator to
+Python selectors and local-RI fits.
 
-Stage 2 also exposes `build_scalar_mpb_coulomb(mpb, lexp)`. This is a
-binding-only opaque handle over the already-public `assemble_coulomb` kernel;
-it is the reference metric used by the Stage 5 pair-space projection and is
-not a new runtime representation or Coulomb algorithm.
+`build_scalar_mpb_coulomb(mpb, lexp)` returns an opaque handle over
+`assemble_coulomb`. It provides the reference metric for the pair-space
+projection in section 6.
 
-Stage 1 adds one narrow runtime surface, `single_dft_scf_config`: it
-converts the only `dft-scf` task in a prepared Input V3 workflow to the
+`single_dft_scf_config` converts the only `dft-scf` task in a prepared
+Input V3 workflow to the
 existing internal `ScfConfig`, returning a typed error when the count is
 not exactly one. The binding calls this function and does not duplicate
 runtime configuration mapping.
 
-### 5.1 Deferred two-level DFT-SCF binding
+### 5.1 DFT-SCF runs and interactive sessions
 
-The DFT-SCF binding follows the product, THC, and Coulomb lane rather than
-interrupting Stages 1–3. It has two levels:
+Run the complete calculation or step through the same SCF loop:
 
 ```python
 result = mt.run_dft_scf("input.toml")
@@ -801,12 +792,7 @@ The MTO research boundary remains in Python: USW construction, value-and-
 derivative data, kink matrices, LMTO/NMTO assembly, occupations, and NMTO
 density synthesis are not moved into these Rust neutral stations.
 
-The global entry must be implemented on the staged layer so the two levels
-have one source of truth. Within Stage 4, the global production entry lands
-first; the staged API follows only after the doc 17 chain has been checked
-step by step.
-
-The concrete Python transition chain is:
+The global entry uses the same transitions as the Python session:
 
 ```text
 RegionalDensityStep
@@ -851,18 +837,9 @@ field described in section 4.4; it still does not accept a `CompiledBasis`.
 `float64[n_state]`; the remaining staged observations are typed scalar
 properties on their opaque handles.
 
-## 6. Stages
+## 6. Pair-space projection in `pymuffintin`
 
-| Stage | Content |
-|---|---|
-| 1 | Scaffolding (`mt-python`, `python/`, maturin), checkpoint loading, `scalar_product_input`, `single_dft_scf_config`, and the seven `export_*` methods on the product-input handle. |
-| 2 | `build_scalar_mpb` / `build_scalar_thc` / `build_scalar_coulomb` handles with exports, the narrow MPB Coulomb reference handle, the parent-grid array input, and `sample_scalar_orbitals`. |
-| 3 | Spinor twins of stages 1 and 2, plus the MLDUMP and CoQui Cholesky writer pass-throughs. |
-| 4 | Two-level DFT-SCF binding: global `run_dft_scf` first, then the doc 17 staged `ScfSession`; the global entry is implemented on the staged layer. |
-| 5 | Bootstrap of the separate `pymuffintin` package: provider protocols, the muffintin backend adapter over pyexport v1, `auxiliary/{lri,thc,hybrid}.py`, `mbpt/hf.py`, and gate 3. Gates 1 and 2 stay in this repository as binding tests. |
-| M5 | Strict typed MLDUMP v2 exchange reader and pyexport v2 dictionary; no Python HF driver and no MLDUMP v1 compatibility branch. |
-
-Stage 5 keeps the native boundary explicit. `MuffintinAdapter` reconstructs
+`MuffintinAdapter` reconstructs
 pair samples from `sample_scalar_orbitals` plus the exported $k-q$ wraps,
 builds an all-pair MPB reference, and obtains its full Coulomb operator from
 `build_scalar_mpb_coulomb`. A Python auxiliary representation stores pair
@@ -883,27 +860,27 @@ cross block. It is a pair-space ablation against the MPB reference, not a
 claim that the Python DTO is a native `CompiledAuxiliaryBasis` or that Rust
 assembled a new hybrid representation.
 
-## 7. Acceptance gates
+## 7. Validation
 
-1. **Quadratic-form consistency.** Python recomputes
+- **Quadratic-form consistency.** Python recomputes
    $c^\dagger V c$ from exported vertices and $V^q$ and agrees with
    the Rust `ScalarCoulombPairMatch` within
    `SCALAR_COULOMB_EXACTNESS_FLOOR` on the hydrogen fixture.
-2. **Same-engine THC reproduction.** Python QRCP on the exported pair
+- **Same-engine THC reproduction.** Python QRCP on the exported pair
    blocks, with the same candidates and rank, reproduces the Rust
    `allq_l2` selection on the hydrogen fixture. This is same-algorithm
    determinism; it is not the forbidden MPB/THC or QRCP/Cholesky
    pivot comparison of [20](20_sm_dy_full_spinor_material_demo.md).
-3. **Fixed-orbital exchange ablation.** `pymuffintin`, through its muffintin
+- **Fixed-orbital exchange ablation.** `pymuffintin`, through its muffintin
    adapter, runs the MPB reference against a muffin-tin local-RI plus
    interstitial-THC composition on the small fixture and reports the
    $E_x$ and $\Sigma_x$ matrix-element differences. The number is a
    pipeline check on the fixture, not a material accuracy claim.
-4. **Persisted exchange schema.** `read_mldump_v2` reads the Rust-written MLDUMP
+- **Persisted exchange schema.** `read_mldump_v2` reads the Rust-written MLDUMP
    v2 fixture and exposes the exact four layouts, diagnostics, provenance,
    occupations, and rank scaling above. Passing an MLDUMP v1 fixture fails at
    the typed reader boundary rather than returning a partial dictionary.
 
-Gates 1 and 2 use focused tests in `mt-python` and `python/`; gate 3
-is a `pymuffintin` test against the same fixture. The binding does not join
-the routine workspace test scope.
+The quadratic-form and THC checks live in `mt-python` and `python/`.
+`pymuffintin` tests fixed-orbital exchange against the same fixture.
+Binding tests are separate from routine workspace tests.

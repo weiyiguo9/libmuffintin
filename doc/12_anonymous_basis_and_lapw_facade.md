@@ -70,7 +70,7 @@ that stores that plane-wave set. Rayleigh evaluation and the site-translation
 phase stay in the same crate. There is no envelope trait family.
 
 The specification is historical-method-name-free: block names do not encode
-LAPW, APW+lo, or another method family. v0.2 typed variants implement only a
+LAPW, APW+lo, or another method family. The typed variants describe a
 plane-wave envelope with APW site augmentation and confined site-local
 overlays. This is not an arbitrary method-neutral payload and does not
 introduce a trait hierarchy.

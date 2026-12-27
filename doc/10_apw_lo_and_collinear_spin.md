@@ -112,6 +112,6 @@ basis belong to the SOC/noncollinear path and are outside this contract.
 Acceptance requires deterministic `[PW][site LO]` indexing, zero LO value
 and slope at every sphere boundary, Hermitian $S$ and $H$ from the same
 projection layout, and independent residual checks for both collinear spin
-channels. This milestone consumes a frozen potential and fixed basis. It does
+channels. The collinear solver uses a frozen potential and fixed basis. It does
 not perform SCF, density/potential updates, mixing, SOC, noncollinear spin, or
 spinor assembly.

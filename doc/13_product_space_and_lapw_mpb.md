@@ -41,8 +41,8 @@ the root IR; the root IR never imports them.
 
 ## 3. Product IR
 
-The specification is historical-method-name-free. v0.2 implements one
-non-overlapping muffin-tin plus interstitial partition.
+The product specification describes a partition into non-overlapping
+muffin-tin spheres and the interstitial region without naming a method.
 
 ```text
 ProductSource
@@ -120,8 +120,8 @@ volume, exact raw pair-support identity and order, and exact auxiliary-wave
 kinematics, labels, $|q+G|$ values, cutoff, and SPEX $|G|$ then $G$ index
 order. Same counts with a different volume or permuted G labels are rejected.
 
-This milestone uses convention fixtures only. There is no live SPEX
-untruncated dump of orbital-pair reciprocal support.
+The tests use convention fixtures. No live SPEX dump supplies the
+untruncated reciprocal support of orbital pairs.
 
 ## 4. SPEX mixed-product constructor
 
@@ -151,8 +151,8 @@ role of SPEX's `CORES` mask and `lcutc` loop; `product_l_max` remains the
 mixed-product angular cutoff corresponding to SPEX `lcutm`.
 
 `write_mixedbasis` is post-`TOL`. Untruncated overlap spectra are therefore
-not recovered from a `spex.mb` file. This milestone does not check in a live
-SPEX numerical dump; focused tests lock the encoded conventions. Eigenvector
+not recovered from a `spex.mb` file. Focused tests check the conventions
+without a live SPEX numerical dump. Eigenvector
 signs are not a SPEX convention; retained spans are compared as projectors
 (the $L=0$ constant is excluded from that comparison).
 

@@ -90,7 +90,7 @@ The same congruence supplies APW–APW, APW–LO, and LO–LO entries. Complex
 conjugation is $P^*$ in the first operand, so a nonzero site phase already
 stored in the APW coefficients is conjugated exactly once.
 
-## 5. faer and later stages of this document
+## 5. Overlap filtering and diagonalization with faer
 
 faer remains the local Hermitian eigensolver for the overlap spectrum and the
 reduced ordinary problem
