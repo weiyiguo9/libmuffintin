@@ -5656,3 +5656,20 @@ when rendered as math. No numerical gate.
 
 At the user's request, committed and pushed the AGENTS.md changes from
 evt-0150 to libmuffintin main at 5ca5163 and pymuffintin main at 831210c.
+
+## 2026-12-28 · evt-0152 · document the Python production paths · actor: codex
+
+Start from pymuffintin main at 831210c and the libmuffintin documentation
+at 5ca5163. Follow the native numbered documentation layout for the
+implemented application workflows. Exclude test cases and research probes.
+
+## 2026-12-28 · evt-0153 · complete the production documentation · actor: codex
+
+Local documentation on pymuffintin main at 831210c adds docs 03–07:
+periodic waves, kink interpolation, full-potential corrections, regional
+SCF with a diamond restart example, and fixed-orbital exchange. The README
+indexes the chapters. Three Mermaid diagrams show the branching paths.
+
+GitHub GFM preview preserved all 772 math payloads across the edited
+pages after protecting inline TeX in docs 01–04. Checked local links and
+example syntax. No solver run, numerical gate or publication.
