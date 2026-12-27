@@ -5793,3 +5793,12 @@ Replaced internal progress labels with operation names, removed the
 staging graph and release checklist, and aligned the relaxed-core mixing
 description with the total-density mixer in hf_scf.rs. Checked affected
 math payloads in GitHub's Markdown preview. No code or numerical gate.
+
+## 2026-12-28 · evt-0168 · prepare the documentation push · actor: codex
+
+Publish only the eleven libmuffintin documents from evt-0167 on main.
+
+## 2026-12-28 · evt-0169 · publish the documentation cleanup · actor: codex
+
+Pushed libmuffintin main from ceaccf9 to 38a8a38. The remote ref matches
+and the main worktree is clean. No ledger layout change.
