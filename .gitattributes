@@ -1,5 +1,4 @@
-# Both writers (Mac on harness, MSI on harness-msi) only append to the ledger
-# and regenerate STATUS.md, so a union merge never needs manual resolution.
-# Regenerate STATUS.md with update-status.py after every merge.
-ledger.md merge=union
+# Regenerate the views after a merge. Writers have separate raw streams.
 STATUS.md merge=union
+ledgers/*/ledger.md merge=union
+ledgers/*/*.jsonl text eol=lf

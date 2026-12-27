@@ -1,128 +1,102 @@
 # Shared libmuffintin / pymuffintin harness
 
-This orphan `harness` branch of libmuffintin is the shared tracker and ledger
-for libmuffintin and pymuffintin. Both repositories use this one harness;
-do not create a separate pymuffintin harness. It follows the code/harness separation of the sibling
-`graft-rs` repository with a deliberately smaller record set.
+Start at [STATUS](STATUS.md). Open the workstream to see the last state,
+note, plan, acceptance gates, and recent events and runs. Inspect the live
+source before acting: the dashboard is navigation, not proof of code state.
 
-- `main` owns code, tests, fixtures, the numbered derivations under `doc/`,
-  example READMEs, and the result logs next to the examples that produce
-  them.
-- `harness` owns intent and state: plans, the tracker, the append-only
-  ledger, the gate registry, decisions, and scratch evidence that has no home
-  on `main`.
-- Nothing here is runtime content. `main` never depends on this branch and
-  this branch never carries code.
+This orphan `harness` branch belongs to both repositories. Do not start a
+second harness for pymuffintin. The displayed code baseline is libmuffintin
+`main` only. Name the repository and revision in each record; for a paired
+run, give both revisions. A user observation without run provenance belongs
+in an event, not a passed gate.
 
-Cross-repository records name the affected repository and its source revision
-explicitly; paired runs record both revisions, the command, and the original
-log path. The generated status's `Code baseline` is libmuffintin's `main`,
-not a pymuffintin baseline. User-reported results without run provenance are
-recorded as observations in events, not promoted to passed gate evidence.
+## Where to look
 
-## Branch rules
+| Question | Source |
+|---|---|
+| What does the implementation do? | Live `main`, tests, and fresh output in the relevant repository |
+| What work was authorized? | The accepted `plans/<workstream>/plan.vN.md` and its linked subtasks |
+| What happened, and what is next? | [Workstream pages](ledgers/) and the [append-only records](ledger.md) behind them |
+| What was fixed before the run? | [Gate index](gates.md) → `gates/<workstream>.md` |
+| Why was a choice made? | [Decisions](decisions/), including the [record layout](decisions/ADR-0009-workstream-ledgers.md) |
 
-`harness` has no merge base with `main`. Never merge or rebase one onto the
-other. Use adjacent worktrees when both are needed:
+## Record a change
+
+Use the workstream slug from STATUS. For a new workstream, the first
+append creates its directory. Write an event at task start, close, or a
+change in state. Supply only fields that changed: `--state` and `--note`
+persist independently. Keep both short and put the explanation in `--body`.
 
 ```sh
-git worktree add ../libmuffintin-harness harness   # from a main checkout
-git worktree add ../libmuffintin main              # from a harness checkout
+python3 update-status.py append "$workstream" evt "$title" \
+  --state "$state" --note "$next_step" --body "$context"
 ```
 
-Commits follow Conventional Commits 1.0.0 with scope `harness`
-(`docs(harness): …` for records, `test(harness): …` for evidence scripts)
-and the same repo-local Git identity as `main`.
+For each gate run, record the gate ID, quantity and unit, class, reference,
+fixed bound, measured difference, verdict, and scope in the body. Include
+the exact source revision, command, and original log path:
 
-## Two writers
+```sh
+python3 update-status.py append "$workstream" evd "$title" \
+  --body "$stamp" --revision "$revision" --command "$command" --log "$log"
+```
 
-The Mac writes `harness`. Codex on MSI writes `harness-msi` in the worktree
-`D:/projects/libmuffintin-harness` (remote `github`) and never touches
-`harness` itself; the Mac merges. Ledger IDs are split so the two sides never
-collide: Mac `evt-0001` to `evt-0999` and `evd-0001` to `evd-0999`, MSI
-`evt-1001` to `evt-1999` and `evd-1001` to `evd-1999`. `ledger.md` and
-`STATUS.md` carry `merge=union`, so a merge of two appended ledgers needs no
-manual resolution; `STATUS.md` is regenerated right after.
+Use the printed `workstream/ID` in references. Correct an error by appending
+a record that names it. [Look up earlier entries](ledger.md) with `show`.
+The append command refreshes the views. After a plan or gate change or a
+merge, run `python3 update-status.py`; `python3 update-status.py --check`
+reports stale pages without writing them. Commit the generated views with
+their inputs. Never edit the generated Markdown or JSONL by hand.
 
-On MSI (Windows git from the Cygwin shell; Python lives in WSL):
+## Plans and evidence
+
+- Keep scope, approval, dependencies and links in the parent plan. Split
+  complex work by subtask, not by line number. Each plan and subtask may
+  have at most 800 lines. The accepted [v0.2 plan](plans/v0.2-isdf-thc/plan.v1.md)
+  is the only historical exception.
+- Edit drafts and proposals in place. Once accepted, freeze the plan and
+  all linked subtasks. A change of direction needs the next `plan.vN.md`
+  and new files for any changed subtasks; do not overwrite old targets.
+- Follow [Stop That Digit](gates.md) for numerical acceptance. Fix bounds
+  before the first run. A different bound needs a new gate ID and event.
+  A pass is closed; a failure gets only the agreed diagnostics, then handoff.
+- Keep source, tests, fixtures, numbered derivations and example logs on
+  `main`. Link long reports or studies with no source-owned home under
+  [evidence/](evidence/). Do not copy fixtures or logs into the ledger.
+  Keep bulky external material in git-excluded `scratch/` on `main` and cite
+  it by URL or arXiv identifier.
+
+## Branches and writers
+
+Never merge or rebase `main` and `harness` onto each other. From the
+libmuffintin code checkout, use `git worktree add ../libmuffintin-harness harness`.
+Use Conventional Commits with scope `harness` and the repo-local Git identity.
+
+The Mac writes `harness`. MSI writes only `harness-msi` and merges
+`github/harness` before appending. The writers have separate streams and
+counters. Regenerate the shared Markdown views after merging; a union
+merge is not a valid rendering.
+
+On MSI, run Windows Git from Cygwin. Pass `--msi` to append from WSL,
+where Windows Git's worktree metadata is not visible:
 
 ```sh
 cd /cygdrive/d/projects/libmuffintin-harness
-export HOME=/cygdrive/c/Users/xylxp          # so ssh reads C:/Users/xylxp/.ssh
-git merge --no-edit github/harness           # take the Mac's records first
-#   ... append to ledger.md ...
-wsl -d Ubuntu-26.04 -- bash -lc 'cd /mnt/d/projects/libmuffintin-harness && python3 update-status.py'
-git add -A && git commit                     # docs(harness): ...
+export HOME=/cygdrive/c/Users/xylxp
+git fetch github harness && git merge --no-edit github/harness
+wsl -d Ubuntu-26.04 -- bash -lc 'cd /mnt/d/projects/libmuffintin-harness && python3 update-status.py append "$0" evt "$1" --msi --body "$2"' "$workstream" "$title" "$context"
+git add ledgers STATUS.md
+git commit
 git push github harness-msi
 ```
 
-On the Mac:
+On the Mac, integrate the MSI branch into `harness` and regenerate both
+levels of views before committing the merge:
 
 ```sh
-cd ../libmuffintin-harness
-git fetch origin harness-msi && git merge --no-edit origin/harness-msi
-python3 update-status.py && git add STATUS.md && git commit --amend --no-edit
-git push origin harness
+git fetch origin harness-msi
+git merge --no-ff --no-commit origin/harness-msi
+python3 update-status.py
+git add ledgers STATUS.md
+git commit
 ```
-
-## Layout
-
-```text
-STATUS.md         tracker, generated: one row per workstream (navigation, not authority)
-update-status.py  regenerates STATUS.md; run before every harness commit
-ledger.md         append-only events and evidence, newest last
-gates.md          acceptance gates: quantity, reference, bound, where enforced
-plans/<ws>/       plan.vN.md; an accepted version is immutable, changes make v(N+1)
-decisions/        ADR-NNNN-<slug>.md
-evidence/         <date>-<topic>/ scripts, logs, and results with no home on main
-```
-
-A ledger entry that changes a workstream's state carries
-`- state: <workstream> = <state>` and optionally `- note: <workstream> = <text>`;
-`update-status.py` renders `STATUS.md` from the last such lines, the plan
-headers, and the `main` tip. `STATUS.md` is never edited by hand.
-
-## Authority order
-
-1. Live `main` source, tests, and fresh output.
-2. The accepted plan for scoped intent.
-3. `ledger.md` as the current view.
-4. `STATUS.md` as navigation only.
-
-## Record discipline
-
-This is what keeps the branch small.
-
-- One ledger with two entry kinds, `evt` (state change) and `evd` (gate run).
-  An entry is one heading line and a few lines of body. There are no JSONL
-  streams, per-run report directories, templates, or fixture copies.
-- An evidence entry is a Stop That Digit stamp (quantity, reference, bound,
-  measured difference, verdict), the code revision, the exact command, and a
-  pointer to the log that produced it. Logs stay where they are produced:
-  `examples/*/results/` on `main`, or `evidence/` here when `main` has no
-  place for them.
-- Not recorded: hashes of every file, toolchain strings unless the result
-  depends on them, reruns of passing checks, property-test case counts,
-  resource statistics. A pass is closed. A fail gets the diagnostics its plan
-  lists, then a handoff.
-- Bounds are fixed in `gates.md` before the first run and are not revised
-  after a result is seen. A different bound is a new gate ID with an event.
-- Supersede, never edit. A wrong entry is answered by a later entry that
-  names it.
-- A plan is one file. A plan directory holds `plan.vN.md` and at most the
-  reference data the plan needs.
-
-## Not tracked here
-
-Bulky external material stays in the git-excluded `scratch/` directory of
-the `main` checkout: the Savrasov and Stuttgart LMTO archives, arXiv sources
-(2012.04992, 2510.20826), and generated figures. A plan that uses such
-material names it by URL or arXiv identifier.
-
-## Start of every task
-
-Read `STATUS.md`, the active plan, and the tail of `ledger.md`, then inspect
-the live `main` worktree. Append an event when a workstream changes state and
-an evidence entry when a gate is run. Stop That Digit
-(`~/.codex/skills/stop-that-digit/SKILL.md`, summarized in `gates.md`)
-governs every numerical acceptance.
