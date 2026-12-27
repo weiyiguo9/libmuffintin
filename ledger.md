@@ -5816,3 +5816,13 @@ spherical potential step from the two OMT representation defects.
 The cut-cell model describes density interpolation, not a Poisson
 error estimate. Checked the affected GitHub math and tables, local
 links and SVG rendering. No numerical run or change to the study.
+
+## 2026-12-28 · evt-0172 · prepare the interface explanation for publication · actor: codex
+
+The user requests a commit and push of the revised pymuffintin
+chapter 08 and the accompanying schematic from evt-0171.
+
+## 2026-12-28 · evt-0173 · publish the interface explanation · actor: codex
+
+Pushed pymuffintin main from 1e24285 to f1ff15f. The revised chapter
+and doc/figures/08_nmto_interfaces.svg are in the same commit.
