@@ -5768,3 +5768,14 @@ anchor cleanup) to ceaccf9 (FRA-LAPW and documentation). The remote
 main ref matches ceaccf9. Numerical evidence remains evd-0037.
 
 - state: fra-lapw = DFT published on main at ceaccf9
+
+## 2026-12-28 · evt-0164 · prepare chapter 08 for publication · actor: codex
+
+The user requests publication of the chapter and README from evt-0161
+on pymuffintin main and of the shared harness branch.
+
+## 2026-12-28 · evt-0165 · publish chapter 08 · actor: codex
+
+Pushed pymuffintin main from cbd7ffe to 1e24285. Chapter 08 and the
+README describe the test-only whole-valence projection and the paired
+cost study in evt-0145. No solver changes or new numerical gate.
