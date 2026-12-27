@@ -5673,3 +5673,16 @@ indexes the chapters. Three Mermaid diagrams show the branching paths.
 GitHub GFM preview preserved all 772 math payloads across the edited
 pages after protecting inline TeX in docs 01–04. Checked local links and
 example syntax. No solver run, numerical gate or publication.
+
+## 2026-12-28 · evt-0154 · reorder the NMTO chapters · actor: codex
+
+At the user's request, reorder the local documentation of evt-0153 on
+pymuffintin main at 831210c so the wave and kink derivations precede
+their use in the radial seam analysis.
+
+## 2026-12-28 · evt-0155 · align chapter numbers and links · actor: codex
+
+On the evt-0154 baseline, periodic waves are now doc 02, kink and NMTO
+matrices doc 03, and radial seams doc 04. Historical references to doc 02
+at 471ee96 still name the seam analysis. Checked chapter order, 35 local
+chapter links and GitHub rendering of the affected paragraphs.
