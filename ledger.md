@@ -5826,3 +5826,28 @@ chapter 08 and the accompanying schematic from evt-0171.
 
 Pushed pymuffintin main from 1e24285 to f1ff15f. The revised chapter
 and doc/figures/08_nmto_interfaces.svg are in the same commit.
+
+## 2026-12-28 · evt-0175 · investigate the kink identity display · actor: codex
+
+The user reports a missing end of the cases environment in chapter 03
+on pymuffintin f1ff15f. Check the GitHub rendering without changing the
+NMTO identity.
+
+## 2026-12-28 · evt-0176 · split the kink moments into two displays · actor: codex
+
+Local chapter 03 on pymuffintin f1ff15f now gives the lower moments
+and the highest moment separately. The GitHub preview preserved all
+eight affected expressions, which rendered in MathJax.
+
+## 2026-12-28 · evt-0177 · clarify radial channels and slope cancellation · actor: codex
+
+Add a short explanation for readers of chapter 08 who know PDEs but
+not muffin-tin orbitals. Documentation only on pymuffintin f1ff15f.
+
+## 2026-12-28 · evt-0178 · explain the MT partition and tree interpolation · actor: codex
+
+Local chapter 08 on pymuffintin f1ff15f distinguishes hard spheres
+from overlapping wells, explains radial slope cancellation, and defines
+the balanced octree, Chebyshev interpolation and tail criterion.
+GitHub preserved all formula payloads and local MathJax rendered them.
+No new numerical run.
