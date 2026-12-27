@@ -5754,3 +5754,17 @@ No new numerical run, gate or change to the authorized plan.
 
 The user requests a commit and push of the FRA DFT implementation and
 documentation cleanup from evt-0159 on libmuffintin main at 5ca5163e.
+
+## 2026-12-28 · evt-0162 · disambiguate the FRA publication request · actor: codex
+
+This entry supersedes the second evt-0161 heading, "prepare FRA-LAPW
+publication", after concurrent appends. Use evt-0162 for the user's
+request to publish evt-0159. The NMTO chapter entry retains evt-0161.
+
+## 2026-12-28 · evt-0163 · publish FRA-LAPW for DFT · actor: codex
+
+Pushed libmuffintin main from 5ca5163e through 5462c22 (private SPEX
+anchor cleanup) to ceaccf9 (FRA-LAPW and documentation). The remote
+main ref matches ceaccf9. Numerical evidence remains evd-0037.
+
+- state: fra-lapw = DFT published on main at ceaccf9
