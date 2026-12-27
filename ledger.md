@@ -5615,3 +5615,22 @@ unalias python3 2>/dev/null || :
 
 - state: pymuffintin-mt-bdmk = Paired D2 cost study complete on 828c9f8 (evt-0145): reference 13728 leaves vs first-moment 11040, both fixed 27. First-moment meets relative L2 and charge comparisons but misses relative peak. No formal D1a gate or D3.
 - note: pymuffintin-mt-bdmk = Both trees retain 64 unresolved level-6 leaves; independent peak violations were on leaves below the tail marking target. A6 open. D1b landed unaccepted at 1e02beb; historical G-BDMK-1 and G-BDMK-1v2 remain FAIL (evd-0029, evd-0034).
+
+## 2026-12-27 · evt-0146 · investigate GitHub math rendering · actor: codex
+
+The user reported literal TeX in the CoQui factorization in doc 18.
+GitHub's rendered HTML for libmuffintin main at 03a62cf reproduces it.
+Check the tracked reader documentation for missed or altered formulas.
+
+## 2026-12-27 · evt-0147 · close the GitHub math rendering pass · actor: codex
+
+Fast-forwarded libmuffintin main to the published 03e4fc1. The local
+documentation changes protect Markdown-sensitive TeX, separate math from
+prose and restore missing command prefixes. The initial comparison
+identified 21 unrecognized inline expressions, plus altered TeX.
+
+Checked the 29 reader-facing Markdown files using GitHub's rendered
+HTML for unchanged pages and its GFM preview for all 18 edited files.
+The 1,799 inline and 259 display expressions matched the source and all
+2,058 produced MathML using GitHub's component in Chrome. No numerical
+gate or publication.
