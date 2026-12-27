@@ -20,7 +20,7 @@ projection onto the same physical charge expansion. Neither mixed-product
 nor interpolation-point types from `muffintin_prodbasis::mpb` / `muffintin_prodbasis::thc`
 are public inputs.
 
-Analytic-source tests lock SPEX `coulombmatrix.f` formulas. The direct
+Analytic-source tests lock the SPEX Coulomb formulas. The direct
 Ewald kernel is an independent toy oracle, not production assembly.
 
 ## 2. Package
@@ -115,21 +115,18 @@ reproduces this oracle; that equality is plumbing, not a THC claim.
 
 ## 5. SPEX block structure
 
-Source: local SPEX trees A/B, `src/coulombmatrix.f`, SHA prefix
-`6ea02fd7`. Line numbers below are that file.
+Radial integrals use SPEX `intgrf`, which is `ExponentialMesh::integrate`
+(weights include the exponential Jacobian $r$). Primitives follow
+`primitive`.
 
-Radial integrals use SPEX `intgrf` (`numerics.f:196`), which is
-`ExponentialMesh::integrate` (weights include the exponential Jacobian
-$r$). Primitives follow `primitive` (`numerics.f:267-345`).
-
-### Multipole moments (`coulombmatrix.f:242-253`)
+### Multipole moments
 
 ```math
 q_{nL}=\int_0^R r^{L+1} b_n(r)\,\mathrm{d}r,\qquad
 q_n^{(2)}=\int_0^R r^{3} b_n(r)\,\mathrm{d}r\quad(L=0).
 ```
 
-Spherical-Bessel moments of a plane wave (`coulombmatrix.f:278-288`):
+Spherical-Bessel moments of a plane wave:
 
 ```math
 \int_0^R r^{L+2} j_L(qr)\,\mathrm{d}r
@@ -141,9 +138,9 @@ R^{L+2} j_{L+1}(qR)/q,& q\neq 0.
 \end{cases}
 ```
 
-### $g_{L_1M_1,L_2M_2}$ (`coulombmatrix.f:223-240`)
+### $g_{L_1M_1,L_2M_2}$
 
-With $s_n=\sqrt{n!}$ (`getinput.f:1348`):
+With $s_n=\sqrt{n!}$:
 
 ```math
 g_{L_1M_1,L_2M_2}
@@ -155,7 +152,7 @@ g_{L_1M_1,L_2M_2}
 
 $g_{00,00}=(4\pi)^{3/2}$. Independent tests lock this closed form.
 
-### Intra-sphere MT-MT (`coulombmatrix.f:327-366`)
+### Intra-sphere MT-MT
 
 Same site, same $L,M$:
 
@@ -173,7 +170,7 @@ For the normalized $L=0$ constant $b(r)=r/\sqrt{R^3/3}$, this equals
 $`6/5\,Q^2/R`$ with $Q=\sqrt{4\pi R^3/3}$ (twice the electrostatic
 self-energy, because $V_{IJ}$ has no $1/2$).
 
-### Inter-sphere MT-MT (`coulombmatrix.f:368-410`)
+### Inter-sphere MT-MT
 
 ```math
 V_{a L_1 M_1 n_1,\,b L_2 M_2 n_2}
@@ -183,7 +180,7 @@ e^{i q\cdot(R_b-R_a)}
 S_{L_1+L_2,\,M_1-M_2}(a,b;q).
 ```
 
-### Structure constants (`coulombmatrix.f:2287-2583`)
+### Structure constants
 
 Andersen/SPEX Ewald sum
 
@@ -194,8 +191,8 @@ e^{i q\cdot T}
 \frac{Y_{LM}^*(T+R_b-R_a)}{\lvert T+R_b-R_a\rvert^{L+1}},
 ```
 
-omitting $T+R_b-R_a=0$. Real-space $g_L$ polynomials follow SPEX
-`coulombmatrix.f:2430-2442` exactly: $L=4$ skips $a/9$ and ends $a/10$;
+omitting $T+R_b-R_a=0$. Real-space $g_L$ polynomials follow SPEX exactly:
+$L=4$ skips $a/9$ and ends $a/10$;
 $L=5,6,7$ use `HLP9` through $a/10$, $a/12$, $a/13$; $L\ge 8$ is
 $a^{-(L+1)}$ in real space only (reciprocal $g_L$ stops at $L=7$).
 The high $L$ real-space cutoff uses SPEX `CONVPARAM2` (`CONVTYPE=2`):
@@ -210,7 +207,7 @@ not crystal $2\pi k\cdot n$).
 Independent oracle for $L\ge 1$: brute-force real-space sum of
 $Y_{LM}^*/R^{L+1}$ (including $L=8$ and $L=28$).
 
-SPEX `getinput.f` chooses `max(14,2*maxlcutm)` and requires at least
+SPEX chooses `max(14,2*maxlcutm)` and requires at least
 `2*maxlcutm`. Production MPB callers should start from that choice and
 converge `LEXP` independently, particularly when the plane-wave cutoff
 times the MT radius grows. The explicit low-order requests remain usable
@@ -231,7 +228,7 @@ $2.30\times10^{-10}$ between `LEXP=18` and 22. The last discrepancy is
 therefore not a demonstrated angular-error floor. This seven-function
 comparison is not convergence of the production Kr auxiliary space.
 
-### MT-PW (`coulombmatrix.f:438-545`)
+### MT-PW
 
 Plane waves are $\Theta_I(r) e^{i(q+G)\cdot r}/\sqrt{\Omega}$. The
 finite $q$ element is (2a) Bessel overlap divided by $|q+G|^2$ minus (2b) the
@@ -239,35 +236,35 @@ Weinert intra-sphere kernel plus (2c) inter-sphere structure-constant
 coupling of Bessel moments, all divided by $\sqrt{\Omega}$, with
 $Y_{LM}^*(q+G)$ and $i^L$, matching SPEX `harmonicsr` then `conjg`.
 The (2c) parity factor is $(-1)^{L_1+M_1}$ with SPEX `idum=1` inside
-every $L_1$ loop (`~484`).
+every $L_1$ loop.
 
 At $q=0$, $G=0$, the $1/q^2$ term is replaced by the $L=0$ second-moment
 formula `-cdum * moment2 / 6 / sqrt(Ω)`. Linear/quadratic Gamma body
-terms at `~497-511` are included in $c_{\mathrm{sum}}$ before spherical
+terms are included in $c_{\mathrm{sum}}$ before spherical
 average: $L=0$ uses $R^5/30$ at $G=0$ and
 $(j_0 R^2-2j_2/3)/10$ at finite $G$; $L=1$ uses the
 $`i\sqrt{4\pi}\,j_1 Y_{1M}^*/3`$ term.
 
-### PW-PW (`coulombmatrix.f:667-964`)
+### PW-PW
 
 (3a) full-space $4\pi/|q+G|^2$ minus muffin-tin integrals of
 $e^{i(G_2-G_1)\cdot r}$. Empty spheres make this diagonal
 $4\pi/\lvert q+G\rvert^2$ with vanishing off-diagonals. (3b) inter-sphere
 Bessel-moment coupling through $S_{LM}$, with `idum=1` inside every $L_2$
-loop (`~775`). (3c) same-sphere `sphbessel_integral` (`coulombmatrix.f:1331`).
+loop. (3c) same-sphere `sphbessel_integral`.
 At Gamma the $G=0$ $4\pi/q^2$ diagonal is omitted, and the finite/finite,
-zero/finite, and zero/zero Taylor corrections of `~830-915` are added
+zero/finite, and zero/zero Taylor corrections are added
 before spherical-average subtraction.
 
 ### Hermitian completion
 
 SPEX stores $I\le J$. After assembly, $V_{JI}=V_{IJ}^*$.
 
-## 6. Gamma body and head (`coulombmatrix.f:497-511`, `830-915`, `1466-1539`)
+## 6. Gamma body and head
 
 At $q=0$ the operator diverges. The stored matrix is the **finite body**.
-Block-local Taylor terms are applied first (MT-PW `~497-511`, PW-PW
-`~830-915`), then SPEX `coulomb_sphaverage` subtracts
+Block-local Taylor terms are applied first, then SPEX `coulomb_sphaverage`
+subtracts
 
 ```math
 \frac{4\pi}{3}
@@ -290,7 +287,7 @@ written into the matrix and is **not** silently zeroed. Tests require a
 finite body, a nonzero $\omega$, Hermiticity, and reconstruction of the
 rank-one head from $\omega$. Friedrich et al. arXiv:0811.2363 names the
 $q\to 0$ spherical-average convention; the implementation follows the
-SPEX source, not a re-derivation of that paper.
+SPEX convention rather than re-deriving that paper.
 
 ### 6.1 Spencer–Alavi spherical truncation
 
@@ -483,9 +480,9 @@ compared.
 | MT-PW $2a+2b+2c$ | independent SPEX reconstruction | $10^{-8}$ relative |
 | One-sphere PW-PW | independent (3a)+(3b)+(3c) | $10^{-8}$ relative |
 | Gamma empty-sphere finite $G$ | $4\pi/\lvert G\rvert^2$; $G=0$ body omitted | $10^{-8}$ relative |
-| Gamma PW-PW Taylor | independent `~830-915` on $G=0$ / finite pairs | $10^{-8}$ relative |
+| Gamma PW-PW Taylor | independent Taylor expansion on $G=0$ / finite pairs | $10^{-8}$ relative |
 | Hermiticity | $\max\lvert V-V^\dagger\rvert$ | $10^{-10}$ mixed product / Gamma PW-PW, $10^{-8}$ interpolation |
-| Finite $q$ min eigenvalue | faer self-adjoint EVD | $>-10^{-6}$ mixed product, $>-10^{-5}$ sampled $\zeta$, $>-10^{-4}$ THC $\zeta$ |
+| Finite $q$ min eigenvalue | faer self-adjoint EVD | $\gt -10^{-6}$ mixed product, $\gt -10^{-5}$ sampled $\zeta$, $\gt -10^{-4}$ THC $\zeta$ |
 | Ewald successive residual | cutoff scan, not Abramowitz–Stegun `erfc` | $10^{-6}$; `erfc` $\sim 1.5\times 10^{-7}$ |
 | Two-site monopoles vs Ewald | see below | $10^{-6}$ |
 

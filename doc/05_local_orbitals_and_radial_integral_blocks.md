@@ -77,7 +77,7 @@ Substitution proves
 $\Phi_n^{\rm lo}(R)=(\Phi_n^{\rm lo})'(R)=0$.  Both large and small radial
 components receive the same coefficients, even though only the large-component
 value and slope define the scalar-relativistic LAPW match.  SPEX implements
-this solve in `src/hamilton.f:314-392`.
+this solve.
 
 The determinant and condition number of $B_l$ are part of diagnostics.  A
 near-singular matrix indicates a bad linearization energy or indistinguishable
@@ -109,9 +109,8 @@ For any sesquilinear radial operator block $X^{\rm raw}$,
 This single congruence generates APW–APW (indices 1–2), APW–LO (one index
 1–2), and LO–LO (both indices $\geq3$) blocks.  It is less error-prone than
 special-casing each expanded formula, and preserves Hermiticity by
-construction.  SPEX applies the same row/column update and then routes the
-three subblocks to `hmt1`, `hmt2`, and `hmt3` in
-`src/hamilton.f:396-458,507-612`.
+construction.  SPEX applies the same row/column update and routes the three
+subblocks to `hmt1`, `hmt2`, and `hmt3`.
 
 ## 4. Overlap block
 
@@ -130,7 +129,7 @@ S_{11}=1,\qquad S_{12}=0,\qquad S_{22}=\dot N_l,
 ```
 
 before any optional normalization of $\dot u$.  SPEX calculates the raw and
-transformed overlaps in `src/hamilton.f:314-331,633-647`.
+transformed overlaps.
 
 ## 5. Spherical radial Hamiltonian block
 
@@ -152,7 +151,7 @@ A manifestly Hermitian primitive matrix is therefore
 For $i=j=2$, the final term is
 $`\mathrm{Re}\,S_{12}=0`$ in the projected gauge.  This identity avoids a
 second numerical application of the radial differential operator and is the
-formula in SPEX `src/hamilton.f:396-458`.  The transformed spherical block is
+SPEX formula.  The transformed spherical block is
 again $H^{(0)}=T^\dagger H^{(0),\rm raw}T$.
 
 The term called “kinetic plus spherical potential” here includes the physical
@@ -192,7 +191,7 @@ right LO matrices,
 I^{LM}_{\rm new}=T_l^\dagger I^{LM}_{\rm raw}T_{l'}.
 ```
 
-This is SPEX's factorization in `src/hamilton.f:461-612`.  Its `vmt` angular
+This is SPEX's factorization.  Its `vmt` angular
 channels are normalized-harmonic expansion coefficients; checkpoint import must
 retain a declared angular basis and transform coefficients and Gaunt tensors
 together.
@@ -225,8 +224,7 @@ discontinuous step function.  Consequently the two expressions are not
 drop-in replacements: the muffin-tin kinetic blocks and their surface terms
 must be derived with the same convention.  SPEX symmetrizes the sphere
 Laplacian as well; its nonrelativistic diagnostic form explicitly contains the
-boundary value/slope term in `src/iterate_subs.f:11-53`, while the interstitial
-form is at `src/iterate_subs.f:99-110` and `src/hamilton.f:935-953`.
+boundary value/slope term, alongside the symmetrized interstitial form.
 
 The assembly strategy must therefore serialize or otherwise fix one convention
 and validate the complete empty-lattice Hamiltonian.  Agreement of only the
@@ -244,14 +242,3 @@ diagonal $G=G'$ elements cannot distinguish the two.
 5. Test both kinetic conventions only as complete assemblies, including their
    corresponding surface terms; never compare an interstitial term in
    isolation and declare the convention equivalent.
-
-## Source anchors
-
-The SPEX anchors below were inspected in the SPEX 06.00pre36 source tree.
-
-- SPEX APW boundary matrix and derivative norm: `spex06.00pre36/src/hamilton.f:77-125`.
-- SPEX LO boundary construction: `spex06.00pre36/src/hamilton.f:314-392`.
-- SPEX spherical Hamiltonian identity and LO transforms: `spex06.00pre36/src/hamilton.f:396-458`.
-- SPEX nonspherical radial integrals and block routing: `spex06.00pre36/src/hamilton.f:461-612`.
-- SPEX transformed overlap: `spex06.00pre36/src/hamilton.f:633-647`.
-- SPEX sphere/interstitial symmetrized kinetic terms: `spex06.00pre36/src/iterate_subs.f:11-110` and `spex06.00pre36/src/hamilton.f:935-953`.

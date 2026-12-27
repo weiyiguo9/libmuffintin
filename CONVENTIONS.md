@@ -59,7 +59,7 @@ Thus the $l=1$ order $m=-1,0,1$ is proportional to $y,z,x$.
 ## Wigner 3j and Gaunt convention
 
 `wigner_3j` uses the standard Racah/Condon–Shortley convention for integer
-angular momenta. `gaunt` exactly matches `src/numerics.f` in SPEX:
+angular momenta. `gaunt` exactly matches the SPEX Gaunt convention:
 
 ```math
 G(1,2,3)
@@ -78,7 +78,7 @@ The radial mesh is
 r_i = r_0\exp(ih), \qquad i=0,\ldots,N-1.
 ```
 
-`ExponentialMesh` reproduces SPEX `src/numerics.f:intgr_init`: a seventh-order
+`ExponentialMesh` reproduces the SPEX exponential-grid initializer: a seventh-order
 closed Newton–Cotes (Weddle-like) block with weights
 $[41,216,27,272,27,216,41]hr/140$ on six-interval blocks, preceded when
 needed by SPEX's tabulated seven-point Lagrange end rule. The radial Jacobian

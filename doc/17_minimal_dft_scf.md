@@ -4,9 +4,9 @@ This note defines the closed DFT contract, the orbital-configuration V2 extensio
 
 ## 1. References and fixed execution order
 
-The SPEX anchors in this note were inspected in the local directory `spex06.00pre36` at commit `b7778ba9f15ea30274fa1f6962a1d531c5679e5d`; its `ChangeLog` identifies the live tree as 06.00pre38, and line numbers are not claimed for another release. The FLEUR Pauli-field and energy-parameter anchors were inspected in the local FLEUR checkout, while Elk energy search was inspected in `elk-10.4.9`. The all-electron FlapwMBPT radial/basis reference is the local `FlapwMBPT2106_type_B.tar.gz` archive, whose source root is `FlapwMBPT.2106/src`; the obsolete claim that only `ComDMFTv.2.0/src/FlapwMBPT` is relevant is not retained.
+The FLEUR Pauli-field and energy-parameter anchors were inspected in the local FLEUR checkout, while Elk energy search was inspected in `elk-10.4.9`. The all-electron FlapwMBPT radial/basis reference is the local `FlapwMBPT2106_type_B.tar.gz` archive, whose source root is `FlapwMBPT.2106/src`; the obsolete claim that only `ComDMFTv.2.0/src/FlapwMBPT` is relevant is not retained.
 
-SPEX `src/iterate.f:841-1788` and FlapwMBPT `dft_loop.F:1-35` fix the iteration dependency order implemented by `ScfPhysics` and `run_scf`:
+SPEX and FlapwMBPT `dft_loop.F:1-35` fix the iteration dependency order implemented by `ScfPhysics` and `run_scf`:
 
 ```text
 input density
@@ -281,9 +281,9 @@ quadrature grid; muffin-tin density contractions remain unchanged.
 
 ## 6. LDA/PW92, PBE, and noncollinear XC
 
-The implemented local-density choice follows the `xlda + cpw92` formulas, and the gradient choice follows `xpbe + cpbe` (`src/iterate.f:261-326`, `src/xcfunc.f:105-141,564-783`). The collinear point kernel accepts both spin densities, gradients, and Hessians. PBE includes the density gradient, Laplacian, and gradient–Hessian contraction required by the divergence term in the functional derivative.
+The implemented local-density choice follows the `xlda + cpw92` formulas, and the gradient choice follows `xpbe + cpbe`. The collinear point kernel accepts both spin densities, gradients, and Hessians. PBE includes the density gradient, Laplacian, and gradient–Hessian contraction required by the divergence term in the functional derivative.
 
-The public noncollinear choices are method names, not producer names. `LocalSpinFrame` rotates the density locally onto $\hat{\mathbf m}$, independently projects the magnetization value, first derivatives, and second derivatives onto that direction, evaluates the two-channel point kernel, and rotates the splitting back to $\mathbf B_{xc}$. This matches the locally collinear construction in SPEX 06.00pre38 `potential.f:586-600,869-889,1001-1022`; the same Pauli matrix convention $V_0I+\mathbf B\cdot\boldsymbol\sigma$ is explicit in FLEUR `math/BfieldtoVmat.f90:9-124` and `vgen/xcBfield.f90:27-36`. At a magnetization node $|\mathbf m|<10^{-12}$, where a local spin direction is undefined, the polarization jet and $\mathbf B_{xc}$ are set to zero rather than selecting a global axis; this preserves global spin-rotation covariance even when the magnetization derivatives at the node are nonzero.
+The public noncollinear choices are method names, not producer names. `LocalSpinFrame` rotates the density locally onto $\hat{\mathbf m}$, independently projects the magnetization value, first derivatives, and second derivatives onto that direction, evaluates the two-channel point kernel, and rotates the splitting back to $\mathbf B_{xc}$. This matches the locally collinear construction in SPEX; the same Pauli matrix convention $V_0I+\mathbf B\cdot\boldsymbol\sigma$ is explicit in FLEUR `math/BfieldtoVmat.f90:9-124` and `vgen/xcBfield.f90:27-36`. At a magnetization node $`\lvert\mathbf m\rvert\lt 10^{-12}`$, where a local spin direction is undefined, the polarization jet and $\mathbf B_{xc}$ are set to zero rather than selecting a global axis; this preserves global spin-rotation covariance even when the magnetization derivatives at the node are nonzero.
 
 `MagnetizationField` instead treats $(n\pm|\mathbf m|)/2$ as scalar eigenvalue fields. Its PBE route differentiates the full magnetization magnitude, including
 
@@ -309,7 +309,7 @@ N=\sum_i w_i g_i f_i.
 
 The monotone count is dynamically bracketed and bisected. Separate logistic tails prevent overflow. Exactly empty and exactly full finite-temperature spectra require infinite chemical potentials, so the finite-Hartree API rejects those endpoints.
 
-SPEX `src/gauss.f:17,57-62` uses standard deviation $\sigma$ and
+SPEX uses standard deviation $\sigma$ and
 
 ```math
 f_i^G(\mu,\sigma)=\frac12\,\mathrm{erfc}\left(\frac{\epsilon_i-\mu}{\sqrt{2}\,\sigma}\right).
@@ -337,7 +337,7 @@ The Gaussian functional instead reports
 C_\sigma=-\frac{\sigma}{\sqrt{2\pi}}\sum_i w_i g_i\exp\left[-\frac{(\epsilon_i-\mu)^2}{2\sigma^2}\right].
 ```
 
-$C_\sigma$ is a generalized broadening correction, not a thermodynamic entropy. SPEX applies Gaussian occupations but does not include this correction in `src/iterate.f:874-911`; it is an explicit variational addition.
+$C_\sigma$ is a generalized broadening correction, not a thermodynamic entropy. SPEX applies Gaussian occupations but does not include this correction; it is an explicit variational addition.
 
 The input `electron-count` is the total electron count. The driver subtracts the automatically selected, override-adjusted core occupations exactly once before solving valence occupations and rejects a configuration with no represented valence electron.
 

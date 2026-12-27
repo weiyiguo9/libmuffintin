@@ -76,7 +76,7 @@ Coulomb-aware residual reporting consumes `InjectedCoulombGram` /
 `CoulombGramSet`. Those types validate Hermiticity, shape (buffer
 lengths, not a square-root guess), finiteness, a weak PSD bound, $q$,
 and column order; they do not assemble $1/r$, Weinert $V^q$, Ewald
-sums, or SPEX `coulombmatrix.f`. Every injected Gram used for a
+sums, or the SPEX Coulomb matrix. Every injected Gram used for a
 Coulomb residual is checked for q-index, exact `TransferQ`, exact
 `PairColumnLayout`, and resulting dimension before whitening. The
 worst finite $q$ Coulomb metric is the max Coulomb residual over

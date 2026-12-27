@@ -21,8 +21,8 @@ R=r_{N-1}=r_{\min}e^{(N-1)h},
 
 Storing $(r_{\min},h,N,R)$ is deliberately redundant: a reader checks the
 last equality and rejects a mesh whose metadata and samples disagree.  SPEX
-constructs this mesh in `src/getinput.f:560-604,663-688`; its FLEUR reader
-recovers the logarithmic increment in `src/readwrite_fleur.f:169-227`.
+constructs this mesh from the exponential-grid parameters; its FLEUR reader
+recovers the logarithmic increment.
 
 Set
 
@@ -59,8 +59,8 @@ I_{\rm origin}=\int_0^{r_{\min}}Cr^pdr
 
 This term is optional only when the caller has analytically established that it
 is negligible.  Sign changes, zeros, nonfinite $p$, or $p\leq-1$ must not
-be hidden by the power-law extrapolation.  SPEX's corresponding correction is
-at the start of `src/numerics.f:7-123`.
+be hidden by the power-law extrapolation.  SPEX uses the corresponding
+origin correction.
 
 ## 3. Seven-point closed Newton–Cotes panel
 
@@ -144,9 +144,8 @@ I_{\rm prefix}=\frac{h}{60480}
 This construction explains the apparently opaque SPEX integer table: every
 column is simply an exactly integrated Lagrange cardinal basis over one unit
 subinterval.  It also permits a direct independent test by recomputing those
-rational integrals.  SPEX stores this table and panel rule in
-`src/numerics.f:7-123`; `src/numerics.f:127-205` precomputes the resulting
-linear weights.
+rational integrals.  SPEX stores this table and panel rule and precomputes the
+resulting linear weights.
 
 ## 5. Final integration algorithm
 
@@ -170,8 +169,7 @@ order fallback; it must not index seven samples that do not exist.
 
 For a cumulative primitive $J(r_i)=\int_0^{r_i}f(r)dr$, integrate complete
 panels and then the required columns $1,\ldots,s$ of the same prefix table.
-SPEX implements the primitive in `src/numerics.f:250-345`.  Its logarithmic-grid
-derivative routine is in `src/numerics.f:365-389`.
+SPEX implements this primitive and a logarithmic-grid derivative routine.
 
 ## 6. Radial products and dimensions
 
@@ -204,14 +202,3 @@ must form $r^2u_iu_j$ before integration.
    cases whose first interval matters.
 5. Compare precomputed weights, direct panels, and cumulative primitives for
    random smooth data.
-
-## Source anchors
-
-The SPEX anchors below were inspected in the SPEX 06.00pre36 source tree.
-
-- SPEX mesh construction: `spex06.00pre36/src/getinput.f:560-604,663-688`.
-- SPEX mesh import: `spex06.00pre36/src/readwrite_fleur.f:169-227`.
-- SPEX high-order integral and origin correction: `spex06.00pre36/src/numerics.f:7-123`.
-- SPEX precomputed weights: `spex06.00pre36/src/numerics.f:127-205`.
-- SPEX cumulative integral and derivatives: `spex06.00pre36/src/numerics.f:250-389`.
-- SPEX mesh-length rule description: `spex06.00pre36/src/getinput.f:1013-1020`.

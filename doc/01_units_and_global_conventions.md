@@ -36,7 +36,7 @@ c=\alpha^{-1}\simeq137.036.
 
 Conversion constants are I/O metadata. They must not be used to distinguish units by approximate equality.
 
-This agrees with the semantic use of `hartree` in SPEX: its arrays are internally in atomic units and multiplication by `hartree` converts an energy for eV output. SPEX declares the eV multiplier, Bohr-to-Angstrom multiplier, and atomic-unit speed of light in `src/global.f:319-326`; explicit eV and Angstrom inputs are divided by those multipliers in `src/getkey.inc:432-438` and `src/getkey.inc:482-488`.
+This agrees with the semantic use of `hartree` in SPEX: its arrays are internally in atomic units and multiplication by `hartree` converts an energy for eV output. Explicit eV and Angstrom inputs are converted to these canonical units.
 
 ## 2. Coordinates, lattice matrices, and reciprocal vectors
 
@@ -66,7 +66,7 @@ so an integer triplet $\mathbf g\in\mathbb Z^3$ denotes
 \mathbf G=B\mathbf g.
 ```
 
-Reduced $\mathbf k$ coordinates follow the same rule. Thus $k+g$ is dimensionless until multiplication by $B$. SPEX constructs the three reciprocal columns by cross products and then multiplies by $2\pi/\Omega$ in `src/getinput.f:3017-3028`. It also rejects a left-handed direct basis; `libmuffintin` adopts the same invariant.
+Reduced $\mathbf k$ coordinates follow the same rule. Thus $k+g$ is dimensionless until multiplication by $B$. SPEX constructs the three reciprocal columns by cross products and then multiplies by $2\pi/\Omega$. It also rejects a left-handed direct basis; `libmuffintin` adopts the same invariant.
 
 ## 3. Fourier and plane-wave normalization
 
@@ -87,7 +87,7 @@ The normalized plane wave is
 =\Omega^{-1/2}e^{i(\mathbf k+\mathbf G)\cdot\mathbf r}.
 ```
 
-With this convention, an interstitial overlap is the Fourier coefficient of the interstitial characteristic function at $\mathbf G-\mathbf G'$. Translation of a sphere centered at $\boldsymbol\tau$ contributes $e^{-i\mathbf G\cdot\boldsymbol\tau}$. SPEX's analytic step function uses precisely this negative-sign Fourier phase in `src/overlap.f:141-172`; its APW phase construction uses the corresponding positive phase in `src/hamilton.f:213-232`.
+With this convention, an interstitial overlap is the Fourier coefficient of the interstitial characteristic function at $\mathbf G-\mathbf G'$. Translation of a sphere centered at $\boldsymbol\tau$ contributes $e^{-i\mathbf G\cdot\boldsymbol\tau}$. SPEX's analytic step function uses this negative-sign Fourier phase, while its APW phase construction uses the corresponding positive phase.
 
 There are two common interstitial kinetic-energy assemblies, and they must be
 recorded as an assembly convention rather than silently interchanged.  With
@@ -123,8 +123,7 @@ This is the surface term produced when integration by parts acts on the
 discontinuous interstitial characteristic function.  It is therefore tied to
 how muffin-tin and interstitial pieces are assembled.  The plan's gradient
 form and SPEX's symmetrized-Laplacian form are each valid only together with
-their corresponding sphere/interface terms.  SPEX's convention is visible in
-`src/hamilton.f:935-953` and `src/iterate_subs.f:99-110`.
+their corresponding sphere/interface terms.
 
 ## 4. Radial functions and potentials
 
@@ -148,10 +147,7 @@ V_{00}^{\rm phys}(r)=\frac{\mathtt{vmt}(r,1)}{\sqrt{4\pi}}.
 ```
 
 Thus a SPEX snapshot adapter divides `vmt(:,1)` by $\sqrt{4\pi}$; downstream
-radial solvers must not divide it again.  This normalization is explicit in
-`src/getinput.f:1551-1569`, and the same conversion appears at the radial-solver
-call boundary in `src/iterate.f:1032` and in the FLEUR reader
-`src/readwrite_fleur.f:796-800`.
+radial solvers must not divide it again.
 
 For a two-component radial solution, `large` and `small` mean the radial numerators whose norm is
 
@@ -159,7 +155,7 @@ For a two-component radial solution, `large` and `small` mean the radial numerat
 \int_0^R\left(P^2+Q^2\right)dr,
 ```
 
-unless a source adapter explicitly documents a scaled auxiliary component. SPEX's scalar-relativistic solver internally rescales its second first-order variable by $1/c$ before normalization and return (`src/dirac.f:194-204`). The adapter must therefore record the returned physical component, not the pre-rescaling Runge–Kutta variable.
+unless a source adapter explicitly documents a scaled auxiliary component. SPEX's scalar-relativistic solver internally rescales its second first-order variable by $1/c$ before normalization and return. The adapter must therefore record the returned physical component, not the pre-rescaling Runge–Kutta variable.
 
 ## 5. Angular, index, and conjugation rules
 
@@ -187,16 +183,3 @@ within the declared tolerance. For each radial solution, serialize enough bounda
 3. The free-electron kinetic diagonal is $|\mathbf k+\mathbf G|^2/2$, which detects an accidental Rydberg convention immediately.
 4. Fourier reconstruction uses the same sign as the analytic step function.
 5. Checkpoint readers reject absent or unknown dimensional units rather than guessing.
-
-## Source anchors
-
-The SPEX anchors below were inspected in the SPEX 06.00pre36 source tree.
-
-- SPEX constants and radial-grid type: `spex06.00pre36/src/global.f:302-326` (`gridtype`, `hartree`, `clight`, `bohr`).
-- SPEX explicit input conversions: `spex06.00pre36/src/key.f:34-52` and `spex06.00pre36/src/getkey.inc:432-438,482-488`.
-- SPEX reciprocal lattice: `spex06.00pre36/src/getinput.f:3017-3028` (`def_reciprocal`).
-- SPEX APW Cartesian reciprocal vector and phases: `spex06.00pre36/src/hamilton.f:213-232` (`hamiltonian_kinit`).
-- SPEX step-function Fourier phase: `spex06.00pre36/src/overlap.f:141-172` (`stepfunction`).
-- SPEX symmetrized-Laplacian interstitial kinetic term: `spex06.00pre36/src/hamilton.f:935-953` and `spex06.00pre36/src/iterate_subs.f:99-110`.
-- SPEX spherical-potential normalization: `spex06.00pre36/src/getinput.f:1551-1569`, `spex06.00pre36/src/iterate.f:1032`, and `spex06.00pre36/src/readwrite_fleur.f:796-800`.
-- SPEX scalar-relativistic normalization and returned boundary derivative: `spex06.00pre36/src/dirac.f:194-204` (`dirac_hom_x`).

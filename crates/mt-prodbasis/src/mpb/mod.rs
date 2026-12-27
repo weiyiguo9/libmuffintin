@@ -43,7 +43,7 @@ use muffintin_core::{LatticeError, MeshError, StepFunctionError};
 use muffintin_operators::OperatorError;
 use thiserror::Error;
 
-/// Default SPEX `MBASIS` `TOL` (`mixedbasis.f:106`).
+/// Default SPEX `MBASIS` `TOL`.
 pub const DEFAULT_TOLERANCE: f64 = 1.0e-4;
 
 /// Mixed-product construction error.

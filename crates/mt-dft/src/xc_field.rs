@@ -28,8 +28,8 @@ const LOCAL_FRAME_MAGNETIZATION_THRESHOLD: f64 = 1.0e-12;
 /// How noncollinear PBE derivatives are reduced to two local spin channels.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum NoncollinearXcRoute {
-    /// Away from magnetization nodes, follow SPEX 06.00pre38 `potential.f`:
-    /// project the density, gradient, and Hessian independently on the
+    /// Away from magnetization nodes, project the density, gradient,
+    /// and Hessian independently on the
     /// magnetization direction at the point.
     #[default]
     LocalSpinFrame,
@@ -697,7 +697,7 @@ pub fn assemble_scalar_regional_xc(
 /// Evaluate LDA/PW92 or PBE with the selected noncollinear derivative route.
 ///
 /// Away from magnetization nodes, [`NoncollinearXcRoute::LocalSpinFrame`]
-/// follows SPEX 06.00pre38 `potential.f`: it projects charge/magnetization
+/// follows the SPEX convention: it projects charge/magnetization
 /// values and their first and second derivatives onto the instantaneous
 /// magnetization direction before invoking the collinear point kernel.
 /// [`NoncollinearXcRoute::MagnetizationField`] instead differentiates the

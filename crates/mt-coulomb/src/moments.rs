@@ -1,10 +1,10 @@
-//! Multipole moments and spherical-Bessel radial integrals (`coulombmatrix.f:242-309`, `1331-1391`).
+//! Multipole moments and spherical-Bessel radial integrals.
 
 use crate::CoulombError;
 use muffintin_core::{ExponentialMesh, spherical_bessel_j};
 use std::f64::consts::PI;
 
-/// $\int r^{L+1} b(r)\,\mathrm{d}r$ (`coulombmatrix.f:247`).
+/// $\int r^{L+1} b(r)\,\mathrm{d}r$.
 pub fn multipole_moment(l: u32, mesh: &ExponentialMesh, basm: &[f64]) -> Result<f64, CoulombError> {
     let integrand: Vec<f64> = mesh
         .radii()
@@ -15,7 +15,7 @@ pub fn multipole_moment(l: u32, mesh: &ExponentialMesh, basm: &[f64]) -> Result<
     Ok(mesh.integrate(&integrand)?)
 }
 
-/// $\int r^{3} b(r)\,\mathrm{d}r$ for $L=0$ (`coulombmatrix.f:251`).
+/// $\int r^{3} b(r)\,\mathrm{d}r$ for $L=0$.
 pub fn second_moment(mesh: &ExponentialMesh, basm: &[f64]) -> Result<f64, CoulombError> {
     let integrand: Vec<f64> = mesh
         .radii()
@@ -26,7 +26,7 @@ pub fn second_moment(mesh: &ExponentialMesh, basm: &[f64]) -> Result<f64, Coulom
     Ok(mesh.integrate(&integrand)?)
 }
 
-/// $\int_0^R r^{L+2} j_L(qr)\,\mathrm{d}r$ (`coulombmatrix.f:278-288`).
+/// $\int_0^R r^{L+2} j_L(qr)\,\mathrm{d}r$.
 ///
 /// At $q=0$ only $L=0$ survives: $R^3/3$. Otherwise $R^{L+2} j_{L+1}(qR)/q$.
 pub fn spherical_bessel_moment(l: u32, q_norm: f64, radius: f64) -> f64 {
@@ -37,7 +37,7 @@ pub fn spherical_bessel_moment(l: u32, q_norm: f64, radius: f64) -> f64 {
     }
 }
 
-/// Overlap $\int r\, b(r)\, j_L(qr)\,\mathrm{d}r$ (`coulombmatrix.f:304`).
+/// Overlap $\int r\, b(r)\, j_L(qr)\,\mathrm{d}r$.
 pub fn bessel_overlap(
     l: u32,
     q_norm: f64,
@@ -56,7 +56,7 @@ pub fn bessel_overlap(
     Ok(mesh.integrate(&integrand)?)
 }
 
-/// SPEX `sphbesmoment1` (`coulombmatrix.f:261-298`).
+/// SPEX `sphbesmoment1` convention.
 pub fn weinert_bessel_kernel(l: u32, q_norm: f64, r: f64, radius: f64) -> f64 {
     if q_norm.abs() <= 1.0e-14 {
         if l == 0 {
@@ -80,7 +80,7 @@ pub fn weinert_bessel_kernel(l: u32, q_norm: f64, r: f64, radius: f64) -> f64 {
     }
 }
 
-/// $\int r\, b(r)\, \mathrm{sphbesmoment1}(r,L)\,\mathrm{d}r$ (`coulombmatrix.f:305`).
+/// $\int r\, b(r)\, \mathrm{sphbesmoment1}(r,L)\,\mathrm{d}r$.
 pub fn bessel_weinert_integral(
     l: u32,
     q_norm: f64,
@@ -100,7 +100,7 @@ pub fn bessel_weinert_integral(
     Ok(mesh.integrate(&integrand)?)
 }
 
-/// SPEX `sphbessel_integral` (`coulombmatrix.f:1331-1391`) for the same-MT PW-PW kernel.
+/// SPEX `sphbessel_integral` for the same-MT PW-PW kernel.
 pub fn sphbessel_pw_integral(l: u32, q1: f64, q2: f64, radius: f64) -> f64 {
     let s = radius;
     if q1.abs() <= 1.0e-14 && q2.abs() <= 1.0e-14 {

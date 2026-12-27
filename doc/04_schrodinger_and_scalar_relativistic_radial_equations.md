@@ -87,8 +87,8 @@ normalization is
 ```
 
 This order of operations matters: normalize with $Q$, not with the scaled
-Runge–Kutta variable $\widetilde Q$.  SPEX performs the division and norm at
-`src/dirac.f:194-204`.
+Runge–Kutta variable $\widetilde Q$.  SPEX performs the division and norm
+before returning the physical component.
 
 The scalar-relativistic angular function remains $Y_{lm}$ times an
 independent Pauli spin label.  Although two radial arrays $(P,Q)$ are
@@ -127,8 +127,7 @@ and the derivative equations in the same scaled variable are
 
 If the inhomogeneous solver accepts the already returned physical component
 $Q$, its first source term is
-$2M_E\widetilde Q=Q/c$.  SPEX uses exactly this representation in
-`src/dirac.f:311-531`.
+$2M_E\widetilde Q=Q/c$.  SPEX uses this representation.
 
 Differentiating a normalized family gives
 
@@ -148,8 +147,8 @@ solutions, impose the LAPW gauge by projection,
 ```
 
 Both large and small components, and both boundary value and boundary slope,
-must receive the same subtraction.  SPEX does this in
-`src/iterate.f:2489-2525`.  The projected derivative is not separately
+must receive the same subtraction.  SPEX applies the same subtraction.
+The projected derivative is not separately
 normalized; its squared norm
 
 ```math
@@ -179,8 +178,8 @@ so
 U_r=\frac{2M(R)\widetilde Q(R)}R.
 ```
 
-SPEX's returned `dp` is this $U_r$, not $P'(R)$; the conversion appears in
-`src/dirac.f:194-204`.  The same distinction applies to the energy derivative:
+SPEX's returned `dp` is this $U_r$, not $P'(R)$.  The same distinction
+applies to the energy derivative:
 `dot_boundary_value` is $\dot P(R)/R$, whereas `dot_boundary_slope` is
 $\dot P'(R)/R-\dot P(R)/R^2$.
 
@@ -211,12 +210,6 @@ conditioned $B_l$, not continue with unstable coefficients.
 5. Confirm that a SPEX `vmt(:,1)` checkpoint was divided by
    $\sqrt{4\pi}$ before it is used as $V(r)$.
 
-## Source anchors
+## Related implementation reference
 
-The SPEX and FLEUR anchors below were inspected in the SPEX 06.00pre36 source tree and the FLEUR source tree.
-
-- SPEX homogeneous scalar-relativistic equations: `spex06.00pre36/src/dirac.f:44-204`.
-- SPEX inhomogeneous energy-derivative equations: `spex06.00pre36/src/dirac.f:311-531`.
-- SPEX normalized and orthogonalized radial basis: `spex06.00pre36/src/iterate.f:2489-2525`.
-- SPEX boundary matrix: `spex06.00pre36/src/hamilton.f:105-123`.
 - FLEUR scalar-relativistic reference: `fleur/global/radsra.f:1-140`.

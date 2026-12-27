@@ -1,7 +1,7 @@
 # 09. LAPW Hamiltonian, filtered eigensolver, and reference reports
 
 This note fixes the Hamiltonian eigensolver implementation against SPEX
-`src/hamilton.f:396-488,938-980` and `src/wrapper.f:2433-2474`.  It covers the
+conventions.  It covers the
 Hamiltonian and numerical comparison machinery.  It does not claim a Cu
 cross-code result unless a complete external reference fixture is supplied.
 Generic operator containers and the filtered eigensolver now live in
@@ -119,8 +119,7 @@ vacuous pass.  This interface is suitable for SPEX or FLEUR-compatible LAPW
 eigenvalue fixtures, but no material-specific values are embedded in the
 crate.
 
-The available SPEX source tree contains the production formulas but no
-complete Cu `spex.dft`/potential fixture.  A separate all-electron FLEUR Cu
+No complete Cu `spex.dft`/potential fixture is available.  A separate all-electron FLEUR Cu
 eigenvalue file can test the report reader once converted, but eigenvalues
 alone cannot validate the reconstructed H without the corresponding frozen
 potential and basis parameters.  Therefore the real Cu $`\le 1\,\mathrm{meV}`$ gate remains

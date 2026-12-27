@@ -88,8 +88,8 @@ P'=-\frac\kappa rP+\left[2+\frac{\epsilon-V}{c^2}\right]q,
 q'=\frac\kappa rq+(V-\epsilon)P.
 ```
 
-These are the equations described at `src/dirac.f:638-657` and used by its
-core backends.  A public API should accept $\kappa$ directly; SPEX's legacy
+These are the equations used by SPEX's core backends.  A public API should
+accept $\kappa$ directly; SPEX's legacy
 negative $l$ sequence that encodes
 $-1,+1,-2,+2,\ldots$ is an adapter detail, not a new quantum-number
 convention.
@@ -178,7 +178,7 @@ $R_{\rm MT}$, far enough into the decaying tail.  A robust shooting method is:
 
 Continuity of only $P$ is a scale choice; the zero of the remaining
 $Q$ mismatch supplies the eigenvalue condition.  SPEX's `corestate` follows
-this procedure in `src/dirac.f:1565-1677`.  The low-level outward and inward
+this procedure.  The low-level outward and inward
 backends are active, although its public `core_dirac_hom_out` wrapper is marked
 disabled; new code should call a supported library-owned interface instead of
 copying that wrapper state.
@@ -249,7 +249,7 @@ its `core/` solvers.
 ## 7. Cross-code unit dialects
 
 The equations above are the library/SPEX Hartree dialect with
-$c\simeq137.0359895$.  SPEX declares this value in `src/global.f:319-326`.
+$c\simeq137.0359895$.
 
 FlapwMBPT's radial source is in a Rydberg dialect.  Its `units_mod.F:10-60`
 defines the Rydberg-to-eV constant, comments a light velocity near
@@ -288,10 +288,6 @@ Rydberg factor belongs in the library equations or stored canonical fields.
 
 ## Source anchors
 
-These anchors were inspected in the SPEX 06.00pre36 source tree, the FLEUR source tree, and the FlapwMBPT source tree.
-
-- SPEX $\kappa$ convention and full Dirac equations: `spex06.00pre36/src/dirac.f:638-657,678-1007`.
-- SPEX outward/inward core matching: `spex06.00pre36/src/dirac.f:1565-1677`.
 - FLEUR fully relativistic core driver and channels: `fleur/core/spratm.f:4-23` and `fleur/core/coredir.f:3-154`.
 - FLEUR origin and normalization: `fleur/core/inconz.f:1-138` and `fleur/core/cfnorm.f:37-98`.
 - FLEUR scalar-relativistic valence reference: `fleur/global/radsra.f:1-140`.

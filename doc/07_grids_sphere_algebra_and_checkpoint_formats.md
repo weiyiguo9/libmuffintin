@@ -107,8 +107,7 @@ the field matrix element is
 `libmuffintin-sphere` evaluates the angular factor with the `libmuffintin-core` complex or real
 Gaunt convention and the radial factor with `libmuffintin-sphere::radial_integral`.
 This is the common primitive for non-spherical muffin-tin potentials, density
-synthesis, and later Coulomb multipoles.  SPEX performs the same separation in
-`src/hamilton.f:461-488`.
+synthesis, and later Coulomb multipoles.  SPEX performs the same separation.
 
 ## 4. Checkpoint and grid artifacts are distinct
 

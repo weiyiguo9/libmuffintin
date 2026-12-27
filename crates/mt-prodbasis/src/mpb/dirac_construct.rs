@@ -15,7 +15,7 @@ use std::collections::{BTreeMap, HashSet};
 /// SPEX orbital-pair mode for the untruncated muffin-tin product set.
 ///
 /// The first four variants reproduce `mixedbasis(mode)` exactly: `vv`,
-/// `cv+vv`, `cc+vv`, and `cc+cv+vv` (`mixedbasis.f:67`). `CoreMember` is the
+/// `cv+vv`, `cc+vv`, and `cc+cv+vv`. `CoreMember` is the
 /// library-specific span for rectangular CV/VC/CC exchange and deliberately
 /// excludes VV. Core radials present in the [`DiracProductSource`] are the
 /// caller-selected core set.

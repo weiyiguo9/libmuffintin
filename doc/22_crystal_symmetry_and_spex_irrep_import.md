@@ -52,9 +52,9 @@ than recomputing them: reproducing them requires SPEX's Wigner-D convention
 Y_{lm}(R^{-1} \hat{r}) = \sum_{m'} Y_{lm'}(\hat{r}) \, D^{l}_{m'm}(R)
 ```
 
-(Brink–Satchler, `src/numerics.f:1192`), its muffin-tin transformation phase
+(Brink–Satchler), its muffin-tin transformation phase
 $`e^{-2\pi i\, k \cdot (t_{\mathrm{cent}} - w)}`$, and conjugation before
-transformation for time-reversal operations (`src/trafo.f:104`). A consumer
+transformation for time-reversal operations. A consumer
 that mixes detected operations with imported irreps inherits a phase
 mismatch; the two sources must not be interleaved within one analysis.
 
@@ -94,7 +94,7 @@ The import has two tiers:
   fractional translations, inverse indices, time-reversal flags), the atom
   basis, and the irreducible-BZ table into standard output; no SPEX
   modification is needed. `pymuffintin.spex_log` parses that text — the
-  format is pinned against `print_symmetries` (`src/symmetry.f:480`):
+  format is pinned against `print_symmetries`:
   operations print in blocks of four, transposed across lines, with a
   fixed-width prefix and 18-character matrix-row groups — and exports a
   `libmuffintin.spexsym` v1 file whose k list is the IBZ and whose irreps
@@ -144,12 +144,6 @@ attribute as listed. All indices 0-based; complex data uses a trailing
 | `/irreps/block<n>@kpoint_index,@spin,@subspace_count` | i64 attrs | block identity |
 | `/irreps/block<n>/little_group` | i32, `(nsym1)` | operation indices fixing $k$ modulo $G$ |
 | `/irreps/block<n>/subspace<j>` | f64, `(nsym1, d, d, 2)` | one $\Gamma(S)$ block per little-group operation; attr `first_band` |
-
-SPEX source anchors for the writer: operation storage `src/global.f:179`
-(`symtype`), construction `src/symmetry.f:20` (`def_symmetry`), k tables
-`src/defkpt.f:61` (`kptp`, `symkpt`, `kptsym`, `gkptsym`), irreps
-`src/irreps.f:33` (`prepare_offdiag`, `irrep_sub`) with the degeneracy map
-`deg` (`src/global.f:111`).
 
 ### Status and gates
 

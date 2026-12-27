@@ -376,7 +376,7 @@ pub fn assemble_sra_spinor_compiled(
 
 /// SPEX spherical radial Hamiltonian in the `(u, udot)` basis.
 ///
-/// This is the symmetrized identity from `hamilton.f:396-425`.  In the
+/// This is the symmetrized radial identity. In the
 /// `(u, udot)` basis it gives `H_uu = E O_uu`,
 /// `H_u,udot = E O_u,udot + O_uu / 2`, and `H_udot,udot = E O_udot,udot`.
 pub fn spex_spherical_radial_hamiltonian(

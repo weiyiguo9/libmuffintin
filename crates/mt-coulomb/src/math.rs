@@ -1,11 +1,11 @@
-//! Factorials, Gaunt-like `gmat`, and plane-wave phases used by SPEX `coulombmatrix.f`.
+//! Factorials, Gaunt-like `gmat`, and plane-wave phases in the SPEX convention.
 
 use crate::CoulombError;
 use muffintin_core::{Bohr, InverseBohr, lm_count, lm_index};
 use num_complex::Complex64;
 use std::f64::consts::PI;
 
-/// `sqrt(n!)` for `n = 0..=max_n`, matching SPEX `sfac` (`getinput.f:1348-1362`).
+/// `sqrt(n!)` for `n = 0..=max_n`, matching SPEX `sfac`.
 pub(crate) fn sfac_table(max_n: usize) -> Result<Vec<f64>, CoulombError> {
     let mut table = vec![1.0; max_n + 1];
     for n in 1..=max_n {
@@ -32,7 +32,7 @@ pub(crate) fn parity(n: i32) -> f64 {
     if n.rem_euclid(2) == 0 { 1.0 } else { -1.0 }
 }
 
-/// SPEX `gmat` (`coulombmatrix.f:223-240`).
+/// SPEX `gmat`.
 ///
 /// Symmetric in the two `(l,m)` channels. Couples two solid harmonics of ranks
 /// `l1` and `l2` into rank `l1+l2`.

@@ -1,4 +1,4 @@
-//! Andersen/SPEX Ewald structure constants (`coulombmatrix.f:2287-2583`).
+//! Andersen/SPEX Ewald structure constants.
 
 use crate::CoulombError;
 use crate::math::{parity, plane_wave_phase, structure_lm};
@@ -10,7 +10,7 @@ use muffintin_prodbasis::{AuxiliaryPartition, TransferQ};
 use num_complex::Complex64;
 use std::f64::consts::PI;
 
-/// SPEX `CONVPARAM1` (`coulombmatrix.f:2298`).
+/// SPEX `CONVPARAM1`.
 const CONVPARAM1: f64 = 1.0e-10;
 /// SPEX `CONVPARAM2 = CONVPARAM1*10` for $L\ge 8$.
 const CONVPARAM2: f64 = CONVPARAM1 * 10.0;
@@ -282,7 +282,7 @@ fn reciprocal_cutoff(scale: f64, vol: f64, latcon: f64, ew: f64) -> Result<f64, 
     Ok(a * scale)
 }
 
-/// SPEX real-space $g_L(a)$ (`coulombmatrix.f:2430-2442`).
+/// SPEX real-space $g_L(a)$.
 ///
 /// $L=4$ skips $a/9$ and ends at $a/10$. $L\ge 8$ is $a^{-(L+1)}$ (real space only).
 pub fn spex_real_g(l: u32, a: f64) -> f64 {

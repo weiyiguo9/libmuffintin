@@ -7,8 +7,7 @@
 //! $|q+G|$ charge expansion. There is no production $1/r$ quadrature; the
 //! direct Ewald kernel in [`ewald`] is an independent toy oracle.
 //!
-//! Conventions follow SPEX `coulombmatrix.f` (local trees A/B, SHA prefix
-//! `6ea02fd7`): multipole moments, MT-MT, MT-PW, PW-PW, Andersen Ewald
+//! Conventions follow SPEX for multipole moments, MT-MT, MT-PW, PW-PW, Andersen Ewald
 //! structure constants, Gamma block Taylor terms, and spherical averaging.
 //! There is no live SPEX $V^q$ dump in-tree.
 

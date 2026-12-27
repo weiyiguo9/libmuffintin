@@ -34,7 +34,7 @@ L(l,m)=l(l+1)+m,
 ```
 
 so the block for angular momentum $l$ occupies $l^2,\ldots,(l+1)^2-1$.
-SPEX's one-based array in `src/numerics.f:482-600` occupies the same block as
+SPEX's one-based array occupies the same block as
 `Y(l**2+1:(l+1)**2)`.
 
 ## 2. Real spherical harmonics
@@ -57,7 +57,7 @@ R_{l,-p}=\frac{i}{\sqrt2}
 ```
 
 These functions are real on the sphere and orthonormal.  This is the transform
-implemented by SPEX `src/vector.f:241-280`.  A checkpoint must name its angular
+implemented by SPEX.  A checkpoint must name its angular
 basis; changing from real to complex harmonics is a matrix transform, not an
 index relabeling.
 
@@ -90,7 +90,7 @@ Then
 where the sum contains precisely the integer $z$ values for which every
 factorial argument is nonnegative.  Triangle, magnetic-sum, and
 $|m_i|\leq j_i$ failures return zero before the sum.  This is the convention
-in SPEX `src/numerics.f:604-667`.
+in SPEX.
 
 For the usual one-conjugate Gaunt coefficient,
 
@@ -150,9 +150,9 @@ j_l'(x)=\frac{l}{x}j_l(x)-j_{l+1}(x).
 ```
 
 Upward recurrence is adequate when $l$ is not large relative to $|x|$;
-otherwise use normalized downward recurrence, as SPEX does in
-`src/numerics.f:750-908`.  At $x=0$, use the series rather than a divided
-formula.  The parity rule is $j_l(-x)=(-1)^lj_l(x)$.
+otherwise use normalized downward recurrence, as SPEX does.  At $x=0$, use
+the series rather than a divided formula.  The parity rule is
+$j_l(-x)=(-1)^lj_l(x)$.
 
 The angular expansion connecting plane waves and radial solutions is
 
@@ -162,7 +162,7 @@ j_l(qr)Y_{lm}^{*}(\hat q)Y_{lm}(\hat r).
 ```
 
 It supplies both the $i^l$ phase and the APW boundary values
-$j_l(qR)$, $qj_l'(qR)$; see SPEX `src/hamilton.f:248-264`.
+$j_l(qR)$, $qj_l'(qR)$, as in SPEX.
 
 ## 5. Reciprocal vectors and phase factors
 
@@ -182,8 +182,7 @@ e^{-i\mathbf G\cdot\boldsymbol\tau_a}
 ```
 
 This identity is useful for computing phases without mixing Cartesian and
-fractional coordinates.  The reciprocal construction is identical to SPEX
-`src/getinput.f:3017-3028`.
+fractional coordinates.  The reciprocal construction is identical to SPEX.
 
 ## 6. Analytic muffin-tin/interstitial step Fourier coefficient
 
@@ -234,7 +233,7 @@ e^{-i\mathbf G\cdot\boldsymbol\tau_a}},\qquad G>0.
 The $G\to0$ limit of a sphere contribution is its volume, because
 $j_1(x)/x\to1/3$.  For real $\chi_I$,
 $\Theta_{-\mathbf G}=\Theta_{\mathbf G}^{*}$.  SPEX implements these
-relations and the negative Fourier phase in `src/overlap.f:141-202`.
+relations and the negative Fourier phase.
 
 The matrix element between normalized plane waves is
 
@@ -245,8 +244,7 @@ The matrix element between normalized plane waves is
 
 Consequently, the difference set required for a basis cutoff is larger than
 the basis itself.  It must cover every $\mathbf G'-\mathbf G$ that can occur;
-SPEX's full-plane-wave convolution comments in
-`src/wavefproducts.f:556-567,708` make this cutoff distinction explicit.
+SPEX's full-plane-wave convolution makes this cutoff distinction explicit.
 
 ## 7. Numerical checks
 
@@ -259,15 +257,3 @@ SPEX's full-plane-wave convolution comments in
    nonsymmetric multi-atom cell.
 5. Check that $qj_l'(qR)$, not merely $j_l'(qR)$, is used as the radial
    derivative in APW matching.
-
-## Source anchors
-
-The SPEX anchors below were inspected in the SPEX 06.00pre36 source tree.
-
-- SPEX harmonics and indexing: `spex06.00pre36/src/numerics.f:482-600`.
-- SPEX real/complex transform: `spex06.00pre36/src/vector.f:241-280`.
-- SPEX Wigner $3j$ and Gaunt routines: `spex06.00pre36/src/numerics.f:604-667`.
-- SPEX spherical Bessel functions: `spex06.00pre36/src/numerics.f:750-908`.
-- SPEX plane-wave/APW matching values: `spex06.00pre36/src/hamilton.f:248-264`.
-- SPEX reciprocal lattice: `spex06.00pre36/src/getinput.f:3017-3028`.
-- SPEX analytic step function: `spex06.00pre36/src/overlap.f:12-50,141-202`.

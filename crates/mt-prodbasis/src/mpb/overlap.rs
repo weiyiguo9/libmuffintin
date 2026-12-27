@@ -11,7 +11,7 @@ use muffintin_operators::solve_real_symmetric;
 
 /// Keep strictly positive eigenvalues that are not below the SPEX threshold.
 ///
-/// SPEX drops `eig < tolerance*nspin` (`mixedbasis.f:463`), so equality is kept.
+/// SPEX drops `eig < tolerance*nspin`, so equality is kept.
 pub(crate) fn retain_overlap_eigenvalue(eigenvalue: f64, threshold: f64) -> bool {
     eigenvalue > 0.0 && eigenvalue >= threshold
 }

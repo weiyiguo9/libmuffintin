@@ -25,7 +25,7 @@ const LAGRANGE: [[f64; 7]; 6] = [
     ],
 ];
 
-/// SPEX `primitive` (`numerics.f:267-345`).
+/// SPEX `primitive` convention.
 ///
 /// Outward: $\int_0^r f(r')\,\mathrm{d}r'$. Inward: $\int_r^R f(r')\,\mathrm{d}r'$.
 pub fn radial_primitive(
@@ -118,7 +118,7 @@ pub fn radial_primitive(
     Ok(primf)
 }
 
-/// Intra-sphere radial Poisson kernel (`coulombmatrix.f:339-346`).
+/// Intra-sphere radial Poisson kernel.
 ///
 /// `b` is the SPEX mixed-basis radial (`basm`, already including one factor of $r$).
 pub fn intra_sphere_poisson(

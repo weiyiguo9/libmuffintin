@@ -50,11 +50,9 @@ claims SPEX $P,Q$ or a SPEX signed $\kappa$.
 
 ## 3. Status
 
-The bounded Sm fcc lane is executed. The
-`consume_b45d9b9_spex_snapshot_and_run_bounded_sm_lane` oracle in
+The bounded Sm fcc lane is executed. The bounded-lane oracle in
 `crates/mt-runtime/tests/sm_fcc_material.rs` consumes the complete
-hashed SPEX artifact (source revision
-`b45d9b9e1505d25236c3e78674418b011a471666`), binds a caller-owned
+SPEX artifact, binds a caller-owned
 signed $\kappa$ recipe for the $5s$ LO and $5p_{1/2}$ rLO, caps the
 target plane-wave cutoff at $`0.5\,a_0^{-1}`$, and runs one complete
 one-point $q$ slice through bounded spinor MPB, THC with both full

@@ -1,5 +1,5 @@
 //! Independent MT-PW, PW-PW, Gamma, and idum-parity oracles transcribed from
-//! SPEX `coulombmatrix.f`, not from `assemble.rs`.
+//! SPEX, not from `assemble.rs`.
 
 mod common;
 

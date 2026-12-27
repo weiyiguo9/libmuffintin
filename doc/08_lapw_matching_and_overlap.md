@@ -1,7 +1,7 @@
 # 08. LAPW boundary matching and overlap assembly
 
-This note fixes the LAPW matching and overlap conventions against SPEX
-`src/hamilton.f:105-123,248-264,938-954`.  The matching contract stops at the overlap matrix;
+This note fixes the LAPW matching and overlap conventions against SPEX.
+The matching contract stops at the overlap matrix;
 Hamiltonian blocks and eigensolving are introduced separately in the Hamiltonian eigensolver note.
 Crate ownership after the anonymous-basis facade split is recorded in
 [12](12_anonymous_basis_and_lapw_facade.md).

@@ -125,23 +125,21 @@ untruncated dump of orbital-pair reciprocal support.
 
 ## 4. SPEX mixed-product constructor
 
-`libmuffintin-prodbasis` follows `mixedbasis.f` (SPEX 06.00pre36):
+`libmuffintin-prodbasis` follows the SPEX mixed-product-basis convention:
 
 1. one explicit pair mode: unordered valence–valence pairs, plus selected
    core–valence pairs, core–core pairs, or both (`vv`, `cv+vv`, `cc+vv`,
-   `cc+cv+vv` in `mixedbasis.f:19–22`);
-2. triangle $|l_1-l_2|\le L\le l_1+l_2$ and parity $L+l_1+l_2$ even
-   (`mixedbasis.f:335–337`);
-3. product convention `/r` (`mixedbasis.f:344–346`);
-4. $L=0$ orthogonalization to $r/\sqrt{R^3/3}$ (`mixedbasis.f:432–437`);
-5. real-symmetric overlap diagonalization of the untruncated channel
-   (`mixedbasis.f:446–455`);
-6. optional `TOL` with default $10^{-4}$ (`mixedbasis.f:106`), applied only
+   `cc+cv+vv`);
+2. triangle $|l_1-l_2|\le L\le l_1+l_2$ and parity $L+l_1+l_2$ even;
+3. product convention `/r`;
+4. $L=0$ orthogonalization to $r/\sqrt{R^3/3}$;
+5. real-symmetric overlap diagonalization of the untruncated channel;
+6. optional `TOL` with default $10^{-4}$, applied only
    after spectra exist, retaining $`\lambda \ge \mathrm{TOL}\,n_{\mathrm{spin}}`$
-   because SPEX drops `eig < tolerance*nspin` (`mixedbasis.f:463`);
-7. Löwdin transform and $L=0$ constant prepend (`mixedbasis.f:469–477`);
+   because SPEX drops `eig < tolerance*nspin`;
+7. Löwdin transform and $L=0$ constant prepend;
 8. interstitial auxiliary membership $|q+G|\le g_{\mathrm{cut}}$
-   (`mixedbasis.f:247–249`), ordered by $|G|$ then integer index, constructed
+   ordered by $|G|$ then integer index, constructed
    independently of the raw pair-G list.
 
 For the Dirac path, `DiracProductMode` represents those four modes. It also
@@ -178,7 +176,7 @@ Acceptance requires:
   pair vertex whose every coefficient matches
   $\Theta_I(G_{\mathrm{aux}}-G_{\mathrm{wrap}}-G_{\mathrm{raw}})$, including
   Umklapp;
-- muffin-tin flatten $site\to L\to M\to n$ with $L>0$ and at least two $n$;
+- muffin-tin flatten $site\to L\to M\to n$ with $L\gt 0$ and at least two $n$;
 - complete context matching (partition including cell volume, exact wave
   identity/order, mesh/mode lengths, absent MT pair as an error);
 - no `product`/`mpb` $\to$ `lapw` or Coulomb/THC edge.

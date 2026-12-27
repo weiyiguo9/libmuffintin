@@ -77,7 +77,7 @@ impl InterstitialThetaTable {
 /// SPEX mixed-basis interstitial PW set: $|q+G|\le g_{\mathrm{cut}}$, ordered
 /// by $|G|$ then $G$ index.
 ///
-/// Membership is the SPEX `mixedbasis.f` test `rdum<=gcutm**2` on `kvec+g`.
+/// Membership is the SPEX test `rdum<=gcutm**2` on `kvec+g`.
 /// This is the MPB auxiliary plane-wave basis, not raw orbital-pair
 /// reciprocal support.
 pub fn auxiliary_interstitial_support(
