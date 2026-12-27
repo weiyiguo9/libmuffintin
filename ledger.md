@@ -5779,3 +5779,17 @@ on pymuffintin main and of the shared harness branch.
 Pushed pymuffintin main from cbd7ffe to 1e24285. Chapter 08 and the
 README describe the test-only whole-valence projection and the paired
 cost study in evt-0145. No solver changes or new numerical gate.
+
+## 2026-12-28 · evt-0166 · remove development labels from the derivations · actor: codex
+
+The user requests a readability edit to libmuffintin doc/ on ceaccf9.
+Replace development-stage identifiers with the corresponding methods
+and interfaces; retain schema versions and technical cross-references.
+
+## 2026-12-28 · evt-0167 · describe calculations instead of milestones · actor: codex
+
+Updated eleven numbered documents locally on libmuffintin ceaccf9.
+Replaced internal progress labels with operation names, removed the
+staging graph and release checklist, and aligned the relaxed-core mixing
+description with the total-density mixer in hf_scf.rs. Checked affected
+math payloads in GitHub's Markdown preview. No code or numerical gate.
