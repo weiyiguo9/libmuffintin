@@ -14,7 +14,8 @@ mod spec;
 mod spinor_spec;
 
 pub use envelope::{
-    EnvelopeError, PlaneWave, PlaneWaveEnvelope, rayleigh_coefficient, site_translation_phase,
+    DiracPlaneWave, EnvelopeError, PlaneWave, PlaneWaveEnvelope, rayleigh_coefficient,
+    site_translation_phase,
 };
 
 pub use augmentation::{
@@ -26,7 +27,7 @@ pub use spec::{
     ApwSiteAugmentation, ApwSiteGeometry, BasisBlock, BasisSpec, CompiledBasis, Provenance,
     SpinorCompiledBasis, compile,
 };
-pub use spinor_spec::{SpinorBasisSite, SpinorBasisSpec, compile_spinor};
+pub use spinor_spec::{SpinorBasisSite, SpinorBasisSpec, SpinorRelativity, compile_spinor};
 
 use thiserror::Error;
 
@@ -37,6 +38,14 @@ pub enum BasisError {
     InvalidRadius(f64),
     #[error("APW boundary matrix for l={l} is singular (determinant {determinant})")]
     SingularBoundaryMatrix { l: u32, determinant: f64 },
+    #[error(
+        "Dirac boundary matrix at site {site} for kappa={kappa} is singular (determinant {determinant})"
+    )]
+    SingularDiracBoundaryMatrix {
+        site: usize,
+        kappa: i32,
+        determinant: f64,
+    },
     #[error("APW matches must be ordered by l: expected {expected}, found {actual}")]
     MatchAngularMomentum { expected: u32, actual: u32 },
     #[error("spinor site layout contains kappa={kappa} more than once")]
@@ -49,6 +58,17 @@ pub enum BasisError {
     DuplicateSpinorSolution { site: usize, kappa: i32 },
     #[error("spinor basis site {site} kappa={kappa} is not a valence radial solution")]
     NonValenceSpinorSolution { site: usize, kappa: i32 },
+    #[error("FRA speed of light must be finite and positive, got {0}")]
+    InvalidSpeedOfLight(f64),
+    #[error(
+        "spinor site {site} kappa={kappa} radial speed of light {actual} does not match FRA value {expected}"
+    )]
+    SpinorSpeedOfLight {
+        site: usize,
+        kappa: i32,
+        expected: f64,
+        actual: f64,
+    },
     #[error(
         "spinor site {site} kappa={kappa} {boundary} boundary radius {actual} does not match {expected}"
     )]

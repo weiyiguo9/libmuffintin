@@ -3,7 +3,7 @@ use muffintin_envelope::PlaneWave;
 use muffintin_envelope::{
     ApwSiteGeometry, BasisLayout, CompiledBasis, LocalOrbitalLayout, PlaneWaveAugmentation,
     Provenance, SpinorBasisLayout, SpinorCompiledBasis, SpinorPlaneWaveAugmentation,
-    SpinorSiteLayout,
+    SpinorRelativity, SpinorSiteLayout,
 };
 use muffintin_operators::{
     CompiledSiteProjection, SiteOperatorBlocks, add_site_contributions,
@@ -141,6 +141,7 @@ fn spinor_projection_preserves_channel_radial_then_lo_coordinate_order() {
     ];
     let site_layout = SpinorSiteLayout::new(vec![(kappa, 1)]).unwrap();
     let compiled = SpinorCompiledBasis {
+        relativity: SpinorRelativity::Sra,
         layout: SpinorBasisLayout::new(1, vec![site_layout]),
         plane_waves: vec![wave([0, 0, 0])],
         site_augmentations: vec![vec![SpinorPlaneWaveAugmentation {

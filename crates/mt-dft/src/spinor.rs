@@ -3,10 +3,10 @@
 use muffintin_core::{
     ExponentialMesh, InterstitialGeometry, Lm, RelativisticChannel, SpinProjection, gaunt,
 };
-use muffintin_envelope::{SpinorCompiledBasis, SpinorSiteLayout};
+use muffintin_envelope::{SpinorCompiledBasis, SpinorRelativity, SpinorSiteLayout};
 use muffintin_operators::lapw::{
     GeneralizedEigensolution, InterstitialPauliPotential, LapwEigenproblem, LapwError,
-    assemble_sra_spinor_compiled, solve_generalized_hermitian,
+    assemble_spinor_compiled, solve_generalized_hermitian,
 };
 use muffintin_operators::{CompiledSiteProjection, OperatorError, SpinorSiteOperatorBlocks};
 use muffintin_sphere::{
@@ -20,6 +20,14 @@ use thiserror::Error;
 
 const REALITY_TOLERANCE: f64 = 4096.0 * f64::EPSILON;
 
+/// Use the same magnetic moment in the MT Hamiltonian and its density derivative.
+pub(crate) const fn small_component_spin_sign(relativity: SpinorRelativity) -> f64 {
+    match relativity {
+        SpinorRelativity::Sra => 1.0,
+        SpinorRelativity::Fra { .. } => -1.0,
+    }
+}
+
 /// Explicit relativistic route gate.
 ///
 /// Magnetic, SOC, and noncollinear calculations in this module accept only
@@ -32,7 +40,9 @@ pub enum RelativisticSpinorRoute {
     SecondVariation,
 }
 
-/// Local potential `V0 I + Bx sigma_x + By sigma_y + Bz sigma_z`.
+/// Local scalar and Cartesian magnetic potential.
+///
+/// The magnetic field couples to `Sigma` in SRA and `beta Sigma` in FRA.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LocalPauliPotential {
     scalar: SphereField,
@@ -117,9 +127,8 @@ pub fn build_full_spinor_site_blocks(
 
 /// Build, assemble, and solve the unique magnetic/SOC/noncollinear route.
 ///
-/// The interstitial argument carries the complete `V0 I + B . sigma` field
-/// consumed by SRA assembly. No interstitial Dirac small component is
-/// introduced.
+/// The compiled basis selects Pauli plane waves for SRA or positive-energy
+/// Dirac plane waves for FRA.
 pub fn solve_full_spinor_first_variation(
     route: RelativisticSpinorRoute,
     compiled: &SpinorCompiledBasis,
@@ -129,8 +138,7 @@ pub fn solve_full_spinor_first_variation(
     relative_overlap_threshold: f64,
 ) -> Result<SolvedFullSpinorFirstVariation, SpinorFirstVariationError> {
     let site_blocks = build_full_spinor_site_blocks(route, compiled, sites)?;
-    let eigenproblem =
-        assemble_sra_spinor_compiled(compiled, geometry, interstitial, &site_blocks)?;
+    let eigenproblem = assemble_spinor_compiled(compiled, geometry, interstitial, &site_blocks)?;
     let solution = solve_generalized_hermitian(
         &eigenproblem.hamiltonian,
         &eigenproblem.overlap,
@@ -239,6 +247,7 @@ fn build_site_block(
     )?;
     let mut overlap = vec![Complex64::new(0.0, 0.0); dimension * dimension];
     let mut hamiltonian = overlap.clone();
+    let small_spin_sign = small_component_spin_sign(compiled.relativity);
     let magnetic_channels = site
         .potential
         .magnetic()
@@ -275,6 +284,7 @@ fn build_site_block(
                     channels,
                     &site.orbitals[right],
                     *axis,
+                    small_spin_sign,
                 )?;
             }
             set_hermitian(&mut overlap, dimension, left, right, overlap_value);
@@ -325,6 +335,7 @@ fn pauli_field_matrix_element(
     channels: &[(Lm, &[Complex64])],
     right: &SpinorSphereOrbital,
     axis: usize,
+    small_spin_sign: f64,
 ) -> Result<Complex64, SpinorFirstVariationError> {
     let mut result = Complex64::new(0.0, 0.0);
     for &(channel, values) in channels {
@@ -340,7 +351,9 @@ fn pauli_field_matrix_element(
             result += pp_angular * integrate_component(mesh, left.p(), values, right.p())?;
         }
         if qq_angular != Complex64::default() {
-            result += qq_angular * integrate_component(mesh, left.q(), values, right.q())?;
+            result += small_spin_sign
+                * qq_angular
+                * integrate_component(mesh, left.q(), values, right.q())?;
         }
     }
     Ok(result)
@@ -588,6 +601,7 @@ mod tests {
             norm: InverseBohr(0.0),
         };
         SpinorCompiledBasis {
+            relativity: SpinorRelativity::Sra,
             layout: SpinorBasisLayout::new(1, vec![SpinorSiteLayout::default()]),
             plane_waves: vec![PlaneWave::new([InverseBohr(0.0); 3], g)],
             site_augmentations: vec![vec![SpinorPlaneWaveAugmentation {
@@ -674,7 +688,7 @@ mod tests {
     #[test]
     fn collinear_bz_and_transverse_fields_form_pauli_blocks() {
         let mesh = mesh();
-        let compiled = compiled(&mesh);
+        let mut compiled = compiled(&mesh);
         let collinear = site(&mesh, 0.0, potential(&mesh, 0.0, [0.0, 0.0, 0.3]));
         let block = build_full_spinor_site_blocks(
             RelativisticSpinorRoute::FullFourComponentFirstVariation,
@@ -699,6 +713,37 @@ mod tests {
         assert!(off_diagonal.re.abs() > 1.0e-6);
         assert!(off_diagonal.im.abs() > 1.0e-6);
         assert_eq!(mixed[0].hamiltonian.at(2, 0), off_diagonal.conj());
+
+        let collinear = site(&mesh, 1.0, potential(&mesh, 0.0, [0.0, 0.0, 0.3]));
+        let radial_norm = mesh
+            .integrate(
+                &collinear.orbitals[0]
+                    .p()
+                    .iter()
+                    .map(|p| p * p)
+                    .collect::<Vec<_>>(),
+            )
+            .unwrap();
+        // For mu = -1/2, the upper s and lower p spin expectations are -1 and +1/3.
+        for (relativity, spin_z) in [
+            (SpinorRelativity::Sra, -2.0 / 3.0),
+            (
+                SpinorRelativity::Fra {
+                    speed_of_light: 1.0,
+                },
+                -4.0 / 3.0,
+            ),
+        ] {
+            compiled.relativity = relativity;
+            let block = build_full_spinor_site_blocks(
+                RelativisticSpinorRoute::FullFourComponentFirstVariation,
+                &compiled,
+                std::slice::from_ref(&collinear),
+            )
+            .unwrap();
+            let expected = 0.3 * radial_norm * spin_z;
+            assert!((block[0].hamiltonian.at(0, 0) - expected).norm() < 2.0e-14);
+        }
     }
 
     #[test]

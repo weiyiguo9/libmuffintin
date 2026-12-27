@@ -2,15 +2,14 @@
 //!
 //! Plane waves use `exp(+i (k+G) dot r) / sqrt(Omega)`. Site muffin-tin
 //! contributions are `einsum("ci,cd,dj->ij", [P^*, B, P])` in
-//! `libmuffintin-tensor`. Interstitial kinetic assembly stays here and
-//! explicitly selects [`KineticOperatorConvention::SpexSymmetricLaplacian`].
+//! `libmuffintin-tensor`. The interstitial uses the symmetric Laplacian
+//! for scalar and SRA bases, or the symmetric Dirac kinetic operator for FRA.
 
 #![forbid(unsafe_code)]
 
 use crate::{OperatorError, add_site_contributions, add_spinor_site_contributions};
 use muffintin_core::{Bohr, Hartree, InterstitialGeometry, InverseBohr, KineticOperatorConvention};
-use muffintin_envelope::BasisError;
-use muffintin_envelope::EnvelopeError;
+use muffintin_envelope::{BasisError, EnvelopeError};
 use muffintin_tensor::{Axis, TensorError};
 use num_complex::Complex64;
 use std::collections::BTreeMap;
@@ -26,7 +25,7 @@ pub use muffintin_envelope::{
     ApwBoundaryBasis, ApwMatch, ApwSiteAugmentation, ApwSiteGeometry, BasisBlock, BasisLayout,
     BasisSpec, CompiledBasis, LocalOrbitalLayout, PlaneWaveAugmentation, Provenance,
     SpinorApwMatch, SpinorBasisLayout, SpinorCompiledBasis, SpinorPlaneWaveAugmentation,
-    SpinorSiteLayout, augmentation_coefficients, compile, match_apw_boundary,
+    SpinorRelativity, SpinorSiteLayout, augmentation_coefficients, compile, match_apw_boundary,
     spinor_augmentation_coefficients,
 };
 pub use muffintin_envelope::{
@@ -123,12 +122,13 @@ impl InterstitialPotential {
     }
 }
 
-/// Cell-normalized Fourier fields for an interstitial Pauli potential
-/// `V0 I + B dot sigma`.
+/// Cell-normalized interstitial Fourier coefficients of the scalar potential
+/// and Cartesian magnetic field.
 ///
-/// In the Pauli order `(up, down)`, the spin blocks are `V0 + Bz`,
-/// `Bx - i By`, `Bx + i By`, and `V0 - Bz`. Each Cartesian field is a
-/// Hermitian real-space field represented by [`InterstitialPotential`].
+/// SRA uses `V0 I + B dot sigma`, with Pauli order `(up, down)`.
+/// FRA uses `V0 I + beta Sigma dot B`, with opposite magnetic signs for
+/// the upper and lower Dirac components. Each coefficient already includes
+/// the interstitial mask; it is not multiplied by the step function again.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct InterstitialPauliPotential {
     pub v0: InterstitialPotential,
@@ -276,16 +276,13 @@ pub fn assemble_compiled(
     )?)
 }
 
-/// Assemble the first-variation SRA spinor problem from a typed spinor basis.
+/// Assemble the first-variation spinor problem in the compiled relativity mode.
 ///
-/// The interstitial has two Pauli components ordered as `spin * n_g + g`.
-/// Its overlap and kinetic energy are lifted into equal-spin blocks. The
-/// interstitial potential is `V0 I + B dot sigma`, so transverse magnetic
-/// fields mix the two Pauli blocks as `Bx - i By` and `Bx + i By`. Additional
-/// spin mixing and all large/small component physics inside muffin tins enters
-/// through the typed site projection; there is no interstitial small-component
-/// fallback.
-pub fn assemble_sra_spinor_compiled(
+/// Both modes order plane-wave columns as `spin * n_g + g`. SRA uses two
+/// Pauli components and the symmetric Laplacian. FRA uses spinors in the
+/// positive-energy space of the free Dirac operator, with the rest energy
+/// subtracted. Both add muffin-tin terms through the typed site projection.
+pub fn assemble_spinor_compiled(
     compiled: &SpinorCompiledBasis,
     geometry: &InterstitialGeometry,
     potential: &InterstitialPauliPotential,
@@ -311,8 +308,18 @@ pub fn assemble_sra_spinor_compiled(
     let dimension = layout.dimension();
     let mut overlap = vec![Complex64::default(); dimension * dimension];
     let mut hamiltonian = vec![Complex64::default(); dimension * dimension];
+    let dirac_waves = compiled.dirac_plane_waves();
+    let spin_indices = |g| {
+        [0, 1].map(|spin| {
+            layout
+                .plane_wave_index(spin, g)
+                .expect("loop bounds and spin labels are valid")
+        })
+    };
     for i in 0..plane_waves.len() {
+        let left = spin_indices(i);
         for j in i..plane_waves.len() {
+            let right = spin_indices(j);
             let cartesian_difference = std::array::from_fn(|axis| {
                 InverseBohr(
                     plane_waves[i].g.cartesian[axis].get() - plane_waves[j].g.cartesian[axis].get(),
@@ -324,45 +331,61 @@ pub fn assemble_sra_spinor_compiled(
             let theta = geometry
                 .coefficient(cartesian_difference)
                 .map_err(|error| LapwError::StepFunction(error.to_string()))?;
-            let kinetic = INTERSTITIAL_KINETIC.prefactor(plane_waves[i].q, plane_waves[j].q);
-            for spin in 0..2 {
-                let left = layout
-                    .plane_wave_index(spin, i)
-                    .expect("loop bounds and Pauli spin are valid");
-                let right = layout
-                    .plane_wave_index(spin, j)
-                    .expect("loop bounds and Pauli spin are valid");
-                set_hermitian(&mut overlap, dimension, left, right, theta);
-                set_hermitian(
-                    &mut hamiltonian,
-                    dimension,
-                    left,
-                    right,
-                    theta * kinetic.get()
-                        + potential.v0.coefficient(integer_difference)
-                        + if spin == 0 {
-                            potential.bz.coefficient(integer_difference)
-                        } else {
-                            -potential.bz.coefficient(integer_difference)
-                        },
-                );
+            let v0 = potential.v0.coefficient(integer_difference);
+            let bx = potential.bx.coefficient(integer_difference);
+            let by = potential.by.coefficient(integer_difference);
+            let bz = potential.bz.coefficient(integer_difference);
+            let b_minus = bx - Complex64::i() * by;
+            let b_plus = bx + Complex64::i() * by;
+            if let Some(dirac) = &dirac_waves {
+                let p = &dirac[i];
+                let q = &dirac[j];
+                let kinetic = 0.5 * (p.kinetic_energy + q.kinetic_energy);
+                for (s_right, ket) in q.spinors.iter().enumerate() {
+                    let [u_up, u_down, l_up, l_down] = *ket;
+                    // Apply beta Sigma dot B to the ket: the lower block has the minus sign.
+                    let magnetic_ket = [
+                        bz * u_up + b_minus * u_down,
+                        b_plus * u_up - bz * u_down,
+                        -bz * l_up - b_minus * l_down,
+                        -b_plus * l_up + bz * l_down,
+                    ];
+                    let spin_end = if i == j { s_right + 1 } else { 2 };
+                    for (s_left, bra) in p.spinors[..spin_end].iter().enumerate() {
+                        let spin_overlap = bra
+                            .iter()
+                            .zip(ket)
+                            .map(|(bra, ket)| bra.conj() * *ket)
+                            .sum::<Complex64>();
+                        let magnetic = bra
+                            .iter()
+                            .zip(magnetic_ket)
+                            .map(|(bra, ket)| bra.conj() * ket)
+                            .sum::<Complex64>();
+                        let s = theta * spin_overlap;
+                        let h = s * kinetic + v0 * spin_overlap + magnetic;
+                        set_hermitian(&mut overlap, dimension, left[s_left], right[s_right], s);
+                        set_hermitian(&mut hamiltonian, dimension, left[s_left], right[s_right], h);
+                    }
+                }
+            } else {
+                let kinetic = INTERSTITIAL_KINETIC.prefactor(plane_waves[i].q, plane_waves[j].q);
+                let scalar = theta * kinetic.get() + v0;
+                for (spin, longitudinal) in [bz, -bz].into_iter().enumerate() {
+                    set_hermitian(&mut overlap, dimension, left[spin], right[spin], theta);
+                    set_hermitian(
+                        &mut hamiltonian,
+                        dimension,
+                        left[spin],
+                        right[spin],
+                        scalar + longitudinal,
+                    );
+                }
+                set_hermitian(&mut hamiltonian, dimension, left[0], right[1], b_minus);
+                if i != j {
+                    set_hermitian(&mut hamiltonian, dimension, left[1], right[0], b_plus);
+                }
             }
-        }
-    }
-    for i in 0..plane_waves.len() {
-        for j in 0..plane_waves.len() {
-            let integer_difference = std::array::from_fn(|axis| {
-                plane_waves[i].g.index[axis] - plane_waves[j].g.index[axis]
-            });
-            let up = layout
-                .plane_wave_index(0, i)
-                .expect("loop bounds and Pauli spin are valid");
-            let down = layout
-                .plane_wave_index(1, j)
-                .expect("loop bounds and Pauli spin are valid");
-            let transverse = potential.bx.coefficient(integer_difference)
-                - Complex64::i() * potential.by.coefficient(integer_difference);
-            set_hermitian(&mut hamiltonian, dimension, up, down, transverse);
         }
     }
     Ok(add_spinor_site_contributions(
@@ -614,7 +637,7 @@ fn set_hermitian(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use muffintin_core::{Bohr, Kappa, ReciprocalLattice, Sphere, VolumeBohr3};
+    use muffintin_core::{Bohr, GVector, Kappa, ReciprocalLattice, Sphere, VolumeBohr3};
     use muffintin_sphere::BoundaryData;
     use num_complex::Complex64;
 
@@ -1188,8 +1211,12 @@ mod tests {
         assert!((left_right - right_left.conj()).norm() < 2.0e-15);
     }
 
-    fn empty_spinor_compiled(plane_waves: Vec<PlaneWave>) -> SpinorCompiledBasis {
+    fn empty_spinor_compiled(
+        plane_waves: Vec<PlaneWave>,
+        relativity: SpinorRelativity,
+    ) -> SpinorCompiledBasis {
         SpinorCompiledBasis {
+            relativity,
             layout: SpinorBasisLayout::new(plane_waves.len(), Vec::new()),
             plane_waves,
             site_augmentations: Vec::new(),
@@ -1203,7 +1230,7 @@ mod tests {
         let waves = waves();
         let n_g = waves.len();
         let scalar_compiled = compiled_with(waves.clone(), Vec::new(), Vec::new(), Vec::new());
-        let compiled = empty_spinor_compiled(waves);
+        let compiled = empty_spinor_compiled(waves, SpinorRelativity::Sra);
         let geometry = InterstitialGeometry::new(VolumeBohr3(100.0), Vec::new()).unwrap();
         let scalar = assemble_compiled(
             &scalar_compiled,
@@ -1212,7 +1239,7 @@ mod tests {
             &[],
         )
         .unwrap();
-        let problem = assemble_sra_spinor_compiled(
+        let problem = assemble_spinor_compiled(
             &compiled,
             &geometry,
             &InterstitialPauliPotential::default(),
@@ -1246,7 +1273,7 @@ mod tests {
         let waves = waves();
         let n_g = waves.len();
         let scalar_compiled = compiled_with(waves.clone(), Vec::new(), Vec::new(), Vec::new());
-        let compiled = empty_spinor_compiled(waves);
+        let compiled = empty_spinor_compiled(waves, SpinorRelativity::Sra);
         let geometry = InterstitialGeometry::new(VolumeBohr3(100.0), Vec::new()).unwrap();
         let v0 = InterstitialPotential::new([
             ([0; 3], Complex64::new(0.12, 0.0)),
@@ -1274,7 +1301,7 @@ mod tests {
             InterstitialPotential::default(),
             bz,
         );
-        let problem = assemble_sra_spinor_compiled(&compiled, &geometry, &pauli, &[]).unwrap();
+        let problem = assemble_spinor_compiled(&compiled, &geometry, &pauli, &[]).unwrap();
         let up_problem = assemble_compiled(&scalar_compiled, &geometry, &up, &[]).unwrap();
         let down_problem = assemble_compiled(&scalar_compiled, &geometry, &down, &[]).unwrap();
 
@@ -1300,7 +1327,7 @@ mod tests {
 
     #[test]
     fn sra_bx_by_mix_pauli_blocks_with_standard_signs() {
-        let compiled = empty_spinor_compiled(vec![waves()[0]]);
+        let compiled = empty_spinor_compiled(vec![waves()[0]], SpinorRelativity::Sra);
         let geometry = InterstitialGeometry::new(VolumeBohr3(100.0), Vec::new()).unwrap();
         let bx = InterstitialPotential::new([([0; 3], Complex64::new(0.2, 0.0))]).unwrap();
         let by = InterstitialPotential::new([([0; 3], Complex64::new(-0.3, 0.0))]).unwrap();
@@ -1310,7 +1337,7 @@ mod tests {
             by,
             InterstitialPotential::default(),
         );
-        let problem = assemble_sra_spinor_compiled(&compiled, &geometry, &pauli, &[]).unwrap();
+        let problem = assemble_spinor_compiled(&compiled, &geometry, &pauli, &[]).unwrap();
         let up = compiled.layout.plane_wave_index(0, 0).unwrap();
         let down = compiled.layout.plane_wave_index(1, 0).unwrap();
         assert_eq!(problem.hamiltonian.at(up, down), Complex64::new(0.2, 0.3));
@@ -1320,7 +1347,7 @@ mod tests {
 
     #[test]
     fn sra_general_interstitial_pauli_potential_is_hermitian() {
-        let compiled = empty_spinor_compiled(waves());
+        let compiled = empty_spinor_compiled(waves(), SpinorRelativity::Sra);
         let geometry = InterstitialGeometry::new(VolumeBohr3(100.0), Vec::new()).unwrap();
         let field = |zero, one| {
             InterstitialPotential::new([([0; 3], Complex64::new(zero, 0.0)), ([1, 0, 0], one)])
@@ -1332,7 +1359,7 @@ mod tests {
             field(0.05, Complex64::new(-0.02, 0.015)),
             field(-0.13, Complex64::new(0.01, -0.025)),
         );
-        let problem = assemble_sra_spinor_compiled(&compiled, &geometry, &pauli, &[]).unwrap();
+        let problem = assemble_spinor_compiled(&compiled, &geometry, &pauli, &[]).unwrap();
 
         for i in 0..problem.hamiltonian.dimension() {
             for j in 0..problem.hamiltonian.dimension() {
@@ -1342,6 +1369,140 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn fra_interstitial_matches_free_dispersion_and_dirac_matrix_elements() {
+        const TOL: f64 = 1.0e-11;
+        let c = 3.0_f64;
+        let k = [1.0, 0.0, 0.0].map(InverseBohr);
+        let waves = [[0, 0, 0], [-1, 2, 0]].map(|index| {
+            let cartesian = index.map(|x| InverseBohr(f64::from(x)));
+            let norm = InverseBohr(
+                cartesian
+                    .iter()
+                    .map(|x| x.get().powi(2))
+                    .sum::<f64>()
+                    .sqrt(),
+            );
+            PlaneWave::new(
+                k,
+                GVector {
+                    index,
+                    cartesian,
+                    norm,
+                },
+            )
+        });
+        let volume = VolumeBohr3(100.0);
+        let empty_geometry = InterstitialGeometry::new(volume, vec![]).unwrap();
+        let mut compiled =
+            empty_spinor_compiled(waves.to_vec(), SpinorRelativity::Fra { speed_of_light: c });
+        let free = assemble_spinor_compiled(
+            &compiled,
+            &empty_geometry,
+            &InterstitialPauliPotential::default(),
+            &[],
+        )
+        .unwrap();
+        // The momenta are x and 2y. Use the independent analytic dispersion in Hartree.
+        let [e_x, e_y] = [1.0, 4.0].map(|p2| c * c * ((1.0 + p2 / (c * c)).sqrt() - 1.0));
+        for (row, energy) in [e_x, e_y, e_x, e_y].into_iter().enumerate() {
+            for col in 0..4 {
+                let diagonal = if row == col { 1.0 } else { 0.0 };
+                assert!((free.overlap.at(row, col) - diagonal).norm() < TOL);
+                assert!((free.hamiltonian.at(row, col) - diagonal * energy).norm() < TOL);
+            }
+        }
+
+        // Exclude one sphere to exercise the finite-G overlap and kinetic terms.
+        // Zero muffin-tin blocks isolate the interstitial matrix.
+        let position = [0.2, 0.3, -0.1].map(Bohr);
+        let radius = Bohr(0.8);
+        let geometry = InterstitialGeometry::new(
+            volume,
+            vec![Sphere {
+                center: position,
+                radius,
+            }],
+        )
+        .unwrap();
+        let channels = Kappa::new(-1).unwrap().channels().collect::<Vec<_>>();
+        let zero = Complex64::default();
+        let augmentation = SpinorPlaneWaveAugmentation {
+            channels: channels.clone(),
+            coefficients: [
+                vec![[zero; 2]; channels.len()],
+                vec![[zero; 2]; channels.len()],
+            ],
+        };
+        compiled.layout = SpinorBasisLayout::new(waves.len(), vec![SpinorSiteLayout::default()]);
+        compiled.site_geometry = vec![ApwSiteGeometry { position, radius }];
+        compiled.site_augmentations = vec![vec![augmentation; waves.len()]];
+        let zero_site = site_h(2 * channels.len(), |_, _| zero);
+        let sites = [SpinorSiteOperatorBlocks {
+            channels,
+            overlap: zero_site.clone(),
+            hamiltonian: zero_site,
+        }];
+        let g = [1, -2, 0];
+        let [v0, bx, by, bz] = [
+            Complex64::new(0.13, -0.07),
+            Complex64::new(0.31, 0.11),
+            Complex64::new(-0.19, 0.23),
+            Complex64::new(0.17, 0.29),
+        ];
+        let field = |uniform, finite| {
+            InterstitialPotential::new([([0; 3], Complex64::new(uniform, 0.0)), (g, finite)])
+                .unwrap()
+        };
+        let potential = InterstitialPauliPotential::new(
+            field(0.0, v0),
+            field(0.20, bx),
+            field(-0.30, by),
+            field(0.0, bz),
+        );
+        let problem = assemble_spinor_compiled(&compiled, &geometry, &potential, &sites).unwrap();
+
+        let a = c / (2.0 * c * c + e_x);
+        let b = 2.0 * c / (2.0 * c * c + e_y);
+        let norm = ((1.0 + a * a) * (1.0 + b * b)).sqrt().recip();
+        let theta = geometry
+            .coefficient(g.map(|x| InverseBohr(f64::from(x))))
+            .unwrap();
+        // The lower-component factors are a sigma_x and b sigma_y.
+        // sigma_x sigma_y = i sigma_z; sigma_x (B dot sigma) sigma_y
+        // = Bx sigma_y + By sigma_x - i Bz I.
+        let iab = Complex64::new(0.0, a * b);
+        let spin_overlap = [[1.0 + iab, zero], [zero, 1.0 - iab]];
+        let transformed_x = bx - a * b * by;
+        let transformed_y = by - a * b * bx;
+        let magnetic = [
+            [
+                bz + iab * bz,
+                transformed_x - Complex64::i() * transformed_y,
+            ],
+            [
+                transformed_x + Complex64::i() * transformed_y,
+                -bz + iab * bz,
+            ],
+        ];
+        for left_spin in 0..2 {
+            for right_spin in 0..2 {
+                let row = compiled.layout.plane_wave_index(left_spin, 0).unwrap();
+                let col = compiled.layout.plane_wave_index(right_spin, 1).unwrap();
+                let d = norm * spin_overlap[left_spin][right_spin];
+                let s_ref = theta * d;
+                let h_ref =
+                    0.5 * (e_x + e_y) * s_ref + v0 * d + norm * magnetic[left_spin][right_spin];
+                assert!((problem.overlap.at(row, col) - s_ref).norm() < TOL);
+                assert!((problem.overlap.at(col, row) - s_ref.conj()).norm() < TOL);
+                assert!((problem.hamiltonian.at(row, col) - h_ref).norm() < TOL);
+                assert!((problem.hamiltonian.at(col, row) - h_ref.conj()).norm() < TOL);
+            }
+        }
+        let h_transverse = Complex64::new(0.20 * (1.0 - a * a) / (1.0 + a * a), 0.30);
+        assert!((problem.hamiltonian.at(0, 2) - h_transverse).norm() < TOL);
     }
 
     #[test]
@@ -1355,6 +1516,7 @@ mod tests {
         let up = [Complex64::new(0.4, -0.1), Complex64::new(0.1, 0.0)];
         let down = [Complex64::new(-0.2, 0.3), Complex64::new(0.0, 0.05)];
         let compiled = SpinorCompiledBasis {
+            relativity: SpinorRelativity::Sra,
             layout: SpinorBasisLayout::new(1, vec![SpinorSiteLayout::default()]),
             plane_waves: vec![wave],
             site_augmentations: vec![vec![SpinorPlaneWaveAugmentation {
@@ -1387,7 +1549,7 @@ mod tests {
             hamiltonian,
         };
         let potential = InterstitialPauliPotential::default();
-        let problem = assemble_sra_spinor_compiled(
+        let problem = assemble_spinor_compiled(
             &compiled,
             &geometry,
             &potential,
@@ -1419,7 +1581,7 @@ mod tests {
             hamiltonian: site.hamiltonian.clone(),
         };
         assert_eq!(
-            assemble_sra_spinor_compiled(&compiled, &geometry, &potential, &[wrong_channels],),
+            assemble_spinor_compiled(&compiled, &geometry, &potential, &[wrong_channels],),
             Err(LapwError::Operator(OperatorError::SpinorChannelLayout {
                 site: 0,
                 plane_wave: 0,

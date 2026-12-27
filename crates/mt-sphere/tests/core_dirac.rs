@@ -4,6 +4,7 @@ use muffintin_sphere::{
     EnergyBracket, SPEX_SPEED_OF_LIGHT, ValenceDiracSpec, solve_core_dirac,
     solve_core_dirac_with_action, solve_valence_dirac,
 };
+use muffintin_sphere::DiracLocalOrbitalConfinement::LargeValueAndSlope;
 
 fn extended_mesh(first: f64, last: f64, increment: f64) -> ExponentialMesh {
     let count = ((last / first).ln() / increment).ceil() as usize + 1;
@@ -463,10 +464,11 @@ fn analytic_second_derivative_matches_phase_aligned_centered_difference() {
 #[test]
 fn sra_hdlo_is_confined_normalized_and_retains_its_small_component() {
     let (mesh, _, solution) = valence_fixture(-0.3);
-    let hdlo = solution.sra_hdlo(&mesh).unwrap();
+    let hdlo = solution.hdlo(&mesh, LargeValueAndSlope).unwrap();
     assert_eq!(hdlo.kappa, solution.kappa);
-    assert!(hdlo.boundary.value.abs() <= 1.0e-10);
-    assert!(hdlo.boundary.derivative.abs() <= 1.0e-10);
+    let boundary = hdlo.boundary.sra_large_component();
+    assert!(boundary.value.abs() <= 1.0e-10);
+    assert!(boundary.derivative.abs() <= 1.0e-10);
     let density: Vec<f64> = hdlo
         .p
         .iter()
@@ -482,12 +484,13 @@ fn distinct_energy_p_half_sra_local_orbital_is_confined_and_four_component_norma
     let kappa = Kappa::new(1).unwrap();
     let (mesh, _, base) = valence_fixture_for_kappa(-0.3, kappa);
     let (_, _, raw) = valence_fixture_for_kappa(0.4, kappa);
-    let local = base.sra_local_orbital(&raw, &mesh).unwrap();
+    let local = base.local_orbital(&raw, &mesh, LargeValueAndSlope).unwrap();
 
     assert_eq!(local.energy, raw.energy);
     assert_eq!(local.kappa, kappa);
-    assert!(local.boundary.value.abs() <= 1.0e-10);
-    assert!(local.boundary.derivative.abs() <= 1.0e-10);
+    let boundary = local.boundary.sra_large_component();
+    assert!(boundary.value.abs() <= 1.0e-10);
+    assert!(boundary.derivative.abs() <= 1.0e-10);
     let coefficients = local.coefficients;
     let p_boundary = coefficients.normalization_scale
         * (raw.boundary.p
@@ -515,8 +518,10 @@ fn distinct_lo_energy_changes_the_p_half_local_orbital() {
     let (mesh, _, base) = valence_fixture_for_kappa(-0.3, kappa);
     let (_, _, raw_low) = valence_fixture_for_kappa(0.1, kappa);
     let (_, _, raw_high) = valence_fixture_for_kappa(1.2, kappa);
-    let low = base.sra_local_orbital(&raw_low, &mesh).unwrap();
-    let high = base.sra_local_orbital(&raw_high, &mesh).unwrap();
+    let low = base.local_orbital(&raw_low, &mesh, LargeValueAndSlope).unwrap();
+    let high = base
+        .local_orbital(&raw_high, &mesh, LargeValueAndSlope)
+        .unwrap();
     let overlap_samples: Vec<f64> = low
         .p
         .iter()
@@ -537,21 +542,21 @@ fn distinct_energy_sra_local_orbital_rejects_incompatible_inputs() {
 
     let (_, _, wrong_kappa) = valence_fixture_for_kappa(0.4, Kappa::new(-1).unwrap());
     assert!(matches!(
-        base.sra_local_orbital(&wrong_kappa, &mesh),
+        base.local_orbital(&wrong_kappa, &mesh, LargeValueAndSlope),
         Err(DiracError::LocalOrbitalKappaMismatch { base: 1, raw: -1 })
     ));
 
     let mut wrong_speed = raw.clone();
     wrong_speed.speed_of_light = 40.0;
     assert!(matches!(
-        base.sra_local_orbital(&wrong_speed, &mesh),
+        base.local_orbital(&wrong_speed, &mesh, LargeValueAndSlope),
         Err(DiracError::LocalOrbitalSpeedOfLightMismatch { base: _, raw: 40.0 })
     ));
 
     let shorter_mesh =
         ExponentialMesh::new(mesh.first(), mesh.increment(), mesh.len() - 1).unwrap();
     assert!(matches!(
-        base.sra_local_orbital(&raw, &shorter_mesh),
+        base.local_orbital(&raw, &shorter_mesh, LargeValueAndSlope),
         Err(DiracError::LocalOrbitalSampleCountMismatch {
             field: "base.p",
             mesh: expected,
@@ -566,7 +571,7 @@ fn distinct_energy_sra_local_orbital_rejects_incompatible_inputs() {
     )
     .unwrap();
     assert!(matches!(
-        base.sra_local_orbital(&raw, &shifted_mesh),
+        base.local_orbital(&raw, &shifted_mesh, LargeValueAndSlope),
         Err(DiracError::LocalOrbitalBoundaryRadiusMismatch {
             field: "base.boundary",
             mesh: expected,
@@ -575,7 +580,7 @@ fn distinct_energy_sra_local_orbital_rejects_incompatible_inputs() {
     ));
 
     assert!(matches!(
-        base.sra_local_orbital(&base, &mesh),
+        base.local_orbital(&base, &mesh, LargeValueAndSlope),
         Err(DiracError::LocalOrbitalEnergyNotDistinct { energy: -0.3 })
     ));
 }

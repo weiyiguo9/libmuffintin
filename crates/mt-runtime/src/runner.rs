@@ -20,8 +20,8 @@ use crate::{
     ChannelEnergyGenerator, ChannelIdentity, ChannelProvenance, ChannelRecipeArtifact,
     ChannelTreatment, CompiledChannelRecipe, CompiledSiteRecipe, ExchangeCorrelation,
     ExternalChannelRecipe, Input, InputError, KMesh, Mixing, NoncollinearXcRoute, Occupations,
-    RecipeSite, Relativity, Task, compile_channel_recipe, parse_channel_recipe_toml,
-    parse_input_toml,
+    RecipeSite, Relativity, SpinorApproximation, Task, compile_channel_recipe,
+    parse_channel_recipe_toml, parse_input_toml,
 };
 
 /// A source reference resolved against the workflow's stable task order.
@@ -451,7 +451,10 @@ pub(crate) fn scf_config(
                 window: FirstVariationWindow::new(band_window[0], band_window[1])
                     .expect("validated runtime second-variation window is nonempty"),
             },
-            Relativity::SpinorFirstVariation {} => ScfRelativity::SpinorFirstVariation,
+            Relativity::SpinorFirstVariation { approximation } => match approximation {
+                SpinorApproximation::Sra => ScfRelativity::SpinorFirstVariation,
+                SpinorApproximation::Fra => ScfRelativity::FraFirstVariation,
+            },
         },
         convergence: ScfConvergence {
             energy_tolerance: Hartree(convergence.energy_tolerance),

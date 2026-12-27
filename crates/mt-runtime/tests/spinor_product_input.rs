@@ -477,7 +477,12 @@ fn physical_pq_matches_independent_dirac_materialization() {
         "physical Q must not be omitted"
     );
 
-    let independent_lo = base.sra_hdlo(mesh).unwrap();
+    let independent_lo = base
+        .hdlo(
+            mesh,
+            muffintin_sphere::DiracLocalOrbitalConfinement::LargeValueAndSlope,
+        )
+        .unwrap();
     let emitted_lo = find_radial(&input, 1, SPINOR_RADIAL_LO0);
     assert!(samples_close(&emitted_lo.samples.large, &independent_lo.p));
     assert!(samples_close(&emitted_lo.samples.small, &independent_lo.q));

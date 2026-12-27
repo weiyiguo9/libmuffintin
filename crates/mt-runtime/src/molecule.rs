@@ -145,7 +145,7 @@ fn build_geometry(
         return Err(MoleculeStartError::InvalidRadialMesh);
     }
     let radial_equation = match relativity {
-        Relativity::SpinorFirstVariation {} => RadialEquationTag::FullyRelativisticDirac,
+        Relativity::SpinorFirstVariation { .. } => RadialEquationTag::FullyRelativisticDirac,
         Relativity::Scalar {} | Relativity::SocSecondVariation { .. } => {
             RadialEquationTag::ScalarKoellingHarmon
         }
@@ -162,7 +162,7 @@ fn build_geometry(
             muffin_tin_radius: molecule.muffin_tin_radius,
         })
         .collect::<Vec<_>>();
-    let spins = if matches!(relativity, Relativity::SpinorFirstVariation {}) {
+    let spins = if radial_equation == RadialEquationTag::FullyRelativisticDirac {
         vec![RadialBasisSpinV2::Up, RadialBasisSpinV2::Down]
     } else {
         vec![RadialBasisSpinV2::Scalar]
@@ -350,7 +350,13 @@ mod tests {
 
     #[test]
     fn spinor_molecule_geometry_has_the_exact_up_down_radial_pair() {
-        let geometry = build_geometry(&source(), Relativity::SpinorFirstVariation {}).unwrap();
+        let geometry = build_geometry(
+            &source(),
+            Relativity::SpinorFirstVariation {
+                approximation: crate::SpinorApproximation::Sra,
+            },
+        )
+        .unwrap();
         assert_eq!(geometry.radial_basis.len(), 4);
         assert_eq!(
             geometry

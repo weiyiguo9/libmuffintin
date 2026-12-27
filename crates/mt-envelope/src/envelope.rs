@@ -47,6 +47,43 @@ impl PlaneWave {
     }
 }
 
+/// Positive-energy Dirac spinors for one spatial plane wave.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DiracPlaneWave {
+    /// Two incident spin columns, each ordered as upper up/down, lower up/down.
+    /// Each column has unit norm before multiplication by the spatial wave.
+    pub spinors: [[Complex64; 4]; 2],
+    /// Kinetic energy in Hartree, with the electron rest energy subtracted.
+    pub kinetic_energy: f64,
+}
+
+impl DiracPlaneWave {
+    /// Use the same positive speed of light in atomic units as the radial solver.
+    pub fn new(wave: &PlaneWave, speed_of_light: f64) -> Self {
+        let q = wave.q_norm.get();
+        let (denominator, normalization) = dirac_plane_wave_scales(q / speed_of_light);
+        let [x, y, z] = wave
+            .q
+            .map(|component| (component.get() / speed_of_light) / denominator * normalization);
+        let upper = Complex64::from(normalization);
+        let zero = Complex64::default();
+        Self {
+            spinors: [
+                [upper, zero, z.into(), Complex64::new(x, y)],
+                [zero, upper, Complex64::new(x, -y), (-z).into()],
+            ],
+            kinetic_energy: (q / denominator) * q,
+        }
+    }
+}
+
+/// Denominator of the lower-to-upper component ratio and spinor normalization.
+pub(crate) fn dirac_plane_wave_scales(q_over_c: f64) -> (f64, f64) {
+    let denominator = 1.0 + q_over_c.hypot(1.0);
+    let ratio = q_over_c / denominator;
+    (denominator, (1.0 + ratio * ratio).sqrt().recip())
+}
+
 /// Owned plane-wave set for one envelope.
 ///
 /// v0.2 has this concrete envelope only. There is no envelope trait family.

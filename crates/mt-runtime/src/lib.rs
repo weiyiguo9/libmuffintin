@@ -84,7 +84,8 @@ pub use input::{
     BandPathPoint, Basis, BasisEnvelope, BasisEnvelopeKind, Convergence, EnergyWindow,
     ExchangeCorrelation, INPUT_FORMAT, INPUT_VERSION, Input, KMesh, Mixing, MoleculeAtom,
     MoleculeBoundary, MoleculeCellShape, MoleculeFreeAtom, MoleculeInput, NoncollinearXcRoute,
-    Occupations, Relativity, Symmetry, Task, TaskKind, Workflow, input_to_toml, parse_input_toml,
+    Occupations, Relativity, SpinorApproximation, Symmetry, Task, TaskKind, Workflow, input_to_toml,
+    parse_input_toml,
 };
 pub use isdf_exchange::{
     GammaExchangeTreatment, IsdfExchangeBandMatrix, IsdfExchangeError, IsdfExchangeResult,

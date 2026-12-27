@@ -13,7 +13,68 @@ use muffintin_core::Hartree;
 use muffintin_dft::{NoncollinearXcRoute as DftNoncollinearXcRoute, XcFunctional};
 use muffintin_io::CheckpointFile;
 
-use common::{supported_checkpoint, supported_input};
+use common::{FixtureDirectory, supported_checkpoint, supported_input};
+
+#[test]
+fn fra_first_variation_runs_shifted_scf_and_frozen_bands() {
+    use muffintin::{
+        CheckpointPhysics, CheckpointPhysicsError, Relativity, SpinorApproximation, prepare_dft_scf,
+    };
+    use muffintin_dft::{BandPathPoint, BandPathRequest, ScfRelativity, electron_count};
+    use muffintin_io::{RadialEquationTag, checkpoint_to_toml};
+
+    let mut input = supported_input();
+    let Task::DftScf {
+        k_mesh, relativity, ..
+    } = input.task.get_mut("scf").unwrap()
+    else {
+        unreachable!()
+    };
+    k_mesh.shift = [0.25, 0.0, 0.0];
+    *relativity = Relativity::SpinorFirstVariation {
+        approximation: SpinorApproximation::Fra,
+    };
+    let mut checkpoint = supported_checkpoint();
+    checkpoint.geometry.sites[0].spins[0].radial_equation =
+        RadialEquationTag::FullyRelativisticDirac;
+    let folder = FixtureDirectory::new();
+    let path = folder.root().join("input.toml");
+    let toml = input_to_toml(&input).unwrap();
+    assert!(toml.contains("approximation = \"fra\""));
+    std::fs::write(&path, toml).unwrap();
+    std::fs::write(
+        folder.root().join("data/checkpoint.toml"),
+        checkpoint_to_toml(&checkpoint).unwrap(),
+    )
+    .unwrap();
+
+    let plan = prepare_dft_scf(path).unwrap();
+    let result = plan.session().unwrap().run().unwrap();
+    assert_eq!(result.state.relativity, ScfRelativity::FraFirstVariation);
+    assert_eq!(result.state.iterations(), 2);
+    assert!((electron_count(&result.state.density).unwrap() - 1.0).abs() < 1.0e-9);
+    let bands = result
+        .band_path(&BandPathRequest {
+            bands: 2,
+            points: vec![
+                BandPathPoint {
+                    label: "G".into(),
+                    k: [0.0; 3],
+                },
+                BandPathPoint {
+                    label: "X".into(),
+                    k: [0.5, 0.0, 0.0],
+                },
+            ],
+        })
+        .unwrap();
+    assert_eq!(bands.points.len(), 2);
+    let physics = CheckpointPhysics::new(plan.checkpoint()).unwrap();
+    assert!(matches!(
+        physics.spinor_product_input(plan.config(), [0.0; 3]),
+        Err(CheckpointPhysicsError::SpinorProductRejectsFra)
+    ));
+}
 
 #[test]
 fn single_dft_scf_config_rejects_zero_scf_tasks() {

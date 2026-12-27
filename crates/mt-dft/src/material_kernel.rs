@@ -38,7 +38,7 @@ use muffintin_core::{
     InterstitialGeometry, InverseBohr, Kappa, LatticeError, MeshError, ReciprocalLattice,
 };
 use muffintin_coulomb::StaticCoreExchangeMode;
-use muffintin_envelope::{PlaneWave, PlaneWaveEnvelope};
+use muffintin_envelope::{PlaneWave, PlaneWaveEnvelope, SpinorRelativity};
 use muffintin_operators::lapw::{
     Collinear, GeneralizedEigensolution, InterstitialPotential, LapwEigenproblem, LapwError,
 };
@@ -1524,8 +1524,22 @@ impl MaterialKernel {
         {
             return Err(MaterialKernelError::InvalidKPointWeights);
         }
-        if relativity == ScfRelativity::SpinorFirstVariation {
-            return self.solve_spinor_points(potential, basis, points, weights, core_orthogonal);
+        if relativity.is_spinor_first_variation() {
+            let mode = if relativity == ScfRelativity::FraFirstVariation {
+                SpinorRelativity::Fra {
+                    speed_of_light: self.speed_of_light,
+                }
+            } else {
+                SpinorRelativity::Sra
+            };
+            return self.solve_spinor_points(
+                potential,
+                basis,
+                points,
+                weights,
+                core_orthogonal,
+                mode,
+            );
         }
         self.require_collinear_route(potential)?;
         let site_inputs = self.scalar_site_inputs(potential, basis)?;
@@ -1656,7 +1670,9 @@ impl MaterialKernel {
                     let end = states.len();
                     (split, start..end, start..end, second.eigenvalues)
                 }
-                ScfRelativity::SpinorFirstVariation => unreachable!(),
+                ScfRelativity::SpinorFirstVariation | ScfRelativity::FraFirstVariation => {
+                    unreachable!()
+                }
             };
             debug_assert!(states.len() > state_start);
             solved_points.push(CheckpointKPoint {
@@ -1688,6 +1704,7 @@ impl MaterialKernel {
         points: &[[f64; 3]],
         weights: &[f64],
         core_orthogonal: &[CoreShellOrbitals],
+        relativity: SpinorRelativity,
     ) -> Result<CheckpointBandSolution, MaterialKernelError> {
         let site_inputs = self.spinor_site_inputs(potential, basis)?;
         let interstitial = potential.to_lapw_interstitial()?;
@@ -1696,13 +1713,14 @@ impl MaterialKernel {
         for (&k, &weight) in points.iter().zip(weights) {
             let envelope = self.plane_wave_envelope(k, basis.plane_wave_cutoff)?;
             let spinor_basis = if core_orthogonal.is_empty() {
-                build_spinor_iteration_basis(&envelope, &self.geometry, &site_inputs)?
+                build_spinor_iteration_basis(&envelope, &self.geometry, &site_inputs, relativity)?
             } else {
                 crate::build_frozen_core_orthogonal_spinor_iteration_basis(
                     &envelope,
                     &self.geometry,
                     &site_inputs,
                     core_orthogonal,
+                    relativity,
                 )?
             };
             let solved = solve_spinor_k_point(
@@ -1795,7 +1813,7 @@ impl MaterialKernel {
         Ok(Collinear::new(build_spin(0)?, build_spin(1)?))
     }
 
-    /// Assemble the current local Hamiltonian in a retained SRA basis and
+    /// Assemble the current local Hamiltonian in a retained spinor basis and
     /// subtract its stored H0. Radials and core constraints remain unchanged;
     /// the result can be mixed with exchange in that same physical basis.
     pub fn spinor_local_potential_feedback(
@@ -1833,7 +1851,7 @@ impl MaterialKernel {
                     &basis.compiled,
                     &sites,
                 )?;
-                let current = muffintin_operators::lapw::assemble_sra_spinor_compiled(
+                let current = muffintin_operators::lapw::assemble_spinor_compiled(
                     &basis.compiled,
                     &self.geometry,
                     &interstitial,
@@ -1946,7 +1964,7 @@ impl MaterialKernel {
         for recipe in spectral {
             let resolved = match recipe.generator {
                 LinearizationEnergyGenerator::BandCog
-                    if relativity == ScfRelativity::SpinorFirstVariation
+                    if relativity.is_spinor_first_variation()
                         && matches!(recipe.identity, ScfChannelIdentity::ScalarL { .. }) =>
                 {
                     let l = channel_l(recipe.identity);
@@ -2050,7 +2068,7 @@ impl MaterialKernel {
                     continue;
                 }
                 let projections_overlap = match relativity {
-                    ScfRelativity::SpinorFirstVariation => {
+                    ScfRelativity::SpinorFirstVariation | ScfRelativity::FraFirstVariation => {
                         let current = channel_kappas(recipe.identity)?
                             .into_iter()
                             .collect::<BTreeSet<_>>();

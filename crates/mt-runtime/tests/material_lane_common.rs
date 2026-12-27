@@ -66,13 +66,13 @@ impl From<CheckpointPhysicsError> for MaterialLaneError {
     }
 }
 
-/// Reject scalar Koelling–Harmon and SOC second variation.
+/// The material product fixture requires SRA.
 pub fn require_spinor_first_variation(config: &ScfConfig) -> Result<(), MaterialLaneError> {
     match config.relativity {
         ScfRelativity::SpinorFirstVariation => Ok(()),
-        ScfRelativity::Scalar | ScfRelativity::SocSecondVariation { .. } => {
-            Err(MaterialLaneError::Relativity)
-        }
+        ScfRelativity::Scalar
+        | ScfRelativity::SocSecondVariation { .. }
+        | ScfRelativity::FraFirstVariation => Err(MaterialLaneError::Relativity),
     }
 }
 

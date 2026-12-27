@@ -6,14 +6,14 @@ use crate::{
 };
 use muffintin_core::{Bohr, ExponentialMesh, Hartree, InterstitialGeometry, Kappa, KappaError};
 use muffintin_envelope::{
-    BasisError, Provenance, SpinorBasisSite, SpinorBasisSpec, SpinorCompiledBasis,
+    BasisError, SpinorBasisSite, SpinorBasisSpec, SpinorCompiledBasis, SpinorRelativity,
     SpinorSiteLayout, compile_spinor,
 };
 use muffintin_operators::lapw::{InterstitialPauliPotential, PlaneWaveEnvelope};
 use muffintin_sphere::{
-    DiracError, DiracLocalOrbital, DiracSecondEnergyDerivative, RadialComponents,
-    RadialIntegralError, RadialIntegralKernel, ValenceDiracSolution, ValenceDiracSpec,
-    radial_integral, solve_valence_dirac,
+    DiracError, DiracLocalOrbital, DiracLocalOrbitalConfinement, DiracSecondEnergyDerivative,
+    RadialComponents, RadialIntegralError, RadialIntegralKernel, ValenceDiracSolution,
+    ValenceDiracSpec, radial_integral, solve_valence_dirac,
 };
 use muffintin_sphere::{SphereFieldError, SphereOrbitalError, SpinorSphereOrbital};
 use muffintin_tensor::{Axis, DenseHermitianMatrix, TensorError};
@@ -110,7 +110,7 @@ pub struct SpinorRadialSite {
     pub local_orbitals: Vec<Vec<BuiltSpinorLocalOrbital>>,
 }
 
-/// Compiled SRA envelope plus mandatory four-component muffin-tin data.
+/// Compiled spinor envelope plus mandatory four-component muffin-tin data.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SpinorIterationBasis {
     pub basis_spec: SpinorBasisSpec,
@@ -122,12 +122,13 @@ pub struct SpinorIterationBasis {
     pub core_orthogonalization: Option<crate::SpinorCoreOrthogonalization>,
 }
 
-/// Build signed-`kappa` Dirac radials, typed LOs, the compiled SRA spinor
+/// Build signed-`kappa` Dirac radials, typed LOs, the compiled spinor
 /// basis, and the reference muffin-tin Hamiltonians for one iteration.
 pub fn build_spinor_iteration_basis(
     envelope: &PlaneWaveEnvelope,
     geometry: &InterstitialGeometry,
     sites: &[SpinorSiteInput],
+    relativity: SpinorRelativity,
 ) -> Result<SpinorIterationBasis, SpinorBuilderError> {
     if sites.len() != geometry.spheres().len() {
         return Err(SpinorBuilderError::SiteCount {
@@ -135,20 +136,21 @@ pub fn build_spinor_iteration_basis(
             actual: sites.len(),
         });
     }
+    let confinement = match relativity {
+        SpinorRelativity::Sra => DiracLocalOrbitalConfinement::LargeValueAndSlope,
+        SpinorRelativity::Fra { .. } => DiracLocalOrbitalConfinement::Components,
+    };
     let built = sites
         .iter()
         .enumerate()
-        .map(|(site, input)| build_site(site, input))
+        .map(|(site, input)| build_site(site, input, confinement))
         .collect::<Result<Vec<_>, _>>()?;
-    let basis_spec = SpinorBasisSpec {
-        envelope: envelope.clone(),
-        sites: built.iter().map(|site| site.basis.clone()).collect(),
-        cell_volume: geometry.cell_volume(),
-        provenance: Provenance {
-            recipe: Some("spinor-lapw".to_owned()),
-            reference: Some("SRA first variation: 2c interstitial and 4c muffin tins".to_owned()),
-        },
-    };
+    let basis_spec = muffintin_operators::recipes::spinor_lapw(
+        envelope.clone(),
+        geometry.cell_volume(),
+        built.iter().map(|site| site.basis.clone()).collect(),
+        relativity,
+    );
     let compiled = compile_spinor(&basis_spec)?;
     for (site, (compiled_site, sphere)) in compiled
         .site_geometry
@@ -192,7 +194,7 @@ pub fn solve_spinor_k_point(
         &basis.compiled,
         &basis.full_spinor_sites,
     )?;
-    let eigenproblem = muffintin_operators::lapw::assemble_sra_spinor_compiled(
+    let eigenproblem = muffintin_operators::lapw::assemble_spinor_compiled(
         &basis.compiled,
         geometry,
         interstitial,
@@ -227,7 +229,11 @@ struct BuiltSite {
     full: FullSpinorSiteInput,
 }
 
-fn build_site(site: usize, input: &SpinorSiteInput) -> Result<BuiltSite, SpinorBuilderError> {
+fn build_site(
+    site: usize,
+    input: &SpinorSiteInput,
+    confinement: DiracLocalOrbitalConfinement,
+) -> Result<BuiltSite, SpinorBuilderError> {
     if input.mesh.last() != input.radius {
         return Err(SpinorBuilderError::MeshRadius {
             site,
@@ -324,23 +330,24 @@ fn build_site(site: usize, input: &SpinorSiteInput) -> Result<BuiltSite, SpinorB
                 )?;
                 BuiltSpinorLocalOrbital {
                     request: request.clone(),
-                    orbital: base.sra_local_orbital(&raw, &input.mesh)?,
+                    orbital: base.local_orbital(&raw, &input.mesh, confinement)?,
                     origin: SpinorLocalOrbitalOrigin::DistinctEnergy(Box::new(raw)),
                 }
             }
             SpinorLocalOrbitalRequest::Hdlo { .. } => BuiltSpinorLocalOrbital {
                 request: request.clone(),
-                orbital: base.sra_hdlo(&input.mesh)?,
+                orbital: base.hdlo(&input.mesh, confinement)?,
                 origin: SpinorLocalOrbitalOrigin::Hdlo(base.second_energy_derivative.clone()),
             },
             SpinorLocalOrbitalRequest::BoundCore { energy, p, q, .. } => BuiltSpinorLocalOrbital {
                 request: request.clone(),
-                orbital: base.sra_bound_core_local_orbital(
+                orbital: base.bound_core_local_orbital(
                     &input.mesh,
                     &input.spherical_potential,
                     *energy,
                     p,
                     q,
+                    confinement,
                 )?,
                 origin: SpinorLocalOrbitalOrigin::BoundCore {
                     energy: *energy,
@@ -595,6 +602,8 @@ fn radial_shell_matrices(
             potential[right * dimension + left] = v;
         }
     }
+    // Both routes use the symmetrized volume form. In FRA the matched
+    // envelope and confined local orbitals have no P or Q jump to correct.
     let mut central_hamiltonian = vec![0.0; dimension * dimension];
     for left in 0..dimension {
         for right in left..dimension {
@@ -836,8 +845,13 @@ mod tests {
     #[test]
     fn signed_kappa_energies_remain_distinct_and_keep_p_half_los() {
         let mesh = mesh();
-        let built =
-            build_spinor_iteration_basis(&envelope(), &geometry(&mesh), &[input(&mesh)]).unwrap();
+        let built = build_spinor_iteration_basis(
+            &envelope(),
+            &geometry(&mesh),
+            &[input(&mesh)],
+            SpinorRelativity::Sra,
+        )
+        .unwrap();
         let radial = &built.radial_sites[0];
         assert_eq!(
             radial
@@ -849,10 +863,11 @@ mod tests {
         );
         assert_eq!(radial.local_orbitals[2].len(), 2);
         assert!(radial.local_orbitals[2].iter().all(|local| {
+            let boundary = local.orbital.boundary.sra_large_component();
             local.orbital.kappa.get() == 1
                 && local.orbital.q.iter().any(|value| value.abs() > 0.0)
-                && local.orbital.boundary.value.abs() < 1.0e-10
-                && local.orbital.boundary.derivative.abs() < 1.0e-10
+                && boundary.value.abs() < 1.0e-10
+                && boundary.derivative.abs() < 1.0e-10
         }));
         let expected_layout = SpinorSiteLayout::new(vec![
             (Kappa::new(-2).unwrap(), 0),
@@ -877,6 +892,34 @@ mod tests {
     }
 
     #[test]
+    fn fra_confines_both_components_of_lo_and_hdlo() {
+        let mesh = mesh();
+        let input = input(&mesh);
+        let relativity = SpinorRelativity::Fra {
+            speed_of_light: input.speed_of_light,
+        };
+        let built =
+            build_spinor_iteration_basis(&envelope(), &geometry(&mesh), &[input], relativity)
+                .unwrap();
+        let locals = &built.radial_sites[0].local_orbitals[2];
+        assert_eq!(locals.len(), 2);
+        for local in locals {
+            let orbital = &local.orbital;
+            let boundary = orbital.boundary;
+            assert!(
+                boundary.p.abs() <= 1.0e-10 && boundary.q.abs() <= 1.0e-10,
+                "{:?}: P(R)={}, Q(R)={}",
+                local.request,
+                boundary.p,
+                boundary.q
+            );
+            let norm =
+                radial_integral(&mesh, orbital, orbital, RadialIntegralKernel::Overlap).unwrap();
+            assert!((norm - 1.0).abs() < 2.0e-12);
+        }
+    }
+
+    #[test]
     fn duplicate_base_kappa_is_a_typed_error() {
         let mesh = mesh();
         let mut input = input(&mesh);
@@ -886,8 +929,13 @@ mod tests {
                 kappa: Kappa::new(-2).unwrap(),
                 energy: Hartree(0.31),
             });
-        let error =
-            build_spinor_iteration_basis(&envelope(), &geometry(&mesh), &[input]).unwrap_err();
+        let error = build_spinor_iteration_basis(
+            &envelope(),
+            &geometry(&mesh),
+            &[input],
+            SpinorRelativity::Sra,
+        )
+        .unwrap_err();
         assert!(matches!(
             error,
             SpinorBuilderError::DuplicateBaseLinearizationEnergy { site: 0, kappa: -2 }
@@ -901,8 +949,13 @@ mod tests {
         input
             .linearization_energies
             .retain(|parameter| parameter.kappa.get() != 1);
-        let error =
-            build_spinor_iteration_basis(&envelope(), &geometry(&mesh), &[input]).unwrap_err();
+        let error = build_spinor_iteration_basis(
+            &envelope(),
+            &geometry(&mesh),
+            &[input],
+            SpinorRelativity::Sra,
+        )
+        .unwrap_err();
         assert!(matches!(
             error,
             SpinorBuilderError::MissingBaseLinearizationEnergy {
@@ -918,8 +971,13 @@ mod tests {
         let mesh = mesh();
         let mut input = input(&mesh);
         input.linearization_energies[0].energy = Hartree(f64::NAN);
-        let error =
-            build_spinor_iteration_basis(&envelope(), &geometry(&mesh), &[input]).unwrap_err();
+        let error = build_spinor_iteration_basis(
+            &envelope(),
+            &geometry(&mesh),
+            &[input],
+            SpinorRelativity::Sra,
+        )
+        .unwrap_err();
         assert!(matches!(
             error,
             SpinorBuilderError::NonFiniteBaseLinearizationEnergy {
@@ -934,7 +992,13 @@ mod tests {
     fn spherical_reference_is_added_once_and_full_route_solves() {
         let mesh = mesh();
         let geometry = geometry(&mesh);
-        let built = build_spinor_iteration_basis(&envelope(), &geometry, &[input(&mesh)]).unwrap();
+        let built = build_spinor_iteration_basis(
+            &envelope(),
+            &geometry,
+            &[input(&mesh)],
+            SpinorRelativity::Sra,
+        )
+        .unwrap();
         let blocks = build_full_spinor_site_blocks(
             RelativisticSpinorRoute::FullFourComponentFirstVariation,
             &built.compiled,

@@ -6,13 +6,13 @@ use muffintin_core::{
 };
 use muffintin_envelope::{
     ApwBoundaryBasis, ApwSiteAugmentation, ApwSiteGeometry, BasisBlock, BasisSpec, Provenance,
-    SpinorApwMatch, SpinorBasisLayout, SpinorCompiledBasis, SpinorSiteLayout, compile,
-    match_apw_boundary, spinor_augmentation_coefficients,
+    SpinorApwMatch, SpinorBasisLayout, SpinorCompiledBasis, SpinorRelativity, SpinorSiteLayout,
+    compile, match_apw_boundary, spinor_augmentation_coefficients,
 };
 use muffintin_envelope::{PlaneWave, PlaneWaveEnvelope};
 use muffintin_operators::lapw::{
     InterstitialPauliPotential, InterstitialPotential, SiteOperatorBlocks,
-    SpinorSiteOperatorBlocks, assemble_compiled, assemble_sra_spinor_compiled,
+    SpinorSiteOperatorBlocks, assemble_compiled, assemble_spinor_compiled,
     solve_generalized_hermitian,
 };
 use muffintin_sphere::{BoundaryData, ValenceDiracSpec, solve_valence_dirac};
@@ -216,6 +216,7 @@ fn large_c_sra_reduces_to_two_frozen_scalar_blocks() {
         .collect::<Vec<_>>();
     let channels = spinor_augmentations[0].channels.clone();
     let spinor_compiled = SpinorCompiledBasis {
+        relativity: SpinorRelativity::Sra,
         layout: SpinorBasisLayout::new(waves.len(), vec![SpinorSiteLayout::default()]),
         plane_waves: waves.clone(),
         site_augmentations: vec![spinor_augmentations],
@@ -285,7 +286,7 @@ fn large_c_sra_reduces_to_two_frozen_scalar_blocks() {
         std::slice::from_ref(&scalar_site),
     )
     .unwrap();
-    let spinor_problem = assemble_sra_spinor_compiled(
+    let spinor_problem = assemble_spinor_compiled(
         &spinor_compiled,
         &geometry,
         &InterstitialPauliPotential::new(

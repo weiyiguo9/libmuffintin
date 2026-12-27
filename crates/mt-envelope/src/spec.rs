@@ -2,9 +2,10 @@
 
 use crate::{
     ApwBoundaryBasis, BasisError, BasisLayout, LocalOrbitalLayout, PlaneWaveAugmentation,
-    SpinorBasisLayout, SpinorPlaneWaveAugmentation, augmentation_coefficients, match_apw_boundary,
+    SpinorBasisLayout, SpinorPlaneWaveAugmentation, SpinorRelativity, augmentation_coefficients,
+    match_apw_boundary,
 };
-use crate::{PlaneWave, PlaneWaveEnvelope};
+use crate::{DiracPlaneWave, PlaneWave, PlaneWaveEnvelope};
 use muffintin_core::{Bohr, VolumeBohr3};
 
 /// Provenance for a basis specification or compiled result.
@@ -82,7 +83,7 @@ impl CompiledBasis {
     }
 }
 
-/// Host-side compiled spinor layout and SRA plane-wave augmentations.
+/// Host-side compiled spinor layout and plane-wave augmentations.
 ///
 /// `plane_waves` contains the spatial `G` list once.  The two global
 /// plane-wave columns for each entry are addressed by [`SpinorBasisLayout`]
@@ -90,6 +91,7 @@ impl CompiledBasis {
 /// columns for direct construction of a site projection.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SpinorCompiledBasis {
+    pub relativity: SpinorRelativity,
     pub layout: SpinorBasisLayout,
     pub plane_waves: Vec<PlaneWave>,
     pub site_augmentations: Vec<Vec<SpinorPlaneWaveAugmentation>>,
@@ -100,6 +102,20 @@ pub struct SpinorCompiledBasis {
 impl SpinorCompiledBasis {
     pub fn site_count(&self) -> usize {
         self.layout.site_count()
+    }
+
+    /// Physical FRA columns in the compiled G order. SRA uses the two
+    /// incident coefficients directly and needs no spinor transform.
+    pub fn dirac_plane_waves(&self) -> Option<Vec<DiracPlaneWave>> {
+        match self.relativity {
+            SpinorRelativity::Sra => None,
+            SpinorRelativity::Fra { speed_of_light } => Some(
+                self.plane_waves
+                    .iter()
+                    .map(|wave| DiracPlaneWave::new(wave, speed_of_light))
+                    .collect(),
+            ),
+        }
     }
 }
 

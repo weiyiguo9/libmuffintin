@@ -517,6 +517,10 @@ pub enum CheckpointPhysicsError {
     )]
     SpinorProductRejectsSocSecondVariation,
     #[error(
+        "spinor products require SRA; four-component FRA interstitial products are not implemented"
+    )]
+    SpinorProductRejectsFra,
+    #[error(
         "spinor product k-mesh, compiled bases, eigenvectors, energies, available-band counts, and k-q map must share one ordered k slice"
     )]
     SpinorProductKSliceMismatch,

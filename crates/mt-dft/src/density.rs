@@ -7,7 +7,7 @@ use muffintin_core::{
     ExponentialMesh, FourierLayout, InterstitialGeometry, Lm, MeshError, RelativisticChannel,
     lm_index,
 };
-use muffintin_envelope::{CompiledBasis, SpinorCompiledBasis};
+use muffintin_envelope::{CompiledBasis, DiracPlaneWave, SpinorCompiledBasis, SpinorRelativity};
 use muffintin_operators::{
     Collinear, CompiledSiteProjection, GeneralizedEigensolution, OperatorError,
 };
@@ -610,9 +610,10 @@ pub fn synthesize_second_variation_valence_density(
 /// Synthesize charge and Cartesian spin density from occupied full-spinor states.
 ///
 /// Site coefficients use the canonical [`CompiledSiteProjection`] and retain
-/// both `P` and `Q` sectors. Interstitial coefficients use the two Pauli rows
-/// `spin * n_G + G` directly. Every reciprocal difference must be present in
-/// `layout`; the final fields are explicitly Hermitianized before construction.
+/// both `P` and `Q` sectors. Interstitial coefficients use the Pauli rows
+/// directly in SRA and expand them in positive-energy Dirac waves in FRA.
+/// Charge adds both sectors, while FRA magnetization subtracts the lower
+/// sector. Every reciprocal difference must be present in `layout`.
 pub fn synthesize_full_spinor_valence_density(
     geometry: InterstitialGeometry,
     layout: FourierLayout,
@@ -654,7 +655,8 @@ pub fn synthesize_full_spinor_valence_density(
             // The pair density of two site orbitals does not depend on the
             // band, so contract the occupied bands into one site density
             // matrix element and project each orbital pair once.
-            let site_density = synthesize_spinor_site_density(site, &density_matrix)?;
+            let site_density =
+                synthesize_spinor_site_density(site, &density_matrix, k_point.compiled.relativity)?;
             for component in 0..4 {
                 merge_sphere_accumulator(
                     &mut muffin_tins[component][site_index],
@@ -662,7 +664,14 @@ pub fn synthesize_full_spinor_valence_density(
                 );
             }
         }
-        accumulate_spinor_interstitial(k_point, &layout, &mut interstitial, inverse_volume)?;
+        let dirac_waves = k_point.compiled.dirac_plane_waves();
+        accumulate_spinor_interstitial(
+            k_point,
+            dirac_waves.as_deref(),
+            &layout,
+            &mut interstitial,
+            inverse_volume,
+        )?;
     }
 
     let muffin_tins = muffin_tins
@@ -723,6 +732,7 @@ pub fn synthesize_full_spinor_valence_density(
 fn synthesize_spinor_site_density(
     site: &FullSpinorDensitySiteBasis,
     density_matrix: &ComplexTensor,
+    relativity: SpinorRelativity,
 ) -> Result<[BTreeMap<Lm, Vec<Complex64>>; 4], DensityError> {
     let contraction = &site.contraction;
     let orbital_count = site.orbitals.len();
@@ -734,6 +744,11 @@ fn synthesize_spinor_site_density(
         .flat_map_iter(|block| {
             let component = block / harmonic_count;
             let harmonic = block % harmonic_count;
+            let small_sign = if component == 0 {
+                1.0
+            } else {
+                crate::spinor::small_component_spin_sign(relativity)
+            };
             let mut values = vec![Complex64::default(); 2 * pair_count];
             for term in &contraction.terms[component][harmonic] {
                 let coefficient = density_matrix[term.left * orbital_count + term.right];
@@ -741,7 +756,7 @@ fn synthesize_spinor_site_density(
                     continue;
                 }
                 values[term.radial_pair] += coefficient * term.pp;
-                values[pair_count + term.radial_pair] += coefficient * term.qq;
+                values[pair_count + term.radial_pair] += small_sign * (coefficient * term.qq);
             }
             values
         })
@@ -1044,38 +1059,71 @@ fn full_spinor_coordinate_channels(
     Ok(result)
 }
 
+fn interstitial_spinor_band(
+    k_point: &FullSpinorKPoint<'_>,
+    dirac_waves: Option<&[DiracPlaneWave]>,
+    band: usize,
+) -> Vec<[Complex64; 4]> {
+    let n_g = k_point.compiled.layout.spatial_plane_wave_count();
+    let eigenvectors = &k_point.solution.eigenvectors;
+    (0..k_point.compiled.plane_waves.len())
+        .map(|row| {
+            let up = eigenvectors.at(row, band);
+            let down = eigenvectors.at(n_g + row, band);
+            if let Some(dirac_waves) = dirac_waves {
+                let [up_wave, down_wave] = dirac_waves[row].spinors;
+                std::array::from_fn(|component| {
+                    up_wave[component] * up + down_wave[component] * down
+                })
+            } else {
+                [up, down, Complex64::default(), Complex64::default()]
+            }
+        })
+        .collect()
+}
+
 #[cfg(not(feature = "fft-fftw"))]
 fn accumulate_spinor_interstitial(
     k_point: &FullSpinorKPoint<'_>,
+    dirac_waves: Option<&[DiracPlaneWave]>,
     layout: &FourierLayout,
     interstitial: &mut [Vec<Complex64>; 4],
     inverse_volume: f64,
 ) -> Result<(), DensityError> {
-    let n_g = k_point.compiled.layout.spatial_plane_wave_count();
+    let sectors = if dirac_waves.is_some() { 2 } else { 1 };
     for (band, &occupation) in k_point.occupations.iter().enumerate() {
         let state_weight = k_point.weight * occupation * inverse_volume;
         if state_weight == 0.0 {
             continue;
         }
+        let coefficients = interstitial_spinor_band(k_point, dirac_waves, band);
         for (left, left_wave) in k_point.compiled.plane_waves.iter().enumerate() {
-            let left_up = k_point.solution.eigenvectors.at(left, band).conj();
-            let left_down = k_point.solution.eigenvectors.at(n_g + left, band).conj();
+            let left_coefficients = coefficients[left].map(|value| value.conj());
             for (right, right_wave) in k_point.compiled.plane_waves.iter().enumerate() {
                 let difference = reciprocal_difference(right_wave.g.index, left_wave.g.index)?;
                 let position = layout
                     .index(difference)
                     .ok_or(DensityError::MissingReciprocalDifference { g: difference })?;
-                let right_up = k_point.solution.eigenvectors.at(right, band);
-                let right_down = k_point.solution.eigenvectors.at(n_g + right, band);
-                let up_up = left_up * right_up;
-                let down_down = left_down * right_down;
-                let up_down = left_up * right_down;
-                let down_up = left_down * right_up;
-                interstitial[0][position] += state_weight * (up_up + down_down);
-                interstitial[1][position] += state_weight * (up_down + down_up);
-                interstitial[2][position] += state_weight
-                    * (Complex64::new(0.0, -1.0) * up_down + Complex64::new(0.0, 1.0) * down_up);
-                interstitial[3][position] += state_weight * (up_up - down_down);
+                let right_coefficients = &coefficients[right];
+                for sector in 0..sectors {
+                    let up = 2 * sector;
+                    let down = up + 1;
+                    let up_up = left_coefficients[up] * right_coefficients[up];
+                    let down_down = left_coefficients[down] * right_coefficients[down];
+                    let up_down = left_coefficients[up] * right_coefficients[down];
+                    let down_up = left_coefficients[down] * right_coefficients[up];
+                    let spin_weight = if sector == 0 {
+                        state_weight
+                    } else {
+                        -state_weight
+                    };
+                    interstitial[0][position] += state_weight * (up_up + down_down);
+                    interstitial[1][position] += spin_weight * (up_down + down_up);
+                    interstitial[2][position] += spin_weight
+                        * (Complex64::new(0.0, -1.0) * up_down
+                            + Complex64::new(0.0, 1.0) * down_up);
+                    interstitial[3][position] += spin_weight * (up_up - down_down);
+                }
             }
         }
     }
@@ -1085,6 +1133,7 @@ fn accumulate_spinor_interstitial(
 #[cfg(feature = "fft-fftw")]
 fn accumulate_spinor_interstitial(
     k_point: &FullSpinorKPoint<'_>,
+    dirac_waves: Option<&[DiracPlaneWave]>,
     layout: &FourierLayout,
     interstitial: &mut [Vec<Complex64>; 4],
     inverse_volume: f64,
@@ -1093,7 +1142,6 @@ fn accumulate_spinor_interstitial(
     if plane_waves.is_empty() {
         return Ok(());
     }
-    let n_g = k_point.compiled.layout.spatial_plane_wave_count();
     let mut fft = DensityFft::new(plane_waves)?;
     if k_point
         .occupations
@@ -1107,15 +1155,22 @@ fn accumulate_spinor_interstitial(
         if state_weight == 0.0 {
             continue;
         }
-        let up = fft.orbital_samples(plane_waves, |row| {
-            k_point.solution.eigenvectors.at(row, band)
-        })?;
-        let down = fft.orbital_samples(plane_waves, |row| {
-            k_point.solution.eigenvectors.at(n_g + row, band)
-        })?;
+        let coefficients = interstitial_spinor_band(k_point, dirac_waves, band);
+        let up = fft.orbital_samples(plane_waves, |row| coefficients[row][0])?;
+        let down = fft.orbital_samples(plane_waves, |row| coefficients[row][1])?;
+        let lower = if dirac_waves.is_some() {
+            Some([
+                fft.orbital_samples(plane_waves, |row| coefficients[row][2])?,
+                fft.orbital_samples(plane_waves, |row| coefficients[row][3])?,
+            ])
+        } else {
+            None
+        };
         fft.accumulate_pauli_fields(
-            &up,
-            &down,
+            [&up, &down],
+            lower
+                .as_ref()
+                .map(|[up, down]| [up.as_slice(), down.as_slice()]),
             layout,
             interstitial,
             state_weight * inverse_volume,
@@ -1529,30 +1584,31 @@ impl DensityFft {
 
     fn accumulate_pauli_fields(
         &mut self,
-        up: &[Complex64],
-        down: &[Complex64],
+        [up, down]: [&[Complex64]; 2],
+        lower: Option<[&[Complex64]; 2]>,
         layout: &FourierLayout,
         interstitial: &mut [Vec<Complex64>; 4],
         scale: f64,
     ) -> Result<(), DensityError> {
         for component in 0..4 {
+            let pauli_product = |up: Complex64, down: Complex64| match component {
+                0 => up.norm_sqr() + down.norm_sqr(),
+                1 => 2.0 * (up.conj() * down).re,
+                2 => 2.0 * (up.conj() * down).im,
+                3 => up.norm_sqr() - down.norm_sqr(),
+                _ => unreachable!(),
+            };
+            let small_sign = if component == 0 { 1.0 } else { -1.0 };
             let samples = up
                 .iter()
                 .zip(down)
-                .map(|(&up, &down)| {
-                    let up_up = up.norm_sqr();
-                    let down_down = down.norm_sqr();
-                    let up_down = up.conj() * down;
-                    Complex64::new(
-                        match component {
-                            0 => up_up + down_down,
-                            1 => 2.0 * up_down.re,
-                            2 => 2.0 * up_down.im,
-                            3 => up_up - down_down,
-                            _ => unreachable!(),
-                        },
-                        0.0,
-                    )
+                .enumerate()
+                .map(|(index, (&up, &down))| {
+                    let mut value = pauli_product(up, down);
+                    if let Some([lower_up, lower_down]) = lower {
+                        value += small_sign * pauli_product(lower_up[index], lower_down[index]);
+                    }
+                    Complex64::new(value, 0.0)
                 })
                 .collect::<Vec<_>>();
             self.accumulate_samples(&samples, layout, &mut interstitial[component], scale)?;
@@ -1633,8 +1689,8 @@ fn accumulate_second_variation_interstitial_fft(
             point.solutions.down.eigenvectors.at(row, band)
         })?;
         fft.accumulate_pauli_fields(
-            &up,
-            &down,
+            [&up, &down],
+            None,
             layout,
             interstitial,
             state_weight * inverse_volume,
@@ -2490,7 +2546,7 @@ mod tests {
     }
 
     #[test]
-    fn full_spinor_interstitial_uses_two_component_pauli_density() {
+    fn full_spinor_interstitial_recovers_pauli_and_dirac_density() {
         let reciprocal = ReciprocalLattice::new([
             [InverseBohr(1.0), InverseBohr(0.0), InverseBohr(0.0)],
             [InverseBohr(0.0), InverseBohr(1.0), InverseBohr(0.0)],
@@ -2499,9 +2555,13 @@ mod tests {
         .unwrap();
         let vectors = reciprocal.enumerate(InverseBohr(0.0)).unwrap();
         let zero = vectors[0];
-        let compiled = SpinorCompiledBasis {
+        let mut compiled = SpinorCompiledBasis {
+            relativity: SpinorRelativity::Sra,
             layout: SpinorBasisLayout::new(1, Vec::new()),
-            plane_waves: vec![PlaneWave::new([InverseBohr(0.0); 3], zero)],
+            plane_waves: vec![PlaneWave::new(
+                [InverseBohr(0.0), InverseBohr(1.0), InverseBohr(0.0)],
+                zero,
+            )],
             site_augmentations: Vec::new(),
             site_geometry: Vec::new(),
             provenance: Provenance::default(),
@@ -2523,59 +2583,44 @@ mod tests {
             residuals: Vec::new(),
         };
         let volume = (2.0 * PI).powi(3);
-        let density = synthesize_full_spinor_valence_density(
-            InterstitialGeometry::new(VolumeBohr3(volume), Vec::new()).unwrap(),
-            FourierLayout::new(reciprocal, vectors).unwrap(),
-            &[],
-            &[FullSpinorKPoint {
-                weight: 1.0,
-                compiled: &compiled,
-                solution: &solution,
-                occupations: &[1.0],
-            }],
-        )
-        .unwrap();
+        let geometry = InterstitialGeometry::new(VolumeBohr3(volume), Vec::new()).unwrap();
+        let layout = FourierLayout::new(reciprocal, vectors).unwrap();
+        // The spin is parallel to p, so both Dirac sectors have sigma_y = +1.
+        // Their norm difference (beta Sigma_y) is c / sqrt(c² + p²).
+        for (relativity, spin_y) in [
+            (SpinorRelativity::Sra, 1.0),
+            (
+                SpinorRelativity::Fra {
+                    speed_of_light: 1.0,
+                },
+                amplitude,
+            ),
+        ] {
+            compiled.relativity = relativity;
+            let density = synthesize_full_spinor_valence_density(
+                geometry.clone(),
+                layout.clone(),
+                &[],
+                &[FullSpinorKPoint {
+                    weight: 1.0,
+                    compiled: &compiled,
+                    solution: &solution,
+                    occupations: &[1.0],
+                }],
+            )
+            .unwrap();
 
-        assert!((electron_count(&density).unwrap() - 1.0).abs() < 1.0e-14);
-        assert!(
-            (density
-                .charge()
-                .interstitial()
-                .coefficient([0; 3])
-                .unwrap()
-                .re
-                - 1.0 / volume)
-                .abs()
-                < 1.0e-15
-        );
-        assert!(
-            density.magnetization()[0]
-                .interstitial()
-                .coefficient([0; 3])
-                .unwrap()
-                .norm()
-                < 1.0e-15
-        );
-        assert!(
-            (density.magnetization()[1]
-                .interstitial()
-                .coefficient([0; 3])
-                .unwrap()
-                .re
-                - 1.0 / volume)
-                .abs()
-                < 1.0e-15
-        );
-        assert!(
-            density.magnetization()[2]
-                .interstitial()
-                .coefficient([0; 3])
-                .unwrap()
-                .norm()
-                < 1.0e-15
-        );
-        assert!(density.magnetization()[0].residual_rms().unwrap() < 1.0e-15);
-        assert!(density.magnetization()[1].residual_rms().unwrap() > 0.0);
+            assert!((electron_count(&density).unwrap() - 1.0).abs() < 1.0e-14);
+            for (field, expected) in std::iter::once(density.charge())
+                .chain(density.magnetization())
+                .zip([1.0, 0.0, spin_y, 0.0])
+            {
+                let coefficient = field.interstitial().coefficient([0; 3]).unwrap();
+                assert!((coefficient - expected / volume).norm() < 1.0e-15);
+            }
+            assert!(density.magnetization()[0].residual_rms().unwrap() < 1.0e-15);
+            assert!(density.magnetization()[1].residual_rms().unwrap() > 0.0);
+        }
     }
 
     #[test]
@@ -2596,6 +2641,7 @@ mod tests {
             .find(|vector| vector.index == [1, 0, 0])
             .unwrap();
         let compiled = SpinorCompiledBasis {
+            relativity: SpinorRelativity::Sra,
             layout: SpinorBasisLayout::new(2, Vec::new()),
             plane_waves: vec![
                 PlaneWave::new([InverseBohr(0.0); 3], zero),
@@ -2668,7 +2714,8 @@ mod tests {
             *value /= norm;
         }
         let site_layout = SpinorSiteLayout::new(vec![(kappa, 1)]).unwrap();
-        let compiled = SpinorCompiledBasis {
+        let mut compiled = SpinorCompiledBasis {
+            relativity: SpinorRelativity::Sra,
             layout: SpinorBasisLayout::new(0, vec![site_layout]),
             plane_waves: Vec::new(),
             site_augmentations: vec![Vec::new()],
@@ -2714,37 +2761,49 @@ mod tests {
         let layout =
             FourierLayout::new(reciprocal, reciprocal.enumerate(InverseBohr(0.0)).unwrap())
                 .unwrap();
-        let density = synthesize_full_spinor_valence_density(
-            geometry,
-            layout,
-            &sites,
-            &[FullSpinorKPoint {
-                weight: 1.0,
-                compiled: &compiled,
-                solution: &solution,
-                occupations: &[1.0],
-            }],
-        )
-        .unwrap();
-
-        assert!((electron_count(&density).unwrap() - 1.0).abs() < 2.0e-13);
-        assert!(
-            density.charge().muffin_tins()[0]
-                .field()
-                .channel(0, 0)
-                .unwrap()
-                .iter()
-                .any(|value| value.re > 0.0)
-        );
-        density.charge().muffin_tins()[0]
-            .field()
-            .validate_physical_reality(2.0e-13)
+        // The lower p_(1/2), mu = -1/2 harmonic has 2/3 spin up and 1/3 spin down.
+        for (relativity, spin_z) in [
+            (SpinorRelativity::Sra, 1.0 / 3.0),
+            (
+                SpinorRelativity::Fra {
+                    speed_of_light: 1.0,
+                },
+                -1.0 / 3.0,
+            ),
+        ] {
+            compiled.relativity = relativity;
+            let density = synthesize_full_spinor_valence_density(
+                geometry.clone(),
+                layout.clone(),
+                &sites,
+                &[FullSpinorKPoint {
+                    weight: 1.0,
+                    compiled: &compiled,
+                    solution: &solution,
+                    occupations: &[1.0],
+                }],
+            )
             .unwrap();
-        for component in density.magnetization() {
-            component.muffin_tins()[0]
-                .field()
-                .validate_physical_reality(2.0e-13)
-                .unwrap();
+
+            assert!((electron_count(&density).unwrap() - 1.0).abs() < 2.0e-13);
+            assert!(
+                (scalar_field_integral(&density.magnetization()[2]).unwrap() - spin_z).abs()
+                    < 2.0e-13
+            );
+            assert!(
+                density.charge().muffin_tins()[0]
+                    .field()
+                    .channel(0, 0)
+                    .unwrap()
+                    .iter()
+                    .any(|value| value.re > 0.0)
+            );
+            for component in std::iter::once(density.charge()).chain(density.magnetization()) {
+                component.muffin_tins()[0]
+                    .field()
+                    .validate_physical_reality(2.0e-13)
+                    .unwrap();
+            }
         }
     }
 

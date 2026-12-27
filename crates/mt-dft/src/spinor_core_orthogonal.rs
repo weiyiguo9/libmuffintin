@@ -1,11 +1,11 @@
-//! Frozen-core orthogonality in the kappa-resolved SRA first-variation basis.
+//! Frozen-core orthogonality in the kappa-resolved spinor first-variation basis.
 
 use crate::{
     CoreShellOrbitals, LocalPauliPotential, SpinorBuilderError, SpinorFirstVariationError,
     SpinorIterationBasis, SpinorLocalOrbitalRequest, SpinorSiteInput, build_spinor_iteration_basis,
 };
 use muffintin_core::{InterstitialGeometry, MeshError};
-use muffintin_envelope::PlaneWaveEnvelope;
+use muffintin_envelope::{PlaneWaveEnvelope, SpinorRelativity};
 use muffintin_operators::{CompiledSiteProjection, OperatorError};
 use muffintin_sphere::{SphereField, SphereFieldError};
 use muffintin_tensor::{Axis, ComplexTensor, TensorError};
@@ -47,7 +47,7 @@ pub enum SpinorCoreOrthogonalizationError {
     Tensor(#[from] TensorError),
 }
 
-/// Build SRA valence orbitals orthogonal to homogeneous frozen Dirac cores.
+/// Build spinor valence orbitals orthogonal to homogeneous frozen Dirac cores.
 ///
 /// Stable core samples supply the cancellation primitives in the identical
 /// kappa channel. The reference radial potential is taken from each sidecar;
@@ -60,6 +60,7 @@ pub fn build_frozen_core_orthogonal_spinor_iteration_basis(
     geometry: &InterstitialGeometry,
     sites: &[SpinorSiteInput],
     cores: &[CoreShellOrbitals],
+    relativity: SpinorRelativity,
 ) -> Result<SpinorIterationBasis, SpinorCoreOrthogonalizationError> {
     let mut reference = sites.to_vec();
     let mut by_site = vec![None; sites.len()];
@@ -111,7 +112,7 @@ pub fn build_frozen_core_orthogonal_spinor_iteration_basis(
             }
         }
     }
-    let mut basis = build_spinor_iteration_basis(envelope, geometry, &reference)?;
+    let mut basis = build_spinor_iteration_basis(envelope, geometry, &reference, relativity)?;
     for (full, physical) in basis.full_spinor_sites.iter_mut().zip(sites) {
         full.potential = physical.potential.clone();
     }

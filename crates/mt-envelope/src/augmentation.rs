@@ -47,7 +47,7 @@ pub struct SpinorApwMatch {
     pub apw: ApwMatch,
 }
 
-/// SRA augmentation of one spatial plane wave for both Pauli-spin columns.
+/// Spinor augmentation of one spatial plane wave for both incident spin columns.
 ///
 /// `channels` is in canonical `(kappa, twice_mu)` order.  For each spin
 /// (`0`, then `1`), `coefficients[spin][channel]` stores the two coefficients
@@ -187,17 +187,11 @@ pub fn spinor_augmentation_coefficients(
         }
     }
 
-    let phase = site_translation_phase(plane_wave.q, site);
     let channel_count = matches
         .iter()
         .map(|matched| matched.kappa.degeneracy() as usize)
         .sum();
-    let mut channels = Vec::with_capacity(channel_count);
-    let mut coefficients = [
-        Vec::with_capacity(channel_count),
-        Vec::with_capacity(channel_count),
-    ];
-    for matched in matches {
+    let radial_matches = matches.into_iter().map(|matched| {
         let expected_l = matched.kappa.large_l();
         if matched.apw.l != expected_l {
             return Err(BasisError::SpinorMatchAngularMomentum {
@@ -206,7 +200,28 @@ pub fn spinor_augmentation_coefficients(
                 actual: matched.apw.l,
             });
         }
-        for channel in matched.kappa.channels() {
+        Ok((matched.kappa, matched.apw.coefficients))
+    });
+    assemble_spinor_augmentation(plane_wave, site, cell_volume, channel_count, radial_matches)
+}
+
+/// Apply the common angular factors after SRA or FRA radial matching.
+pub(crate) fn assemble_spinor_augmentation(
+    plane_wave: &PlaneWave,
+    site: [Bohr; 3],
+    cell_volume: VolumeBohr3,
+    channel_count: usize,
+    radial_matches: impl IntoIterator<Item = Result<(Kappa, [f64; 2]), BasisError>>,
+) -> Result<SpinorPlaneWaveAugmentation, BasisError> {
+    let phase = site_translation_phase(plane_wave.q, site);
+    let mut channels = Vec::with_capacity(channel_count);
+    let mut coefficients = [
+        Vec::with_capacity(channel_count),
+        Vec::with_capacity(channel_count),
+    ];
+    for matched in radial_matches {
+        let (kappa, radial) = matched?;
+        for channel in kappa.channels() {
             let mut channel_coefficients = [[Complex64::default(); 2]; 2];
             for term in channel.spinor_harmonic_terms().into_iter().flatten() {
                 let spin = match term.spin {
@@ -216,10 +231,7 @@ pub fn spinor_augmentation_coefficients(
                 let angular = phase
                     * rayleigh_coefficient(term.orbital, plane_wave.q, cell_volume)?
                     * term.coefficient;
-                channel_coefficients[spin] = [
-                    angular * matched.apw.coefficients[0],
-                    angular * matched.apw.coefficients[1],
-                ];
+                channel_coefficients[spin] = radial.map(|value| angular * value);
             }
             channels.push(channel);
             coefficients[0].push(channel_coefficients[0]);

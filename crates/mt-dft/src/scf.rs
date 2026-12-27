@@ -163,8 +163,19 @@ impl ScfMixing {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ScfRelativity {
     Scalar,
-    SocSecondVariation { window: FirstVariationWindow },
+    SocSecondVariation {
+        window: FirstVariationWindow,
+    },
+    /// SRA: Dirac muffin tins with two-component interstitial plane waves.
     SpinorFirstVariation,
+    /// FRA: Dirac muffin tins matched to positive-energy Dirac plane waves.
+    FraFirstVariation,
+}
+
+impl ScfRelativity {
+    pub const fn is_spinor_first_variation(self) -> bool {
+        matches!(self, Self::SpinorFirstVariation | Self::FraFirstVariation)
+    }
 }
 
 /// One requested occupied bound-core channel.
@@ -1880,6 +1891,7 @@ mod tests {
                 ScfRelativity::Scalar => "scalar",
                 ScfRelativity::SocSecondVariation { .. } => "sv",
                 ScfRelativity::SpinorFirstVariation => "spinor",
+                ScfRelativity::FraFirstVariation => "fra",
             };
             self.events.push(format!("bands:{iteration}:{route}"));
             self.band_passes.push((iteration, one_particle.generation));
@@ -2287,6 +2299,7 @@ mod tests {
                 window: FirstVariationWindow::new(0, 2).unwrap(),
             },
             ScfRelativity::SpinorFirstVariation,
+            ScfRelativity::FraFirstVariation,
         ] {
             for noncollinear_route in [
                 NoncollinearXcRoute::LocalSpinFrame,

@@ -8,7 +8,7 @@ mod spinor;
 pub use lapw::{LapwSiteInput, lapw};
 pub use spinor::spinor_lapw;
 
-use muffintin_envelope::Provenance;
+use muffintin_envelope::{Provenance, SpinorRelativity};
 
 pub(crate) fn lapw_provenance() -> Provenance {
     Provenance {
@@ -17,10 +17,18 @@ pub(crate) fn lapw_provenance() -> Provenance {
     }
 }
 
-pub(crate) fn spinor_provenance() -> Provenance {
+pub(crate) fn spinor_provenance(relativity: SpinorRelativity) -> Provenance {
     Provenance {
         recipe: Some("spinor-lapw".to_owned()),
-        reference: Some("SRA first variation: 2c interstitial and 4c muffin tins".to_owned()),
+        reference: Some(
+            match relativity {
+                SpinorRelativity::Sra => "SRA first variation: 2c interstitial and 4c muffin tins",
+                SpinorRelativity::Fra { .. } => {
+                    "FRA first variation: 4c interstitial and muffin tins"
+                }
+            }
+            .to_owned(),
+        ),
     }
 }
 

@@ -1,12 +1,13 @@
-# 16. Relativistic spinor substrate, SRA-LAPW, and confined HDLO
+# 16. Dirac spinors, SRA and FRA LAPW, and confined local orbitals
 
-This note defines the Dirac valence contract that activates a parallel
-four-component valence route.  It extends the Dirac conventions in
-[06](06_dirac_4c_core_and_valence.md) and adapts them to the value/slope LAPW
-machinery in [08](08_lapw_matching_and_overlap.md).  It does not change the
-meaning of the scalar $(l,m)$ basis, `BoundaryData`, `BasisLayout`, or the
-independent `Collinear<T>` route.  Energies and potentials are Hartree and
-lengths are Bohr.
+Both first-variation bases use the same four-component radial solutions
+from [06](06_dirac_4c_core_and_valence.md). SRA uses the value/slope match
+of [08](08_lapw_matching_and_overlap.md); FRA uses positive-energy Dirac
+plane waves and matches both spinor components. The formulas below use
+Hartree and Bohr, with the rest energy subtracted. They follow
+[Kutepov, Phys. Rev. B 103, 165101 (2021)](https://arxiv.org/abs/2012.04992),
+especially Eqs. (4), (7)–(8), (12)–(13) and Appendix A, converted from
+Rydberg units to the physical small component used here.
 
 ## 1. Shared spin-angular channels
 
@@ -175,16 +176,16 @@ b=\langle R_\kappa|\ddot R_{\kappa,\mathrm{raw}}\rangle
 This is a normalization identity, not an optional post-hoc orthogonalization
 of $\ddot R_\kappa$ to $R_\kappa$.
 
-## 3. Full Dirac trace and the SRA adapter
+## 3. Boundary traces and confinement
 
 The representation-neutral boundary object is
 
 ```text
-DiracBoundaryTrace<T = f64> { p, q, p_prime, q_prime }
+DiracBoundaryTrace<T = f64> { radius, p, q, p_derivative, q_derivative }
 ```
 
-at the declared radius.  All four entries are physical $(P,Q,P',Q')$;
-`p_prime` and `q_prime` are evaluated from the first-order Dirac equations,
+at the declared radius. The four samples are physical $`(P,Q,P',Q')`$;
+`p_derivative` and `q_derivative` are evaluated from the first-order Dirac equations,
 not by differentiating sampled arrays.  The energy derivatives have analogous
 traces $(\dot P,\dot Q,\dot P',\dot Q')$ and
 $(\ddot P,\ddot Q,\ddot P',\ddot Q')$ evaluated from their inhomogeneous
@@ -194,7 +195,9 @@ lossily converted at the radial-solver boundary.
 The current valence solver produces the default real trace. The scalar type
 parameter permits a later complex-energy scattering solver to return
 `DiracBoundaryTrace<Complex64>` without changing the channel or boundary
-shape; The Dirac valence path itself does not implement that solver.
+shape. The Dirac valence path itself does not implement that solver.
+
+### 3.1 SRA: value and slope
 
 SRA-LAPW is an explicit downstream adapter.  It discards the small-component
 boundary data for envelope matching and maps the large component to the
@@ -230,9 +233,9 @@ Inside a sphere, the matched coefficients
 multiply both physical radial components of each Dirac solution.  This is the
 declared SRA approximation, including its Schlosser–Marcus surface
 convention; absence of an interstitial small component is not permission to
-substitute scalar-relativistic radial data. FRA is not exposed by this path.
+substitute scalar-relativistic radial data.
 
-For each requested $(\kappa,2\mu)$ channel, the confined SRA HDLO is the
+For each requested $`(\kappa,2\mu)`$ channel, the confined SRA HDLO is the
 physical spinor combination
 
 ```math
@@ -277,6 +280,33 @@ The factor would be $-1/2$ in Kutepov's Rydberg convention. The explicit
 $L\leftrightarrow R$, and vanishes when both value and derivative are
 continuous. This term belongs to LAPW weak-form assembly, not to the sphere
 volume integral.
+
+### 3.2 FRA: large and small components
+
+FRA uses the two rows $P(R)$ and $Q(R)$ of the physical trace. For a
+local orbital with primitive $F$ at a distinct energy, or with
+$F=\ddot R_\kappa$ for an HDLO, solve
+
+```math
+\begin{pmatrix}
+P & \dot P\\ Q & \dot Q
+\end{pmatrix}_{r=R}
+\begin{pmatrix}a\\ b\end{pmatrix}
+=-\begin{pmatrix}P_F\\Q_F\end{pmatrix}_{r=R},
+\qquad
+R_{\mathrm{LO}}=
+\frac{F+aR_\kappa+b\dot R_\kappa}
+{\lVert F+aR_\kappa+b\dot R_\kappa\rVert}.
+```
+
+The norm integrates $P^2+Q^2$ over the radial mesh. Multiplying the entire
+second equation by $c$ for conditioning does not change the stored $Q$.
+Both components vanish at the boundary, not the radial slope of the large
+component. For augmented waves the same two rows match a nonzero right-hand
+side (section 5). In the retained angular channels neither construction
+leaves a jump, so the Dirac surface correction vanishes and the symmetrized
+volume matrix suffices. This statement does not extend to an APW with
+only one continuity condition.
 
 ## 4. Separate large- and small-component sphere algebra
 
@@ -329,23 +359,25 @@ $V_{LM}$ may couple different $\Lambda$ and $\Lambda'$, but that sphere
 coupling does not turn the central-field radial solver into a radial Dirac
 solver coupled in $\kappa$.
 
-## 5. SRA plane-wave projection and basis order
+## 5. Plane waves, matching, and interstitial operators
 
-At fixed $\mathbf k$, the interstitial Pauli plane waves are
+### 5.1 Common indexing and projection
+
+At fixed $\mathbf k$, the SRA interstitial Pauli plane waves are
 
 ```math
 \chi_{s\mathbf G}(\mathbf r)=\Omega_{\rm cell}^{-1/2}
 e^{i(\mathbf k+\mathbf G)\cdot\mathbf r}\chi_s.
 ```
 
-Their global index is exactly
+Both SRA and FRA index the two incident spin columns by
 
 ```text
 pw_index(spin, g) = spin * n_g + g
 ```
 
 with spin slow, spin order $(+\tfrac12,-\tfrac12)$, and the existing stored
-$\mathbf G$ order unchanged.  Every Pauli plane wave precedes every
+$\mathbf G$ order unchanged. Every plane-wave column precedes every
 site-local spinor orbital.  The local suffix is deterministic in stored site
 order, then stored $\kappa$ order, increasing $2\mu$, and radial index $n$
 fastest for ordinary LO/HELO entries $(\kappa,2\mu,n)$.  A requested HDLO is
@@ -363,13 +395,11 @@ Y_{l(\kappa)m}^{*}(\hat{\mathbf q}),
 ```
 
 The coefficient is zero if $m$ is not an allowed integer magnetic quantum
-number.  The site-centered coefficient also carries the existing separate
-phase $e^{i\mathbf q\cdot\mathbf R_a}$ and the two real SRA value/slope match
-coefficients.  This defines the compiled spinor augmentation without routing
-through scalar `lm` storage.
+number. Multiply it by the site phase $e^{i\mathbf q\cdot\mathbf R_a}$ and
+the two real coefficients from the selected radial match.
 
-The spinor projection matrix maps global `[Pauli PW][site spinor LO]` columns
-to site-local $(\Lambda,\mathrm{radial})$ coordinates.  Both sphere overlap
+The spinor projection matrix maps global `[incident spin PW][site spinor LO]` columns
+to site-local $`(\Lambda,\mathrm{radial})`$ coordinates. Both sphere overlap
 and Hamiltonian are carried by `SpinorSiteOperatorBlocks`, whose explicit
 ordered `RelativisticChannel` list must match every augmentation exactly;
 equal matrix dimensions alone are not accepted. They use the shared
@@ -378,6 +408,70 @@ unchanged SRA interstitial overlap, kinetic, and scalar-potential kernels are
 lifted into equal-spin blocks with a factor $\delta_{ss'}$; any spin mixing
 comes from explicit spinor sphere blocks, not from reinterpreting the
 collinear driver.
+
+### 5.2 Positive-energy FRA plane waves
+
+Write $\mathbf q=\mathbf k+\mathbf G$ and $q=\lvert\mathbf q\rvert$.
+With the Hartree value of $c$, the stable shifted energy and unit spinors are
+
+```math
+d_q=1+\sqrt{1+(q/c)^2},\qquad
+T_q=\frac{q^2}{d_q},\qquad
+t_q=\frac{q}{c\,d_q},\qquad N_q=(1+t_q^2)^{-1/2},
+```
+
+```math
+W_{\mathbf q s}=N_q
+\begin{pmatrix}\chi_s\\ (\boldsymbol\sigma\cdot\mathbf q)\chi_s/(c\,d_q)
+\end{pmatrix},
+\qquad
+\Pi_{\mathbf Gs}(\mathbf r)=
+\frac{e^{i\mathbf q\cdot\mathbf r}}{\sqrt{\Omega_{\rm cell}}} W_{\mathbf q s}.
+```
+
+At $q=0$ the lower block is zero. It is fixed by the upper block at all
+momenta; the four components do not introduce four independent columns or
+negative-energy states. With $l=l(\kappa)$ and $l'=l(-\kappa)$, factor
+out the common angular coefficient and site phase of section 5.1. The
+remaining match in reduced radial variables is
+
+```math
+\begin{pmatrix} P & \dot P\\ Q & \dot Q\end{pmatrix}_{r=R}
+\begin{pmatrix}A\\B\end{pmatrix}
+= R N_q
+\begin{pmatrix}
+j_l(qR)\\ \mathrm{sgn}(\kappa)\,t_q\,j_{l'}(qR)
+\end{pmatrix}.
+```
+
+The sign follows from the lower angular factor $i\Omega_{-\kappa\mu}$
+and $`(\partial_r+\kappa/r)[rj_l(qr)]=\mathrm{sgn}(\kappa)\,qrj_{l'}(qr)`$.
+There is no extra factor of $c$ on the physical lower component.
+
+### 5.3 FRA matrices and densities
+
+For columns $i,j$, use $\Delta\mathbf G=\mathbf G_i-\mathbf G_j$.
+Let $\Theta$ be the interstitial step function, and let tildes denote
+potential coefficients already multiplied by that step function in real
+space. Define $`\mathbf M=\mathrm{diag}(\boldsymbol\sigma,-\boldsymbol\sigma)`$.
+
+```math
+\begin{aligned}
+S^I_{ij}&=\Theta_{\Delta\mathbf G}\,W_i^\dagger W_j,
+\\ H^I_{ij}&=\tfrac12(T_i+T_j)S^I_{ij}
++\widetilde V_{0,\Delta\mathbf G}\,W_i^\dagger W_j
++\widetilde{\mathbf B}_{\Delta\mathbf G}\cdot W_i^\dagger\mathbf M W_j .
+\end{aligned}
+```
+
+Do not mask the potential twice. For each band, reconstruct the physical
+four-component Fourier coefficients by summing $W_{\mathbf q s} C_{\mathbf Gs}$
+over the two incident spins before forming densities. Charge uses the
+identity, magnetization uses $\mathbf M$, and the density Fourier index
+is $\mathbf G_j-\mathbf G_i$. The same operators act inside the spheres:
+the lower block contributes positively to charge and negatively to the
+Pauli spin contraction in FRA. See [17](17_minimal_dft_scf.md) for the
+SRA convention and the SCF input.
 
 ## 6. KKR/LMTO consumer boundary
 
@@ -395,30 +489,29 @@ screening, or Green functions.  A future complex-energy generalization must
 extend the representation rather than reconstructing $Q$ and $Q'$ from the
 SRA pair $(U,U_r)$.
 
-## 7. Explicit non-goals and failure boundaries
+## 7. Rust interface and scope
 
-The Dirac valence path is SRA-only and does not provide FRA-LAPW or relativistic interstitial
-plane waves; radial magnetic fields or general Dirac equations coupled in
-$\kappa$; spinor product, MPB, or THC identities; density and potential
-synthesis; occupations, XC, mixing, or SCF.  It does not add
-`kappa` to scalar `ProductRadialId`; the relativistic orbital/product bridge
-belongs to the product, mixed-product, THC, and Coulomb notes. Scattering and magnetic-radial request APIs are likewise not
-part of this milestone; absence of those modes must not be represented by a
-fallback to SRA, Koelling–Harmon, or scalar data.
+`SpinorBasisSpec::relativity` selects `SpinorRelativity::Sra` or
+`SpinorRelativity::Fra { speed_of_light }`. The compiled basis retains
+this selection for assembly and density synthesis.
 
-### Far-future FRA research option
+| Operation | Rust interface |
+|---|---|
+| Assemble a recipe | Pass owned sites and the mode to `recipes::spinor_lapw`, then call `compile_spinor`. |
+| Build from the current potential | Pass the mode as the last argument to `build_spinor_iteration_basis` or `build_frozen_core_orthogonal_spinor_iteration_basis`. |
+| Construct isolated orbitals | `local_orbital`, `hdlo` and `bound_core_local_orbital` take `DiracLocalOrbitalConfinement::LargeValueAndSlope` for SRA or `Components` for FRA. The returned boundary is a `DiracBoundaryTrace`. |
+| Assemble the eigenproblem | `assemble_spinor_compiled` replaces `assemble_sra_spinor_compiled`; it uses the compiled mode rather than a second caller-supplied switch. |
 
-FRA is retained only as a far-future, non-production research option for
-methodological completeness.  It is outside v0.2, outside the current the Dirac valence contract
-implementation and acceptance boundary, and does not justify an FRA request
-API or negative-test surface now.  Any later FRA investigation must first
-define relativistic interstitial basis functions, four-component matching,
-surface terms, and independent fixtures as a separate research milestone; it
-must not widen or silently alter the present SRA contract.
+FRA requires the same speed of light in the radial and interstitial
+solutions. A singular match is an error, not a request to change modes.
+The radial equation remains central; magnetic fields enter the matrix
+elements, not a coupled radial system. FRA is a DFT option, not an HF,
+MPB, THC, or spinor product export mode.
 
 ## 8. Acceptance boundary
 
-the Dirac valence contract is accepted only when all of the following are demonstrated:
+The Dirac valence checks distinguish internal identities from independent
+material comparisons:
 
 1. Complete deterministic $(\kappa,2\mu)$ enumeration, rejection of invalid
    labels, normalized spinor harmonics, and a fixed Clebsch–Gordan phase.
@@ -437,7 +530,7 @@ the Dirac valence contract is accepted only when all of the following are demons
    $(\ddot U,\ddot U_r)$ conversion from equation-derived traces; an HDLO
    constructed from $\ddot R+aR+b\dot R$ with both large-component boundary
    residuals no larger than `1e-10`; and unit physical HDLO norm.
-7. Deterministic `spin * n_g + g` Pauli-PW order, deterministic spinor-LO
+7. Deterministic `spin * n_g + g` incident-spin order, deterministic spinor-LO
    suffixes, and projection coefficients consistent with direct spinor
    harmonic evaluation.
 8. Hermitian spinor $H$ and $S$, positive retained overlap, and bounded
@@ -449,9 +542,11 @@ the Dirac valence contract is accepted only when all of the following are demons
 The second-derivative/HDLO gate and the item 9 repository-local large $c$
 fixture are implemented and exercised by focused regression tests.  This does
 not claim completion of the full Dirac-valence acceptance list or cross-code validation
-against a FlapwMBPT/source-equivalent band fixture. FRA is deliberately excluded
-from both the implementation and the executable acceptance gates; the Dirac valence contract exposes
-only SRA rather than a relativistic-mode request enum.
+against a FlapwMBPT/source-equivalent band fixture. FRA checks use analytic
+free spinors and dispersion, both signs of $\kappa$, finite reciprocal
+transfers, confined LO and HDLO traces, and charge and magnetic matrix
+elements. A small shifted-mesh SCF and frozen-band workflow checks the
+runtime path, not material convergence or agreement with FlapwMBPT.
 
 An independent frozen FlapwMBPT-SRA or source-equivalent fixture must still
 cover selected physical radial traces, augmentation coefficients, sphere

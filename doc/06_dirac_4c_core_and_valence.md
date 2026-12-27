@@ -3,7 +3,7 @@
 This note defines the relativistic objects that cannot be represented by the
 scalar Koelling–Harmon label alone.  It also separates a production core-state
 solver from the regular fixed-energy four-component valence radial substrate.
-The SRA-LAPW consumer is specified in
+The SRA and FRA LAPW consumers are specified in
 [16](16_relativistic_spinor_substrate.md). All equations written as
 library equations use Hartree/Bohr units.
 
@@ -218,12 +218,12 @@ energy derivatives part of the active contract.  The fixed normalized gauge
 requires
 $\langle R_\kappa|\dot R_\kappa\rangle=0$ and
 $\langle R_\kappa|\ddot R_\kappa\rangle=-\langle\dot R_\kappa|\dot R_\kappa\rangle$.  The Dirac valence path preserves the physical
-$(P,Q,P',Q')$ trace and exposes SRA as a separate lossy large-component
-adapter, including the confined HDLO specified in [16]. It does not silently
-fall back to Koelling–Harmon. Complex-energy scattering and magnetic radial
-Dirac equations coupled in $\kappa$ remain outside this contract. FRA is only a
-far-future non-production research option: it is outside v0.2 and the current
-acceptance boundary, and no FRA request API is created.
+$`(P,Q,P',Q')`$ trace. SRA matches the large component and its radial
+derivative; FRA matches both physical components. The same choice fixes
+the two homogeneous boundary conditions for confined local orbitals
+in [16](16_relativistic_spinor_substrate.md). Neither route substitutes
+Koelling–Harmon radial functions. Complex-energy scattering and magnetic
+radial Dirac equations coupled in $\kappa$ remain outside this contract.
 
 ## 6. Core and valence are separate schema decisions
 
@@ -286,7 +286,7 @@ Rydberg factor belongs in the library equations or stored canonical fields.
    $U_r=P'/R-P/R^2$ without discarding the canonical Dirac trace, and that the
    confined HDLO has zero large-component value and slope at the boundary.
 
-## Source anchors
+## Related implementation references
 
 - FLEUR fully relativistic core driver and channels: `fleur/core/spratm.f:4-23` and `fleur/core/coredir.f:3-154`.
 - FLEUR origin and normalization: `fleur/core/inconz.f:1-138` and `fleur/core/cfnorm.f:37-98`.

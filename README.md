@@ -57,8 +57,8 @@ under [`doc/`](doc/) carry the exact contracts and derivations.
 - `libmuffintin-sphere`: everything inside the muffin-tin sphere:
   nonrelativistic, scalar-relativistic, and four-component Dirac radial
   solutions with energy derivatives and local orbitals, the bound-core
-  solver, physical $(P,Q)$ traces, an explicit SRA adapter, and sphere
-  fields resolved in $(L,M)$ with Gaunt-weighted radial matrix elements
+  solver, physical $`(P,Q)`$ traces, SRA and FRA confinement, and sphere
+  fields resolved in $`(L,M)`$ with Gaunt-weighted radial matrix elements
   plus a parallel typed spinor path.
 - `libmuffintin-envelope`: plane-wave envelopes with explicit Rayleigh and
   site phases, and the method-name-free anonymous basis: `BasisBlock`
@@ -67,8 +67,8 @@ under [`doc/`](doc/) carry the exact contracts and derivations.
   the overlap-filtered eigensolver; basis recipes under `recipes::` with
   the `recipes::lapw()` APW+lo preset; and the LAPW facade under `lapw::`:
   SPEX APW matching, the SPEX symmetric-Laplacian interstitial kinetic
-  convention, collinear spin without SOC, and the parallel spinor compiled
-  basis with equal-spin SRA assembly for the Dirac valence route.
+  convention, collinear spin without SOC, and first-variation SRA and FRA
+  assembly for Dirac valence states.
 - `libmuffintin-prodbasis`: the method-neutral product-space IR
   (`AuxiliaryPartition`, `AuxiliarySource`, `CompiledAuxiliaryBasis`,
   `PairVertex` in SPEX ordering) with two producers as modules: the SPEX
@@ -115,6 +115,25 @@ under [`doc/`](doc/) carry the exact contracts and derivations.
 All in-memory energies are Hartree and all lengths are Bohr; producer-specific
 units and potential normalizations are converted at I/O boundaries. The
 normative convention summary is in [CONVENTIONS.md](CONVENTIONS.md).
+
+## Relativistic DFT
+
+Select the approximation in the existing first-variation task:
+
+```toml
+[task.scf.relativity]
+kind = "spinor-first-variation"
+approximation = "fra"
+```
+
+Use `"sra"` (also the choice when omitted) for Pauli plane waves or `"fra"`
+for positive-energy Dirac plane waves. Both use Dirac radial functions
+inside the spheres and two independent coefficients per spatial plane
+wave. Use a Dirac checkpoint or a molecule start and leave symmetry
+reduction disabled. The choice carries through SCF and frozen bands.
+Spinor HF and product-basis workflows require SRA.
+See [the matching equations](doc/16_relativistic_spinor_substrate.md)
+and [DFT input](doc/17_minimal_dft_scf.md).
 
 ## Build and test
 
@@ -242,9 +261,8 @@ and is built locally with `maturin develop`; no wheel is published.
 cargo test -p libmuffintin-tensor --features backend-tenferro
 ```
 
-The implementation is cross-referenced against SPEX, Elk, FLEUR, and
-FlapwMBPT 2106 sources; the exact source symbols are recorded in the numbered
-derivation notes.
+The implementation conventions are cross-referenced against SPEX, Elk,
+FLEUR, and FlapwMBPT 2106 in the numbered derivation notes.
 
 ## Scope boundary
 

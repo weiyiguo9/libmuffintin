@@ -1,6 +1,6 @@
 # 17. Minimal full-potential DFT workflow
 
-This note defines the closed DFT contract, the orbital-configuration V2 extension, and the public-library neutral atomic-start path. These contracts consume the anonymous-basis LAPW facade, the Weinert conventions, and the Dirac valence scalar and four-component radial substrate; they do not create a second basis, Coulomb, or Dirac convention. The implemented scope is regular-full-Brillouin-zone LDA/PBE self-consistency, current-potential radial-energy generation, Fermi–Dirac or Gaussian occupations, three density mixers, scalar Koelling–Harmon bands, optional SOC second variation, collinear and noncollinear four-component first variation, frozen-potential bands, versioned restart checkpoints, tetrahedron DOS, and a public neutral-atom-superposition generator for a validated Checkpoint V2 restart. Energies and temperatures are Hartree and lengths are Bohr.
+This note defines the closed DFT contract, the orbital-configuration V2 extension, and the public-library neutral atomic-start path. These contracts consume the anonymous-basis LAPW facade, the Weinert conventions, and the Dirac valence scalar and four-component radial substrate; they do not create a second basis, Coulomb, or Dirac convention. The implemented scope is regular-full-Brillouin-zone LDA/PBE self-consistency, current-potential radial-energy generation, Fermi–Dirac or Gaussian occupations, three density mixers, scalar Koelling–Harmon bands, optional SOC second variation, collinear and noncollinear SRA and FRA first variation, frozen-potential bands, versioned restart checkpoints, tetrahedron DOS, and a public neutral-atom-superposition generator for a validated Checkpoint V2 restart. Energies and temperatures are Hartree and lengths are Bohr.
 
 ## 1. References and fixed execution order
 
@@ -46,7 +46,7 @@ mesh = [8, 8, 8]
 shift = [0.5, 0.5, 0.5]
 
 [task.scf.symmetry]
-enabled = true
+enabled = false
 symprec = 1.0e-5
 include-time-reversal = true
 
@@ -138,6 +138,30 @@ The seven executable energy generators have one current-potential seam:
 
 `atomic` expands a scalar $l$ recipe into its signed $\kappa$ partners and uses exact $2j+1$ degeneracies when folding back to scalar. Full first variation keeps the partner energies distinct. `band-cog` projects $d=P_{\mathrm{site}}C$ and evaluates the full selected muffin-tin quadratic form $d^\dagger S_{\mathrm{MT}}d$, including nonorthogonal radial cross terms; occupation, k weight, and state degeneracy are multiplied exactly once by the generator. `band-cog` and `fermi-offset` run in a bounded inner basis-refinement loop after occupations but before density synthesis, against the same outer-iteration potential. Every outer iteration starts again from the immutable recipe and checkpoint provisional anchor, not the previous iteration's generated energy.
 
+### First-variation approximation
+
+For Dirac valence states, replace the example's relativity table with:
+
+```toml
+[task.scf.relativity]
+kind = "spinor-first-variation"
+approximation = "fra"
+```
+
+| `approximation` | `ScfRelativity` | Interstitial wave | Matched sphere data |
+|---|---|---|---|
+| `"sra"` or omitted | `SpinorFirstVariation` | Two-component Pauli | Large-component value and slope |
+| `"fra"` | `FraFirstVariation` | Positive-energy Dirac | Large and small components |
+
+Both use the full regular mesh, so omit the symmetry table or set
+`enabled = false`. Use a checkpoint with `fully-relativistic-dirac` radial
+data, or a molecule start which selects those channels automatically.
+The calculation-wide `speed-of-light` sets both the radial and plane-wave
+constant. Bands and DOS use the approximation in the source `ScfState`.
+A restart checkpoint stores regional fields, not the interstitial basis;
+repeat the choice in the new task. Spinor HF and the
+[product bridge](18_lapw_mpb_thc_integration.md) require SRA.
+
 ## 3. Regional density and the physical metric
 
 The single density representation is charge plus Cartesian magnetization, with each of $n,m_x,m_y,m_z$ stored as a `RegionalScalarField` over identical muffin-tin meshes and an exact reciprocal layout. The density-matrix convention is
@@ -146,9 +170,18 @@ The single density representation is charge plus Cartesian magnetization, with e
 \rho=\frac12\left(nI+\mathbf m\cdot\boldsymbol\sigma\right).
 ```
 
-A collinear density is the exact subset $n=n_\uparrow+n_\downarrow$, $m_z=n_\uparrow-n_\downarrow$, and $m_x=m_y=0$; it is not a separate SCF state type. The interstitial density coefficients represent the periodic orbital extension, and physical integrals apply the analytic interstitial step function. A regional potential instead stores $V_0,B_x,B_y,B_z$ with matrix-element-ready masked interstitial coefficients and convention $V=V_0I+\mathbf B\cdot\boldsymbol\sigma$. This separation prevents a masked potential from being reused as an unmasked Poisson source.
+A collinear density is the exact subset $n=n_\uparrow+n_\downarrow$, $m_z=n_\uparrow-n_\downarrow$, and $m_x=m_y=0$; it is not a separate SCF state type. The interstitial density coefficients represent the periodic orbital extension, and physical integrals apply the analytic interstitial step function. A regional potential instead stores $V_0,B_x,B_y,B_z$ with matrix-element-ready masked interstitial coefficients and Pauli convention $V=V_0I+\mathbf B\cdot\boldsymbol\sigma$ for the upper block. This separation prevents a masked potential from being reused as an unmasked Poisson source.
 
-For scalar LAPW eigenvectors, the muffin-tin coefficients are formed after the unique compiled site projection. Large and scalar-relativistic small radial products enter separately. The interstitial term uses the exact plane-wave difference $G_{\mathrm{right}}-G_{\mathrm{left}}$, the cell normalization $1/\Omega$, explicit k weights, and band occupations. Full-spinor synthesis retains all physical $P/Q$ pair products and both interstitial Pauli components, so transverse magnetization remains in the same `RegionalDensity` used by mixing, convergence, XC, restart, and the next Hamiltonian.
+For scalar LAPW eigenvectors, the muffin-tin coefficients are formed after the unique compiled site projection. Large and scalar-relativistic small radial products enter separately. The interstitial term uses the exact plane-wave difference $G_{\mathrm{right}}-G_{\mathrm{left}}$, the cell normalization $1/\Omega$, explicit k weights, and band occupations.
+
+Spinor density synthesis retains both physical radial sectors inside the
+spheres. In the interstitial, SRA uses the two eigenvector amplitudes for
+each plane wave directly. FRA expands those amplitudes into four physical
+components before the Fourier products or FFT. In both regions FRA uses
+the sum of the two sector charges and the difference of the two sector
+Pauli magnetizations. The existing SRA sphere convention adds the two
+Pauli magnetizations. In the formula below the angular weights include
+the corresponding sign.
 
 Magnetic channels with bitwise-identical $P,Q$ samples share one radial
 identifier. Their real radial products can be indexed by unordered radial
@@ -355,7 +388,16 @@ The scalar route constructs Schrödinger or Koelling–Harmon radial solutions, 
 
 The optional nonmagnetic SOC second-variation route first solves a scalar Koelling–Harmon problem, selects an explicit source-band window, projects the site $`\xi(r)\,\mathbf L\cdot\mathbf S`$ operator into that subspace, solves the ordinary Hermitian doubled-spin problem, and reconstructs global Pauli spinors. This route rejects magnetic, noncollinear, full-spinor first-variation inputs, and active local orbitals labeled by signed $\kappa$ rather than silently changing the approximation. A runtime window must begin at the lowest represented valence band because `MaterialKernel` does not silently drop occupied scalar states below the window. A site edit that removes or reclassifies the automatic LO with signed $\kappa$ explicitly requests the conventional second-variation approximation for that channel.
 
-The full first-variation route keeps physical four-component $P/Q$ orbitals in every muffin-tin sphere and a two-component SRA interstitial basis. A scalar $l$ recipe expands to the complete partner set with signed $\kappa$ through `l-max`; atomic and spinor `band-cog` generation retain distinct partner energies, while a generator resolved by $l$ supplies the same value to both partners. Explicit LO and HDLO requests remain labeled by exact signed $\kappa$. The default recipe also assigns the sixth-period $5p_{1/2}$ channel for $Z=55\ldots86$ and the supported seventh-period $6p_{1/2}$ channel for $Z=87\ldots103$ to ordinary `lo` treatment with the `atomic` generator. The same current-potential generator seam supplies these confined full $P/Q$ LOs; there is no ambient relativistic-LO energy map and no duplicate bound-state resolver. Multiple LOs sharing one signed $\kappa$ remain distinct. A site `-` edit removes an automatic LO or a site `+` edit reclassifies the channel without a separate state-override interface. Sphere and interstitial magnetic fields both enter as $V_0I+\mathbf B\cdot\boldsymbol\sigma$, including the exact off-diagonal factors $B_x\mp iB_y$, with no scalar fallback. The synthesized $m_x,m_y,m_z$ fields pass unchanged through mixing, XC, the next 4c Hamiltonian, and restart serialization.
+Both first-variation routes use physical four-component Dirac orbitals in
+every muffin-tin sphere. A scalar $l$ recipe expands to the complete partner set with signed $\kappa$ through `l-max`; atomic and spinor `band-cog` generation retain distinct partner energies, while a generator resolved by $l$ supplies the same value to both partners. Explicit LO and HDLO requests remain labeled by exact signed $\kappa$. The default recipe also assigns the sixth-period $5p_{1/2}$ channel for $Z=55\ldots86$ and the supported seventh-period $6p_{1/2}$ channel for $Z=87\ldots103$ to ordinary `lo` treatment with the `atomic` generator. The same current-potential generator seam supplies these confined full $P/Q$ LOs; there is no ambient relativistic-LO energy map and no duplicate bound-state resolver. Multiple LOs sharing one signed $\kappa$ remain distinct. A site `-` edit removes an automatic LO or a site `+` edit reclassifies the channel without a separate state-override interface.
+
+The scalar field acts on both sectors with the same sign. The magnetic
+field acts through $\mathbf B\cdot\boldsymbol\sigma$ on the upper block,
+including the off-diagonal factors $B_x\mp iB_y$. On the lower block FRA
+uses the opposite sign, consistent with the magnetization in section 3.
+The synthesized Cartesian magnetization passes unchanged through mixing,
+XC and restart serialization. [16](16_relativistic_spinor_substrate.md)
+gives the matching, LO constraints and interstitial matrices.
 
 Checkpoint V2 stores shared geometry and radial-basis metadata plus either a frozen Pauli potential or a restart pair containing $n,m_x,m_y,m_z$ and $V_0,B_x,B_y,B_z$. Checkpoint V1 remains readable and normalizes exactly to V2: scalar data maps to $V_0$ with zero $\mathbf B$, while up/down data maps to $V_0=(V_\uparrow+V_\downarrow)/2$, $B_z=(V_\uparrow-V_\downarrow)/2$, and zero transverse fields. `CheckpointPhysics` uses header-based version dispatch and one normalized V2 path, translates that IO representation once when constructing `MaterialKernel`, and converts accepted states back to restart checkpoints without moving checkpoint types into `libmuffintin-dft`.
 

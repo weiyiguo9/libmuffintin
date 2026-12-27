@@ -355,9 +355,12 @@ flowchart TD
 
 ### 2.5 Frozen spinor product-input construction
 
-Only `ScfRelativity::SpinorFirstVariation` is accepted; scalar Koelling–Harmon
-and SOC second variation are distinct typed rejections, and signed $\kappa$
-is not routed through second variation. The bridge materializes the
+Only SRA (`ScfRelativity::SpinorFirstVariation`) is accepted. FRA has the
+same number of plane-wave columns, but interpreting those coefficients as
+Pauli amplitudes would discard the lower components and the upper-component
+normalization. Both the configuration and compiled-basis paths reject FRA.
+Scalar Koelling–Harmon and SOC second variation are distinct typed rejections;
+signed $\kappa$ is not routed through second variation. The bridge materializes the
 frozen-checkpoint iteration basis, solves the regular full-BZ
 full-first-variation eigenproblem, reuses the scalar path's canonical $q$ /
 mesh $k-q$ folding (section 1.1), and assembles one bundle — bundle contents

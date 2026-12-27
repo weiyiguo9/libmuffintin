@@ -326,7 +326,16 @@ pub struct DiracSecondEnergyDerivative {
     pub norm_squared: f64,
 }
 
-/// A normalized SRA local orbital with both large-component boundary data zero.
+/// The two muffin-tin boundary conditions imposed on a Dirac local orbital.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DiracLocalOrbitalConfinement {
+    /// SRA: zero large component and radial slope.
+    LargeValueAndSlope,
+    /// FRA: zero large and small components.
+    Components,
+}
+
+/// A normalized Dirac local orbital confined to one muffin tin.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DiracLocalOrbital {
     pub energy: Hartree,
@@ -335,7 +344,7 @@ pub struct DiracLocalOrbital {
     /// Physical small reduced component; never the internal `cQ`.
     pub q: Vec<f64>,
     pub coefficients: LocalOrbitalCoefficients,
-    pub boundary: BoundaryData,
+    pub boundary: DiracBoundaryTrace,
 }
 
 /// Normalized regular four-component valence radial solution at fixed energy.
@@ -370,16 +379,15 @@ impl ValenceDiracSolution {
         self.boundary.sra_large_component()
     }
 
-    /// Build a confined SRA local orbital from a solution at a distinct energy.
+    /// Build a confined local orbital from a solution at a distinct energy.
     ///
-    /// The matched spinor is `raw + a * self + b * d(self)/dE`.  Its large
-    /// component and radial derivative vanish at the muffin-tin boundary.  The
-    /// same coefficients are applied to the physical small component before
-    /// normalizing the complete four-component radial norm.
-    pub fn sra_local_orbital(
+    /// The matched spinor is `raw + a * self + b * d(self)/dE`. The two
+    /// components share the same coefficients and normalization.
+    pub fn local_orbital(
         &self,
         raw_at_lo_energy: &ValenceDiracSolution,
         mesh: &ExponentialMesh,
+        confinement: DiracLocalOrbitalConfinement,
     ) -> Result<DiracLocalOrbital, DiracError> {
         if self.kappa != raw_at_lo_energy.kappa {
             return Err(DiracError::LocalOrbitalKappaMismatch {
@@ -435,12 +443,13 @@ impl ValenceDiracSolution {
             }
         }
 
-        self.match_sra_local_orbital(
+        self.match_local_orbital(
             mesh,
             raw_at_lo_energy.energy,
             &raw_at_lo_energy.p,
             &raw_at_lo_energy.q,
-            raw_at_lo_energy.boundary.sra_large_component(),
+            raw_at_lo_energy.boundary,
+            confinement,
         )
     }
 
@@ -448,13 +457,14 @@ impl ValenceDiracSolution {
     /// Reuse its two-sided shooting samples rather than reintegrating a deep
     /// bound eigenenergy outward. Sourced HF core samples are not homogeneous
     /// primitives and must not be passed to this method.
-    pub fn sra_bound_core_local_orbital(
+    pub fn bound_core_local_orbital(
         &self,
         mesh: &ExponentialMesh,
         potential: &[f64],
         energy: Hartree,
         p: &[f64],
         q: &[f64],
+        confinement: DiracLocalOrbitalConfinement,
     ) -> Result<DiracLocalOrbital, DiracError> {
         validate_dirac_potential(mesh, potential)?;
         for actual in [p.len(), q.len(), self.p.len()] {
@@ -466,9 +476,9 @@ impl ValenceDiracSolution {
             }
         }
         let last = mesh.len() - 1;
-        let radius = mesh.last().get();
-        let (p_prime, _) = dirac_rhs(
-            radius,
+        let radius = mesh.last();
+        let (p_prime, q_hat_prime) = dirac_rhs(
+            radius.get(),
             potential[last],
             p[last],
             self.speed_of_light * q[last],
@@ -476,33 +486,47 @@ impl ValenceDiracSolution {
             energy.get(),
             self.speed_of_light.powi(2),
         );
-        let boundary = BoundaryData::new(
-            p[last] / radius,
-            (p_prime - p[last] / radius) / radius,
+        let boundary = DiracBoundaryTrace {
             radius,
-        );
-        self.match_sra_local_orbital(mesh, energy, p, q, boundary)
+            p: p[last],
+            q: q[last],
+            p_derivative: p_prime,
+            q_derivative: q_hat_prime / self.speed_of_light,
+        };
+        self.match_local_orbital(mesh, energy, p, q, boundary, confinement)
     }
 
-    fn match_sra_local_orbital(
+    fn match_local_orbital(
         &self,
         mesh: &ExponentialMesh,
         energy: Hartree,
         raw_p: &[f64],
         raw_q: &[f64],
-        raw: BoundaryData,
+        raw: DiracBoundaryTrace,
+        confinement: DiracLocalOrbitalConfinement,
     ) -> Result<DiracLocalOrbital, DiracError> {
-        let base = self.boundary.sra_large_component();
-        let first = self.energy_derivative.boundary.sra_large_component();
-        let determinant = base.value * first.derivative - first.value * base.derivative;
-        let determinant_scale = (base.value.abs() * first.derivative.abs())
-            .max(first.value.abs() * base.derivative.abs())
+        let boundary_pair = |trace: DiracBoundaryTrace| match confinement {
+            DiracLocalOrbitalConfinement::LargeValueAndSlope => {
+                let boundary = trace.sra_large_component();
+                (boundary.value, boundary.derivative)
+            }
+            // Scaling the second equation by c keeps it comparable to P as c grows.
+            DiracLocalOrbitalConfinement::Components => (trace.p, self.speed_of_light * trace.q),
+        };
+        let base = self.boundary;
+        let first = self.energy_derivative.boundary;
+        let (base_0, base_1) = boundary_pair(base);
+        let (first_0, first_1) = boundary_pair(first);
+        let (raw_0, raw_1) = boundary_pair(raw);
+        let determinant = base_0 * first_1 - first_0 * base_1;
+        let determinant_scale = (base_0.abs() * first_1.abs())
+            .max(first_0.abs() * base_1.abs())
             .max(1.0);
         if determinant.abs() <= 256.0 * f64::EPSILON * determinant_scale {
             return Err(DiracError::SingularLocalOrbital { determinant });
         }
-        let a = (-raw.value * first.derivative + first.value * raw.derivative) / determinant;
-        let b = (-base.value * raw.derivative + raw.value * base.derivative) / determinant;
+        let a = (-raw_0 * first_1 + first_0 * raw_1) / determinant;
+        let b = (-base_0 * raw_1 + raw_0 * base_1) / determinant;
 
         let mut p: Vec<f64> = raw_p
             .iter()
@@ -530,10 +554,16 @@ impl ValenceDiracSolution {
         let normalization_scale = norm_squared.sqrt().recip();
         p.iter_mut().for_each(|value| *value *= normalization_scale);
         q.iter_mut().for_each(|value| *value *= normalization_scale);
-        let value = normalization_scale * (raw.value + a * base.value + b * first.value);
-        let derivative =
-            normalization_scale * (raw.derivative + a * base.derivative + b * first.derivative);
-
+        let last = mesh.len() - 1;
+        let boundary = DiracBoundaryTrace {
+            radius: mesh.last(),
+            p: p[last],
+            q: q[last],
+            p_derivative: normalization_scale
+                * (raw.p_derivative + a * base.p_derivative + b * first.p_derivative),
+            q_derivative: normalization_scale
+                * (raw.q_derivative + a * base.q_derivative + b * first.q_derivative),
+        };
         Ok(DiracLocalOrbital {
             energy,
             kappa: self.kappa,
@@ -544,16 +574,16 @@ impl ValenceDiracSolution {
                 b,
                 normalization_scale,
             },
-            boundary: BoundaryData::new(value, derivative, mesh.last().get()),
+            boundary,
         })
     }
 
-    /// Build the confined SRA-HDLO from the normalized second derivative.
-    ///
-    /// Only the large component is used for the value-and-slope boundary
-    /// match.  The same coefficients are applied to both physical Dirac
-    /// components before normalizing the complete spinor.
-    pub fn sra_hdlo(&self, mesh: &ExponentialMesh) -> Result<DiracLocalOrbital, DiracError> {
+    /// Build a confined higher-derivative local orbital from the second energy derivative.
+    pub fn hdlo(
+        &self,
+        mesh: &ExponentialMesh,
+        confinement: DiracLocalOrbitalConfinement,
+    ) -> Result<DiracLocalOrbital, DiracError> {
         let expected = self.p.len();
         for actual in [
             self.q.len(),
@@ -568,65 +598,15 @@ impl ValenceDiracSolution {
             }
         }
 
-        let base = self.boundary.sra_large_component();
-        let first = self.energy_derivative.boundary.sra_large_component();
-        let raw = self.second_energy_derivative.boundary.sra_large_component();
-        let determinant = base.value * first.derivative - first.value * base.derivative;
-        let determinant_scale = (base.value.abs() * first.derivative.abs())
-            .max(first.value.abs() * base.derivative.abs())
-            .max(1.0);
-        if determinant.abs() <= 256.0 * f64::EPSILON * determinant_scale {
-            return Err(DiracError::SingularLocalOrbital { determinant });
-        }
-        let a = (-raw.value * first.derivative + first.value * raw.derivative) / determinant;
-        let b = (-base.value * raw.derivative + raw.value * base.derivative) / determinant;
-
-        let mut p: Vec<f64> = self
-            .second_energy_derivative
-            .p
-            .iter()
-            .zip(&self.p)
-            .zip(&self.energy_derivative.p)
-            .map(|((&raw, &base), &first)| raw + a * base + b * first)
-            .collect();
-        let mut q: Vec<f64> = self
-            .second_energy_derivative
-            .q
-            .iter()
-            .zip(&self.q)
-            .zip(&self.energy_derivative.q)
-            .map(|((&raw, &base), &first)| raw + a * base + b * first)
-            .collect();
-        let density: Vec<f64> = p
-            .iter()
-            .zip(&q)
-            .map(|(&large, &small)| large * large + small * small)
-            .collect();
-        let norm_squared = mesh
-            .integrate(&density)
-            .map_err(|error| DiracError::Quadrature(error.to_string()))?;
-        if !norm_squared.is_finite() || norm_squared <= f64::MIN_POSITIVE {
-            return Err(DiracError::SingularNorm { norm_squared });
-        }
-        let normalization_scale = norm_squared.sqrt().recip();
-        p.iter_mut().for_each(|value| *value *= normalization_scale);
-        q.iter_mut().for_each(|value| *value *= normalization_scale);
-        let value = normalization_scale * (raw.value + a * base.value + b * first.value);
-        let derivative =
-            normalization_scale * (raw.derivative + a * base.derivative + b * first.derivative);
-
-        Ok(DiracLocalOrbital {
-            energy: self.energy,
-            kappa: self.kappa,
-            p,
-            q,
-            coefficients: LocalOrbitalCoefficients {
-                a,
-                b,
-                normalization_scale,
-            },
-            boundary: BoundaryData::new(value, derivative, mesh.last().get()),
-        })
+        let second = &self.second_energy_derivative;
+        self.match_local_orbital(
+            mesh,
+            self.energy,
+            &second.p,
+            &second.q,
+            second.boundary,
+            confinement,
+        )
     }
 }
 

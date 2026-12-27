@@ -1,11 +1,10 @@
-//! First-variation SRA spinor LAPW recipe.
+//! First-variation spinor LAPW recipe.
 
 use super::spinor_provenance;
 use muffintin_core::VolumeBohr3;
-use muffintin_envelope::PlaneWaveEnvelope;
-use muffintin_envelope::{SpinorBasisSite, SpinorBasisSpec};
+use muffintin_envelope::{PlaneWaveEnvelope, SpinorBasisSite, SpinorBasisSpec, SpinorRelativity};
 
-/// Construct the typed two-component-interstitial/four-component-site recipe.
+/// Construct the typed spinor recipe with an explicit interstitial relativity mode.
 ///
 /// Signed `kappa` radial solutions and local-orbital layouts pass through
 /// unchanged. [`muffintin_envelope::compile_spinor`] performs canonical channel
@@ -13,13 +12,15 @@ use muffintin_envelope::{SpinorBasisSite, SpinorBasisSpec};
 pub fn spinor_lapw(
     envelope: PlaneWaveEnvelope,
     cell_volume: VolumeBohr3,
-    sites: &[SpinorBasisSite],
+    sites: Vec<SpinorBasisSite>,
+    relativity: SpinorRelativity,
 ) -> SpinorBasisSpec {
     SpinorBasisSpec {
         envelope,
-        sites: sites.to_vec(),
+        sites,
         cell_volume,
-        provenance: spinor_provenance(),
+        relativity,
+        provenance: spinor_provenance(relativity),
     }
 }
 
@@ -90,7 +91,12 @@ mod tests {
             radial_solutions: vec![solution(kappa, radius)],
             local_orbitals: SpinorSiteLayout::new(vec![(kappa, 1)]).unwrap(),
         }];
-        let spec = spinor_lapw(envelope, VolumeBohr3(100.0), &sites);
+        let spec = spinor_lapw(
+            envelope,
+            VolumeBohr3(100.0),
+            sites.into(),
+            SpinorRelativity::Sra,
+        );
         let compiled = compile_spinor(&spec).unwrap();
         assert_eq!(spec.provenance.recipe.as_deref(), Some("spinor-lapw"));
         assert_eq!(compiled.site_count(), 1);

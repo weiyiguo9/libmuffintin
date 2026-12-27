@@ -6,7 +6,7 @@ use muffintin_dft::{
     MaterialKernelError, ScfConfig, ScfRelativity, SpinorIterationBasis, SpinorRadialSite,
     build_extended_checkpoint_core_potentials, regular_k_points,
 };
-use muffintin_envelope::site_translation_phase;
+use muffintin_envelope::{SpinorRelativity, site_translation_phase};
 use muffintin_operators::lapw::{Provenance, SpinorCompiledBasis};
 use muffintin_prodbasis::{
     AuxiliaryPartition, DiracProductSource, DiracRadial, DiracRadialId, DiracRadialNormalization,
@@ -190,6 +190,9 @@ impl CheckpointPhysics {
     ) -> Result<SpinorProductInput, CheckpointPhysicsError> {
         match config.relativity {
             ScfRelativity::SpinorFirstVariation => {}
+            ScfRelativity::FraFirstVariation => {
+                return Err(CheckpointPhysicsError::SpinorProductRejectsFra);
+            }
             ScfRelativity::Scalar => {
                 return Err(CheckpointPhysicsError::SpinorProductRejectsScalarRelativity);
             }
@@ -607,6 +610,9 @@ impl SpinorProductInput {
         for k in 0..n_k {
             let eigenvectors = &self.orbitals.eigenvectors[k];
             let basis = &self.orbitals.bases[k];
+            if matches!(basis.relativity, SpinorRelativity::Fra { .. }) {
+                return Err(CheckpointPhysicsError::SpinorProductRejectsFra);
+            }
             if eigenvectors.rows() != basis.layout.dimension()
                 || eigenvectors.columns() != n_orb
                 || self.orbitals.energies[k].len() != n_orb

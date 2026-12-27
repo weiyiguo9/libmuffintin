@@ -113,7 +113,7 @@ impl CheckpointPhysics {
         config: &ScfConfig,
         q_fractional: [f64; 3],
     ) -> Result<ScalarProductInput, CheckpointPhysicsError> {
-        if config.relativity == ScfRelativity::SpinorFirstVariation {
+        if config.relativity.is_spinor_first_variation() {
             return Err(CheckpointPhysicsError::ScalarProductRejectsSpinorFirstVariation);
         }
         let transfer = canonical_transfer_q(q_fractional, *self.reciprocal())?;
@@ -168,7 +168,7 @@ impl CheckpointPhysics {
         q_fractional: [f64; 3],
         relativity: ScfRelativity,
     ) -> Result<ScalarProductInput, CheckpointPhysicsError> {
-        if relativity == ScfRelativity::SpinorFirstVariation {
+        if relativity.is_spinor_first_variation() {
             return Err(CheckpointPhysicsError::ScalarProductRejectsSpinorFirstVariation);
         }
         if bands.points().len() != k_fractional.len() || k_fractional.is_empty() {
@@ -281,7 +281,9 @@ fn emit_scalar_product_input(
                     ScfRelativity::SocSecondVariation { .. } => {
                         "checkpoint-dft-frozen-second-variation-product-input"
                     }
-                    ScfRelativity::SpinorFirstVariation => unreachable!(),
+                    ScfRelativity::SpinorFirstVariation | ScfRelativity::FraFirstVariation => {
+                        unreachable!()
+                    }
                 }
                 .to_owned(),
             ),

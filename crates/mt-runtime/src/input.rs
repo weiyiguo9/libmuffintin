@@ -682,6 +682,15 @@ impl Mixing {
     }
 }
 
+/// Interstitial approximation for the Dirac first-variation basis.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SpinorApproximation {
+    #[default]
+    Sra,
+    Fra,
+}
+
 /// Relativistic one-particle formulation.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(tag = "kind", deny_unknown_fields)]
@@ -691,7 +700,10 @@ pub enum Relativity {
     #[serde(rename = "soc-second-variation", rename_all = "kebab-case")]
     SocSecondVariation { band_window: [usize; 2] },
     #[serde(rename = "spinor-first-variation")]
-    SpinorFirstVariation {},
+    SpinorFirstVariation {
+        #[serde(default)]
+        approximation: SpinorApproximation,
+    },
 }
 
 impl Relativity {
