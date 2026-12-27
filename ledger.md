@@ -5802,3 +5802,17 @@ Publish only the eleven libmuffintin documents from evt-0167 on main.
 
 Pushed libmuffintin main from ceaccf9 to 38a8a38. The remote ref matches
 and the main worktree is clean. No ledger layout change.
+
+## 2026-12-28 · evt-0170 · start the PDE explanation in chapter 08 · actor: codex
+
+Explain the spherical and overlapping muffin-tin interfaces and the
+cost of approximating their density on cut cells for numerical PDE
+readers. Documentation only on pymuffintin main at 1e24285.
+
+## 2026-12-28 · evt-0171 · explain the two MT interface mechanisms · actor: codex
+
+Local pymuffintin chapter 08 on 1e24285 and its SVG distinguish the
+spherical potential step from the two OMT representation defects.
+The cut-cell model describes density interpolation, not a Poisson
+error estimate. Checked the affected GitHub math and tables, local
+links and SVG rendering. No numerical run or change to the study.
