@@ -371,7 +371,7 @@ only valence density and replaces core density fresh. The inspected
 ### 3.4 Reproducible frozen-core Kr kernel controls
 
 `kr_relaxed_core_hf` keeps its inexpensive smoke defaults. Invoking it without
-options, or with only `--out`, prints a warning on stderr; this configuration
+options, or with only `--out` and/or `--verbosity`, prints a warning on stderr; this configuration
 is not suitable for physical assessment. The following is a physical-diagnostic
 configuration, not an accepted or fully converged production reference.
 Run from the repository root, after building the release example:
@@ -396,8 +396,20 @@ OUT=/tmp/libmuffintin-kr-omega16-run1
   --fock-max-iterations 128 --fock-density-tolerance 1e-5 \
   --fock-feedback-tolerance 1e-5 --fock-commutator-tolerance 1e-5 \
   --outer-max-iterations 2 --outer-energy-tolerance 1e-5 \
-  --out "$OUT"
+  --verbosity 2 --out "$OUT"
 ```
+
+`--verbosity 0` suppresses progress, `1` (the example default) reports startup
+and frozen SCF iterations, and `2` additionally reports phase begin/end markers
+with elapsed wall seconds on stderr. The level is recorded in the manifest;
+library calls remain quiet unless `set_hf_verbosity` is called explicitly.
+Nested phase times are inclusive: do not sum parent and child times. An end
+marker also appears on an error exit and does not establish convergence or
+physical acceptance. Capture stdout and stderr separately, for example by
+appending `> "$OUT.stdout.log" 2> "$OUT.stderr.log"` to the command. For measured
+peak RSS, prefix the executable with `/usr/bin/time -l` on macOS or
+`/usr/bin/time -v` on Linux (including Rome); its resource report joins stderr.
+Allocated tensor capacity is not a measurement of process peak RSS.
 
 The CLI spelling `--fock-mixing cdiis` serializes as
 `commutator-cdiis-global-feedback`. The angular field cutoff is derived as
